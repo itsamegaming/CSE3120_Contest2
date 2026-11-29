@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:43:39
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 18:30:20
 wackamole.asm						     Page 1 - 1
 
 
@@ -7,20 +7,55 @@ wackamole.asm						     Page 1 - 1
 				.model flat,stdcall
 				.stack 4096
 				ExitProcess proto,dwExitCode:dword
+				INCLUDE Irvine32.inc
+			      C ; Include file for Irvine32.lib             (Irvine32.inc)
+			      C 
+			      C ;OPTION CASEMAP:NONE		; optional: make identifiers case-sensitive
+			      C 
+			      C INCLUDE SmallWin.inc		; MS-Windows prototypes, structures, and constants
+			      C .NOLIST
+			      C .MODEL flat, stdcall
+C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .MODEL ignored
+			      C .LIST
+			      C 
+			      C INCLUDE VirtualKeys.inc
+			      C ; VirtualKeys.inc
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C 
+			      C .NOLIST
+			      C .LIST
+			      C 
 				INCLUDE GraphWin.inc
 			      C .NOLIST
 			      C .LIST
 			      C 
-
+				INCLUDELIB User32.lib
+				LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+				SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
  00000000			.data
- 00000000 41 53 4D 20 57	WindowName  BYTE "ASM Windows App",0
+ 00000000 43 3A 5C 32 30	silaghiImage BYTE "C:\2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+	   32 32 5F 53 69
+	   6C 61 67 68 69
+	   5F 52 31 5F 4C
+	   33 33 36 32 5F
+	   73 6D 61 6C 6C
+	   73 5F 62 6D 70
+	   33 2E 62 6D 70
+	   00
+ 00000029 53 54 41 54 49	staticClass BYTE "STATIC",0
+	   43 00
+ 00000030 00000000		hBitmap DWORD ?
+ 00000034 00000000		hImage  DWORD ?
+ 00000038 41 53 4D 20 57	WindowName  BYTE "ASM Windows App",0
 	   69 6E 64 6F 77
 	   73 20 41 70 70
 	   00
- 00000010 41 53 4D 57 69	className   BYTE "ASMWin",0
+ 00000048 41 53 4D 57 69	className   BYTE "ASMWin",0
 	   6E 00
- 00000017 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
-	   000000BF R
+ 0000004F 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
+	   0000013B R
 	   00000000
 	   00000000
 	   00000000
@@ -28,122 +63,171 @@ wackamole.asm						     Page 1 - 1
 	   00000000
 	   00000005
 	   00000000
-	   00000010 R
+	   00000048 R
 					COLOR_WINDOW,NULL,className>
- 0000003F 00000000		msg	      MSGStruct <>
+ 00000077 00000000		msg	      MSGStruct <>
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
- 0000005B 00000000		winRect   RECT <>
+ 00000093 00000000		winRect   RECT <>
 	   00000000
 	   00000000
 	   00000000
- 0000006B 00000000		hMainWnd  DWORD ?
- 0000006F 00000000		hInstance DWORD ?
+ 000000A3 00000000		hMainWnd  DWORD ?
+ 000000A7 00000000		hInstance DWORD ?
+ = 00000000			IMAGE_BITMAP   EQU 0
+ = 00000010			LR_LOADFROMFILE EQU 0010h
+ = 40000000			WS_CHILD EQU 40000000h
+ = 00000172			STM_SETIMAGE EQU 0172h
+ = 0000000E			SS_BITMAP EQU 0Eh
+ 000000AB 00000000		loadError DWORD ?
+ = 00002000			LR_CREATEDIBSECTION EQU 2000h
  00000000			.code 
  00000000			main proc
 				INVOKE GetModuleHandle, NULL
  00000000  6A 00	   *	    push   +000000000h
  00000002  E8 00000000 E   *	    call   GetModuleHandleA
- 00000007  A3 0000006F R	mov hInstance, eax
- 0000000C  A3 00000027 R	mov MainWin.hInstance, eax
+ 00000007  A3 000000A7 R	mov hInstance, eax
+ 0000000C  A3 0000005F R	mov MainWin.hInstance, eax
 
 				INVOKE LoadIcon, NULL, IDI_APPLICATION
  00000011  68 00007F00	   *	    push   +000007F00h
  00000016  6A 00	   *	    push   +000000000h
  00000018  E8 00000000 E   *	    call   LoadIconA
- 0000001D  A3 0000002B R	mov MainWin.hIcon, eax
+ 0000001D  A3 00000063 R	mov MainWin.hIcon, eax
 				INVOKE LoadCursor, NULL, IDC_ARROW
  00000022  68 00007F00	   *	    push   +000007F00h
  00000027  6A 00	   *	    push   +000000000h
  00000029  E8 00000000 E   *	    call   LoadCursorA
- 0000002E  A3 0000002F R	mov MainWin.hCursor, eax
+ 0000002E  A3 00000067 R	mov MainWin.hCursor, eax
 				INVOKE RegisterClass, ADDR MainWin
- 00000033  68 00000017 R   *	    push   OFFSET MainWin
+ 00000033  68 0000004F R   *	    push   OFFSET MainWin
  00000038  E8 00000000 E   *	    call   RegisterClassA
 				.IF eax == 0
  0000003D  0B C0	   *	    or	eax, eax
- 0000003F  75 02	   *	    jne    @C0001
- 00000041  EB 75		jmp Exit_Program
+ 0000003F  75 05	   *	    jne    @C0001
+ 00000041  E9 000000EE		jmp Exit_Program
 				.ENDIF
- 00000043		   *@C0001:
+ 00000046		   *@C0001:
+				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 200, 200, \
+				    LR_LOADFROMFILE OR LR_CREATEDIBSECTION
+ 00000046  68 00002010	   *	    push   +000002010h
+ 0000004B  68 000000C8	   *	    push   +0000000C8h
+ 00000050  68 000000C8	   *	    push   +0000000C8h
+ 00000055  6A 00	   *	    push   +000000000h
+ 00000057  68 00000000 R   *	    push   OFFSET silaghiImage
+ 0000005C  6A 00	   *	    push   +000000000h
+ 0000005E  E8 00000000 E   *	    call   LoadImageA
+ 00000063  A3 00000030 R	mov hBitmap, eax
 				INVOKE CreateWindowEx, 0, ADDR className,
 					  ADDR WindowName,MAIN_WINDOW_STYLE,
 					  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 					  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
- 00000043  6A 00	   *	    push   +000000000h
- 00000045  FF 35 0000006F R *	    push   hInstance
- 0000004B  6A 00	   *	    push   +000000000h
- 0000004D  6A 00	   *	    push   +000000000h
- 0000004F  68 80000000	   *	    push   +080000000h
- 00000054  68 80000000	   *	    push   +080000000h
- 00000059  68 80000000	   *	    push   +080000000h
- 0000005E  68 80000000	   *	    push   +080000000h
- 00000063  68 118F0000	   *	    push   +0118F0000h
- 00000068  68 00000000 R   *	    push   OFFSET WindowName
- 0000006D  68 00000010 R   *	    push   OFFSET className
+ 00000068  6A 00	   *	    push   +000000000h
+ 0000006A  FF 35 000000A7 R *	    push   hInstance
+ 00000070  6A 00	   *	    push   +000000000h
  00000072  6A 00	   *	    push   +000000000h
- 00000074  E8 00000000 E   *	    call   CreateWindowExA
- 00000079  A3 0000006B R	mov hMainWnd,eax
+ 00000074  68 80000000	   *	    push   +080000000h
+ 00000079  68 80000000	   *	    push   +080000000h
+ 0000007E  68 80000000	   *	    push   +080000000h
+ 00000083  68 80000000	   *	    push   +080000000h
+ 00000088  68 118F0000	   *	    push   +0118F0000h
+ 0000008D  68 00000038 R   *	    push   OFFSET WindowName
+ 00000092  68 00000048 R   *	    push   OFFSET className
+ 00000097  6A 00	   *	    push   +000000000h
+ 00000099  E8 00000000 E   *	    call   CreateWindowExA
+ 0000009E  A3 000000A3 R	mov hMainWnd,eax
+
+				.IF hBitmap != 0
+ 000000A3  83 3D 00000030 R
+	   00		   *	    cmp    hBitmap, 000h
+ 000000AA  74 4E	   *	    je	@C0003
+				    INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, \
+				        WS_CHILD OR WS_VISIBLE OR SS_BITMAP, \
+				        10, 10, 400, 300, hMainWnd, NULL, hInstance, NULL
+ 000000AC  6A 00	   *	    push   +000000000h
+ 000000AE  FF 35 000000A7 R *	    push   hInstance
+ 000000B4  6A 00	   *	    push   +000000000h
+ 000000B6  FF 35 000000A3 R *	    push   hMainWnd
+ 000000BC  68 0000012C	   *	    push   +00000012Ch
+ 000000C1  68 00000190	   *	    push   +000000190h
+ 000000C6  6A 0A	   *	    push   +00000000Ah
+ 000000C8  6A 0A	   *	    push   +00000000Ah
+ 000000CA  68 5000000E	   *	    push   +05000000Eh
+ 000000CF  6A 00	   *	    push   +000000000h
+ 000000D1  68 00000029 R   *	    push   OFFSET staticClass
+ 000000D6  6A 00	   *	    push   +000000000h
+ 000000D8  E8 00000000 E   *	    call   CreateWindowExA
+ 000000DD  A3 00000034 R	    mov hImage, eax
+
+				    INVOKE SendMessageA, hImage, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+ 000000E2  FF 35 00000030 R *	    push   hBitmap
+ 000000E8  6A 00	   *	    push   +000000000h
+ 000000EA  68 00000172	   *	    push   +000000172h
+ 000000EF  FF 35 00000034 R *	    push   hImage
+ 000000F5  E8 00000000 E   *	    call   SendMessageA
+				.ENDIF
+ 000000FA		   *@C0003:
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 0000007E  6A 05	   *	    push   +000000005h
- 00000080  FF 35 0000006B R *	    push   hMainWnd
- 00000086  E8 00000000 E   *	    call   ShowWindow
+ 000000FA  6A 05	   *	    push   +000000005h
+ 000000FC  FF 35 000000A3 R *	    push   hMainWnd
+ 00000102  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 0000008B  FF 35 0000006B R *	    push   hMainWnd
- 00000091  E8 00000000 E   *	    call   UpdateWindow
- 00000096			Message_Loop:
+ 00000107  FF 35 000000A3 R *	    push   hMainWnd
+ 0000010D  E8 00000000 E   *	    call   UpdateWindow
+
+ 00000112			Message_Loop:
 					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
- 00000096  6A 00	   *	    push   +000000000h
- 00000098  6A 00	   *	    push   +000000000h
- 0000009A  6A 00	   *	    push   +000000000h
- 0000009C  68 0000003F R   *	    push   OFFSET msg
- 000000A1  E8 00000000 E   *	    call   GetMessageA
+ 00000112  6A 00	   *	    push   +000000000h
+ 00000114  6A 00	   *	    push   +000000000h
+ 00000116  6A 00	   *	    push   +000000000h
+ 00000118  68 00000077 R   *	    push   OFFSET msg
+ 0000011D  E8 00000000 E   *	    call   GetMessageA
 					.IF eax == 0
- 000000A6  0B C0	   *	    or	eax, eax
- 000000A8  75 02	   *	    jne    @C0003
- 000000AA  EB 0C			  jmp Exit_Program
+ 00000122  0B C0	   *	    or	eax, eax
+ 00000124  75 02	   *	    jne    @C0005
+ 00000126  EB 0C			  jmp Exit_Program
 					.ENDIF
- 000000AC		   *@C0003:
+ 00000128		   *@C0005:
 					INVOKE DispatchMessage, ADDR msg
- 000000AC  68 0000003F R   *	    push   OFFSET msg
- 000000B1  E8 00000000 E   *	    call   DispatchMessageA
- 000000B6  EB DE		    jmp Message_Loop
- 000000B8			Exit_Program:
+ 00000128  68 00000077 R   *	    push   OFFSET msg
+ 0000012D  E8 00000000 E   *	    call   DispatchMessageA
+ 00000132  EB DE		    jmp Message_Loop
+ 00000134			Exit_Program:
 				INVOKE ExitProcess,0
- 000000B8  6A 00	   *	    push   +000000000h
- 000000BA  E8 00000000 E   *	    call   ExitProcess
- 000000BF			main endp
- 000000BF			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
- 000000BF  55		   *	    push   ebp
- 000000C0  8B EC	   *	    mov    ebp, esp
+ 00000134  6A 00	   *	    push   +000000000h
+ 00000136  E8 00000000 E   *	    call   ExitProcess
+ 0000013B			main endp
+ 0000013B			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+ 0000013B  55		   *	    push   ebp
+ 0000013C  8B EC	   *	    mov    ebp, esp
 				    .IF uMsg == WM_CLOSE
- 000000C2  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
- 000000C6  75 0B	   *	    jne    @C0005
+ 0000013E  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
+ 00000142  75 0B	   *	    jne    @C0007
 				        INVOKE PostQuitMessage, 0
- 000000C8  6A 00	   *	    push   +000000000h
- 000000CA  E8 00000000 E   *	    call   PostQuitMessage
- 000000CF  33 C0		        xor eax, eax
+ 00000144  6A 00	   *	    push   +000000000h
+ 00000146  E8 00000000 E   *	    call   PostQuitMessage
+ 0000014B  33 C0		        xor eax, eax
 				    .ELSE
- 000000D1  EB 11	   *	    jmp    @C0007
- 000000D3		   *@C0005:
+ 0000014D  EB 11	   *	    jmp    @C0009
+ 0000014F		   *@C0007:
 				        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
- 000000D3  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
- 000000D6  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
- 000000D9  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
- 000000DC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000000DF  E8 00000000 E   *	    call   DefWindowProcA
+ 0000014F  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
+ 00000152  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
+ 00000155  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
+ 00000158  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000015B  E8 00000000 E   *	    call   DefWindowProcA
 				    .ENDIF
- 000000E4		   *@C0007:
+ 00000160		   *@C0009:
 				    ret
- 000000E4  C9		   *	    leave  
- 000000E5  C2 0010	   *	    ret    00010h
- 000000E8			WinProc ENDP
+ 00000160  C9		   *	    leave  
+ 00000161  C2 0010	   *	    ret    00010h
+ 00000164			WinProc ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 17:43:39
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 18:30:20
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -154,6 +238,65 @@ Structures and Unions:
                 N a m e                  Size
                                          Offset      Type
 
+CONSOLE_CURSOR_INFO  . . . . . .	 00000008
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  bVisible . . . . . . . . . . .	 00000004	 DWord
+CONSOLE_SCREEN_BUFFER_INFO . . .	 00000016
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCursorPosition . . . . . . .	 00000004	 DWord
+  wAttributes  . . . . . . . . .	 00000008	 Word
+  srWindow . . . . . . . . . . .	 0000000A	 QWord
+  dwMaximumWindowSize  . . . . .	 00000012	 DWord
+COORD  . . . . . . . . . . . . .	 00000004
+  X  . . . . . . . . . . . . . .	 00000000	 Word
+  Y  . . . . . . . . . . . . . .	 00000002	 Word
+FILETIME . . . . . . . . . . . .	 00000008
+  loDateTime . . . . . . . . . .	 00000000	 DWord
+  hiDateTime . . . . . . . . . .	 00000004	 DWord
+FOCUS_EVENT_RECORD . . . . . . .	 00000004
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+FPU_ENVIRON  . . . . . . . . . .	 0000001C
+  controlWord  . . . . . . . . .	 00000000	 Word
+  statusWord . . . . . . . . . .	 00000004	 Word
+  tagWord  . . . . . . . . . . .	 00000008	 Word
+  instrPointerOffset . . . . . .	 0000000C	 DWord
+  instrPointerSelector . . . . .	 00000010	 DWord
+  operandPointerOffset . . . . .	 00000014	 DWord
+  operandPointerSelector . . . .	 00000018	 Word
+INPUT_RECORD . . . . . . . . . .	 00000014
+  EventType  . . . . . . . . . .	 00000000	 Word
+  Event  . . . . . . . . . . . .	 00000004	 XmmWord
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+KEY_EVENT_RECORD . . . . . . . .	 00000010
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+MENU_EVENT_RECORD  . . . . . . .	 00000004
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+MOUSE_EVENT_RECORD . . . . . . .	 00000010
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
 MSGStruct  . . . . . . . . . . .	 0000001C
   msgWnd . . . . . . . . . . . .	 00000000	 DWord
   msgMessage . . . . . . . . . .	 00000004	 DWord
@@ -169,6 +312,22 @@ RECT . . . . . . . . . . . . . .	 00000010
   top  . . . . . . . . . . . . .	 00000004	 DWord
   right  . . . . . . . . . . . .	 00000008	 DWord
   bottom . . . . . . . . . . . .	 0000000C	 DWord
+SMALL_RECT . . . . . . . . . . .	 00000008
+  Left . . . . . . . . . . . . .	 00000000	 Word
+  Top  . . . . . . . . . . . . .	 00000002	 Word
+  Right  . . . . . . . . . . . .	 00000004	 Word
+  Bottom . . . . . . . . . . . .	 00000006	 Word
+SYSTEMTIME . . . . . . . . . . .	 00000010
+  wYear  . . . . . . . . . . . .	 00000000	 Word
+  wMonth . . . . . . . . . . . .	 00000002	 Word
+  wDayOfWeek . . . . . . . . . .	 00000004	 Word
+  wDay . . . . . . . . . . . . .	 00000006	 Word
+  wHour  . . . . . . . . . . . .	 00000008	 Word
+  wMinute  . . . . . . . . . . .	 0000000A	 Word
+  wSecond  . . . . . . . . . . .	 0000000C	 Word
+  wMilliseconds  . . . . . . . .	 0000000E	 Word
+WINDOW_BUFFER_SIZE_RECORD  . . .	 00000004
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
 WNDCLASS . . . . . . . . . . . .	 00000028
   style  . . . . . . . . . . . .	 00000000	 DWord
   lpfnWndProc  . . . . . . . . .	 00000004	 DWord
@@ -188,36 +347,140 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 00000073 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 000000E8 DWord	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 000000AF DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00000164 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
 
                 N a m e                 Type     Value    Attr
 
+CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DefWindowProcA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Delay  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DispatchMessageA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToSystemTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FlushConsoleInputBuffer  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FormatMessageA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandLineA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandTail . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCP . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleScreenBufferInfo . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetDateTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetFileTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetKeyState  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLastError . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMaxXY . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetMessageA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetModuleHandleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMseconds  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetNumberOfConsoleInputEvents  .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetProcessHeap . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetStdHandle . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetSystemTime  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTickCount . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetWindowDC  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetWindowRect  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Gotoxy . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapAlloc  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapCreate . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapDestroy  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapFree . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LoadCursorA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LoadIconA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LoadImageA . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseDecimal32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadChar . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadDec  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFile . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFloat  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFromFile . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadHex  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadInt  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKeyFlush . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKey  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadString . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 RegisterClassA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SendMessageA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorPosition . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleScreenBufferSize . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTextAttribute  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTitleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleWindowInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetFilePointer . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ShowWindow . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_length . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_trim . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-WinProc  . . . . . . . . . . . .	P Near	 000000BF _TEXT	Length= 00000029 Public STDCALL
+WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WinProc  . . . . . . . . . . . .	P Near	 0000013B _TEXT	Length= 00000029 Public STDCALL
   hWnd . . . . . . . . . . . . .	DWord	 bp + 00000008
   uMsg . . . . . . . . . . . . .	DWord	 bp + 0000000C
   wParam . . . . . . . . . . . .	DWord	 bp + 00000010
   lParam . . . . . . . . . . . .	DWord	 bp + 00000014
-main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 000000BF Public STDCALL
-  Message_Loop . . . . . . . . .	L Near	 00000096 _TEXT	
-  Exit_Program . . . . . . . . .	L Near	 000000B8 _TEXT	
+WriteBinB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBin . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteChar  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleA  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputAttribute  . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputCharacterA . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteDec . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFloat . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHexB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHex . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteInt . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrameName  . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 0000013B Public STDCALL
+  Message_Loop . . . . . . . . .	L Near	 00000112 _TEXT	
+  Exit_Program . . . . . . . . .	L Near	 00000134 _TEXT	
+printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 
 
 Symbols:
@@ -233,29 +496,231 @@ Symbols:
 @fardata?  . . . . . . . . . . .	Text   	 FLAT
 @fardata . . . . . . . . . . . .	Text   	 FLAT
 @stack . . . . . . . . . . . . .	Text   	 FLAT
+ALT_MASK . . . . . . . . . . . .	Number	 00000003h   
+CAPSLOCK_ON  . . . . . . . . . .	Number	 00000080h   
 COLOR_BACKGROUND . . . . . . . .	Number	 00000002h   
 COLOR_WINDOW . . . . . . . . . .	Number	 00000005h   
+CREATE_ALWAYS  . . . . . . . . .	Number	 00000002h   
+CREATE_NEW . . . . . . . . . . .	Number	 00000001h   
+CTRL_MASK  . . . . . . . . . . .	Number	 0000000Ch   
 CW_USEDEFAULT  . . . . . . . . .	Number	 -80000000h   
+CreateFile . . . . . . . . . . .	Text   	 CreateFileA
 CreateWindowEx . . . . . . . . .	Text   	 CreateWindowExA
+DO_NOT_SHARE . . . . . . . . . .	Number	 00000000h   
 DefWindowProc  . . . . . . . . .	Text   	 DefWindowProcA
 DispatchMessage  . . . . . . . .	Text   	 DispatchMessageA
+ENABLE_ECHO_INPUT  . . . . . . .	Number	 00000004h   
+ENABLE_LINE_INPUT  . . . . . . .	Number	 00000002h   
+ENABLE_MOUSE_INPUT . . . . . . .	Number	 00000010h   
+ENABLE_PROCESSED_INPUT . . . . .	Number	 00000001h   
+ENABLE_PROCESSED_OUTPUT  . . . .	Number	 00000001h   
+ENABLE_WINDOW_INPUT  . . . . . .	Number	 00000008h   
+ENABLE_WRAP_AT_EOL_OUTPUT  . . .	Number	 00000002h   
+ENHANCED_KEY . . . . . . . . . .	Number	 00000100h   
+FALSE  . . . . . . . . . . . . .	Number	 00000000h   
+FILE_APPEND_DATA . . . . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_ARCHIVE . . . . .	Number	 00000020h   
+FILE_ATTRIBUTE_COMPRESSED  . . .	Number	 00000800h   
+FILE_ATTRIBUTE_DEVICE  . . . . .	Number	 00000040h   
+FILE_ATTRIBUTE_DIRECTORY . . . .	Number	 00000010h   
+FILE_ATTRIBUTE_ENCRYPTED . . . .	Number	 00004000h   
+FILE_ATTRIBUTE_HIDDEN  . . . . .	Number	 00000002h   
+FILE_ATTRIBUTE_NORMAL  . . . . .	Number	 00000080h   
+FILE_ATTRIBUTE_NOT_CONTENT_INDEXED .	Number	 00002000h   
+FILE_ATTRIBUTE_OFFLINE . . . . .	Number	 00001000h   
+FILE_ATTRIBUTE_READONLY  . . . .	Number	 00000001h   
+FILE_ATTRIBUTE_REPARSE_POINT . .	Number	 00000400h   
+FILE_ATTRIBUTE_SPARSE_FILE . . .	Number	 00000200h   
+FILE_ATTRIBUTE_SYSTEM  . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_TEMPORARY . . . .	Number	 00000100h   
+FILE_BEGIN . . . . . . . . . . .	Number	 00000000h   
+FILE_CURRENT . . . . . . . . . .	Number	 00000001h   
+FILE_DELETE_CHILD  . . . . . . .	Number	 00000040h   
+FILE_END . . . . . . . . . . . .	Number	 00000002h   
+FILE_READ_DATA . . . . . . . . .	Number	 00000001h   
+FILE_SHARE_DELETE  . . . . . . .	Number	 00000004h   
+FILE_SHARE_READ  . . . . . . . .	Number	 00000001h   
+FILE_SHARE_WRITE . . . . . . . .	Number	 00000002h   
+FILE_WRITE_DATA  . . . . . . . .	Number	 00000002h   
+FOCUS_EVENT  . . . . . . . . . .	Number	 00000010h   
+FORMAT_MESSAGE_ALLOCATE_BUFFER .	Number	 00000100h   
+FORMAT_MESSAGE_FROM_SYSTEM . . .	Number	 00001000h   
 FormatMessage  . . . . . . . . .	Text   	 FormatMessageA
+GENERIC_ALL  . . . . . . . . . .	Number	 10000000h   
+GENERIC_EXECUTE  . . . . . . . .	Number	 20000000h   
+GENERIC_READ . . . . . . . . . .	Number	 -80000000h   
+GENERIC_WRITE  . . . . . . . . .	Number	 40000000h   
+GetCommandLine . . . . . . . . .	Text   	 GetCommandLineA
 GetMessage . . . . . . . . . . .	Text   	 GetMessageA
 GetModuleHandle  . . . . . . . .	Text   	 GetModuleHandleA
+HANDLE . . . . . . . . . . . . .	Text   	 DWORD
+HEAP_GENERATE_EXCEPTIONS . . . .	Number	 00000004h   
+HEAP_GROWABLE  . . . . . . . . .	Number	 00000002h   
+HEAP_NO_SERIALIZE  . . . . . . .	Number	 00000001h   
+HEAP_REALLOC_IN_PLACE_ONLY . . .	Number	 00000010h   
+HEAP_ZERO_MEMORY . . . . . . . .	Number	 00000008h   
+IDABORT  . . . . . . . . . . . .	Number	 00000003h   
+IDCANCEL . . . . . . . . . . . .	Number	 00000002h   
+IDCLOSE  . . . . . . . . . . . .	Number	 00000008h   
+IDCONTINUE . . . . . . . . . . .	Number	 0000000Bh   
 IDC_ARROW  . . . . . . . . . . .	Number	 00007F00h   
+IDHELP . . . . . . . . . . . . .	Number	 00000009h   
+IDIGNORE . . . . . . . . . . . .	Number	 00000005h   
 IDI_APPLICATION  . . . . . . . .	Number	 00007F00h   
+IDNO . . . . . . . . . . . . . .	Number	 00000007h   
+IDOK . . . . . . . . . . . . . .	Number	 00000001h   
+IDRETRY  . . . . . . . . . . . .	Number	 00000004h   
+IDTIMEOUT  . . . . . . . . . . .	Number	 00007D00h   
+IDTRYAGAIN . . . . . . . . . . .	Number	 0000000Ah   
+IDYES  . . . . . . . . . . . . .	Number	 00000006h   
+IMAGE_BITMAP . . . . . . . . . .	Number	 00000000h   
+INVALID_HANDLE_VALUE . . . . . .	Number	 -00000001h   
+KBDOWN_FLAG  . . . . . . . . . .	Number	 00000001h   
+KEY_EVENT  . . . . . . . . . . .	Number	 00000001h   
+KEY_MASKS  . . . . . . . . . . .	Number	 0000001Fh   
+LEFT_ALT_PRESSED . . . . . . . .	Number	 00000002h   
+LEFT_CTRL_PRESSED  . . . . . . .	Number	 00000008h   
+LR_CREATEDIBSECTION  . . . . . .	Number	 00002000h   
+LR_LOADFROMFILE  . . . . . . . .	Number	 00000010h   
 LoadCursor . . . . . . . . . . .	Text   	 LoadCursorA
 LoadIcon . . . . . . . . . . . .	Text   	 LoadIconA
 MAIN_WINDOW_STYLE  . . . . . . .	Number	 118F0000h   
-MainWin  . . . . . . . . . . . .	WNDCLASS  00000017 _DATA	
+MB_ABORTRETRYIGNORE  . . . . . .	Number	 00000002h   
+MB_APPLMODAL . . . . . . . . . .	Number	 00000000h   
+MB_CANCELTRYCONTINUE . . . . . .	Number	 00000006h   
+MB_DEFBUTTON1  . . . . . . . . .	Number	 00000000h   
+MB_DEFBUTTON2  . . . . . . . . .	Number	 00000100h   
+MB_DEFBUTTON3  . . . . . . . . .	Number	 00000200h   
+MB_DEFBUTTON4  . . . . . . . . .	Number	 00000300h   
+MB_HELP  . . . . . . . . . . . .	Number	 00004000h   
+MB_ICONASTERISK  . . . . . . . .	Number	 00000040h   
+MB_ICONERROR . . . . . . . . . .	Number	 00000010h   
+MB_ICONEXCLAMATION . . . . . . .	Number	 00000030h   
+MB_ICONHAND  . . . . . . . . . .	Number	 00000010h   
+MB_ICONINFORMATION . . . . . . .	Number	 00000040h   
+MB_ICONQUESTION  . . . . . . . .	Number	 00000020h   
+MB_ICONSTOP  . . . . . . . . . .	Number	 00000010h   
+MB_ICONWARNING . . . . . . . . .	Number	 00000030h   
+MB_OKCANCEL  . . . . . . . . . .	Number	 00000001h   
+MB_OK  . . . . . . . . . . . . .	Number	 00000000h   
+MB_RETRYCANCEL . . . . . . . . .	Number	 00000005h   
+MB_SYSTEMMODAL . . . . . . . . .	Number	 00001000h   
+MB_TASKMODAL . . . . . . . . . .	Number	 00002000h   
+MB_USERICON  . . . . . . . . . .	Number	 00000080h   
+MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h   
+MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
+MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
+MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
+MainWin  . . . . . . . . . . . .	WNDCLASS  0000004F _DATA	
+MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
 NULL . . . . . . . . . . . . . .	Number	 00000000h   
+NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
+OPEN_ALWAYS  . . . . . . . . . .	Number	 00000004h   
+OPEN_EXISTING  . . . . . . . . .	Number	 00000003h   
+PeekConsoleInput . . . . . . . .	Text   	 PeekConsoleInputA
+RIGHT_ALT_PRESSED  . . . . . . .	Number	 00000001h   
+RIGHT_CTRL_PRESSED . . . . . . .	Number	 00000004h   
+ReadConsoleInput . . . . . . . .	Text   	 ReadConsoleInputA
+ReadConsole  . . . . . . . . . .	Text   	 ReadConsoleA
 RegisterClass  . . . . . . . . .	Text   	 RegisterClassA
+SCROLLLOCK_ON  . . . . . . . . .	Number	 00000040h   
+SHIFT_MASK . . . . . . . . . . .	Number	 00000010h   
+SHIFT_PRESSED  . . . . . . . . .	Number	 00000010h   
+SS_BITMAP  . . . . . . . . . . .	Number	 0000000Eh   
+STD_ERROR_HANDLE . . . . . . . .	Number	 -0000000Ch   
+STD_INPUT_HANDLE . . . . . . . .	Number	 -0000000Ah   
+STD_OUTPUT_HANDLE  . . . . . . .	Number	 -0000000Bh   
+STM_SETIMAGE . . . . . . . . . .	Number	 00000172h   
 SW_SHOW  . . . . . . . . . . . .	Number	 00000005h   
+SetConsoleTitle  . . . . . . . .	Text   	 SetConsoleTitleA
+TAB  . . . . . . . . . . . . . .	Number	 00000009h   
+TRUE . . . . . . . . . . . . . .	Number	 00000001h   
+TRUNCATE_EXISTING  . . . . . . .	Number	 00000005h   
+VK_11  . . . . . . . . . . . . .	Number	 000000BDh   
+VK_12  . . . . . . . . . . . . .	Number	 000000BBh   
+VK_ADD . . . . . . . . . . . . .	Number	 0000006Bh   
+VK_BACK  . . . . . . . . . . . .	Number	 00000008h   
+VK_CANCEL  . . . . . . . . . . .	Number	 00000003h   
+VK_CAPITAL . . . . . . . . . . .	Number	 00000014h   
+VK_CLEAR . . . . . . . . . . . .	Number	 0000000Ch   
+VK_CONTROL . . . . . . . . . . .	Number	 00000011h   
+VK_DECIMAL . . . . . . . . . . .	Number	 0000006Eh   
+VK_DELETE  . . . . . . . . . . .	Number	 0000002Eh   
+VK_DIVIDE  . . . . . . . . . . .	Number	 0000006Fh   
+VK_DOWN  . . . . . . . . . . . .	Number	 00000028h   
+VK_END . . . . . . . . . . . . .	Number	 00000023h   
+VK_ESCAPE  . . . . . . . . . . .	Number	 0000001Bh   
+VK_EXECUTE . . . . . . . . . . .	Number	 0000002Bh   
+VK_F10 . . . . . . . . . . . . .	Number	 00000079h   
+VK_F11 . . . . . . . . . . . . .	Number	 0000007Ah   
+VK_F12 . . . . . . . . . . . . .	Number	 0000007Bh   
+VK_F13 . . . . . . . . . . . . .	Number	 0000007Ch   
+VK_F14 . . . . . . . . . . . . .	Number	 0000007Dh   
+VK_F15 . . . . . . . . . . . . .	Number	 0000007Eh   
+VK_F16 . . . . . . . . . . . . .	Number	 0000007Fh   
+VK_F17 . . . . . . . . . . . . .	Number	 00000080h   
+VK_F18 . . . . . . . . . . . . .	Number	 00000081h   
+VK_F19 . . . . . . . . . . . . .	Number	 00000082h   
+VK_F1  . . . . . . . . . . . . .	Number	 00000070h   
+VK_F20 . . . . . . . . . . . . .	Number	 00000083h   
+VK_F21 . . . . . . . . . . . . .	Number	 00000084h   
+VK_F22 . . . . . . . . . . . . .	Number	 00000085h   
+VK_F23 . . . . . . . . . . . . .	Number	 00000086h   
+VK_F24 . . . . . . . . . . . . .	Number	 00000087h   
+VK_F2  . . . . . . . . . . . . .	Number	 00000071h   
+VK_F3  . . . . . . . . . . . . .	Number	 00000072h   
+VK_F4  . . . . . . . . . . . . .	Number	 00000073h   
+VK_F5  . . . . . . . . . . . . .	Number	 00000074h   
+VK_F6  . . . . . . . . . . . . .	Number	 00000075h   
+VK_F7  . . . . . . . . . . . . .	Number	 00000076h   
+VK_F8  . . . . . . . . . . . . .	Number	 00000077h   
+VK_F9  . . . . . . . . . . . . .	Number	 00000078h   
+VK_HELP  . . . . . . . . . . . .	Number	 0000002Fh   
+VK_HOME  . . . . . . . . . . . .	Number	 00000024h   
+VK_INSERT  . . . . . . . . . . .	Number	 0000002Dh   
+VK_LBUTTON . . . . . . . . . . .	Number	 00000001h   
+VK_LCONTROL  . . . . . . . . . .	Number	 000000A2h   
+VK_LEFT  . . . . . . . . . . . .	Number	 00000025h   
+VK_LMENU . . . . . . . . . . . .	Number	 000000A4h   
+VK_LSHIFT  . . . . . . . . . . .	Number	 000000A0h   
+VK_MENU  . . . . . . . . . . . .	Number	 00000012h   
+VK_MULTIPLY  . . . . . . . . . .	Number	 0000006Ah   
+VK_NEXT  . . . . . . . . . . . .	Number	 00000022h   
+VK_NUMLOCK . . . . . . . . . . .	Number	 00000090h   
+VK_NUMPAD0 . . . . . . . . . . .	Number	 00000060h   
+VK_NUMPAD1 . . . . . . . . . . .	Number	 00000061h   
+VK_NUMPAD2 . . . . . . . . . . .	Number	 00000062h   
+VK_NUMPAD3 . . . . . . . . . . .	Number	 00000063h   
+VK_NUMPAD4 . . . . . . . . . . .	Number	 00000064h   
+VK_NUMPAD5 . . . . . . . . . . .	Number	 00000065h   
+VK_NUMPAD6 . . . . . . . . . . .	Number	 00000066h   
+VK_NUMPAD7 . . . . . . . . . . .	Number	 00000067h   
+VK_NUMPAD8 . . . . . . . . . . .	Number	 00000068h   
+VK_NUMPAD9 . . . . . . . . . . .	Number	 00000069h   
+VK_PAUSE . . . . . . . . . . . .	Number	 00000013h   
+VK_PRINT . . . . . . . . . . . .	Number	 0000002Ah   
+VK_PRIOR . . . . . . . . . . . .	Number	 00000021h   
+VK_RBUTTON . . . . . . . . . . .	Number	 00000002h   
+VK_RCONTROL  . . . . . . . . . .	Number	 000000A3h   
+VK_RETURN  . . . . . . . . . . .	Number	 0000000Dh   
+VK_RIGHT . . . . . . . . . . . .	Number	 00000027h   
+VK_RMENU . . . . . . . . . . . .	Number	 000000A5h   
+VK_RSHIFT  . . . . . . . . . . .	Number	 000000A1h   
+VK_SCROLL  . . . . . . . . . . .	Number	 00000091h   
+VK_SEPARATER . . . . . . . . . .	Number	 0000006Ch   
+VK_SHIFT . . . . . . . . . . . .	Number	 00000010h   
+VK_SNAPSHOT  . . . . . . . . . .	Number	 0000002Ch   
+VK_SPACE . . . . . . . . . . . .	Number	 00000020h   
+VK_SUBTRACT  . . . . . . . . . .	Number	 0000006Dh   
+VK_TAB . . . . . . . . . . . . .	Number	 00000009h   
+VK_UP  . . . . . . . . . . . . .	Number	 00000026h   
+WINDOW_BUFFER_SIZE_EVENT . . . .	Number	 00000004h   
 WM_CLOSE . . . . . . . . . . . .	Number	 00000010h   
 WM_CREATE  . . . . . . . . . . .	Number	 00000001h   
 WM_LBUTTONDOWN . . . . . . . . .	Number	 00000201h   
 WS_BORDER  . . . . . . . . . . .	Number	 00800000h   
 WS_CAPTION . . . . . . . . . . .	Number	 00C00000h   
+WS_CHILD . . . . . . . . . . . .	Number	 40000000h   
 WS_DLGFRAME  . . . . . . . . . .	Number	 00400000h   
 WS_MAXIMIZEBOX . . . . . . . . .	Number	 00010000h   
 WS_MINIMIZEBOX . . . . . . . . .	Number	 00020000h   
@@ -263,12 +728,37 @@ WS_OVERLAPPED  . . . . . . . . .	Number	 00000000h
 WS_SYSMENU . . . . . . . . . . .	Number	 00080000h   
 WS_THICKFRAME  . . . . . . . . .	Number	 00040000h   
 WS_VISIBLE . . . . . . . . . . .	Number	 10000000h   
-WindowName . . . . . . . . . . .	Byte	 00000000 _DATA	
-className  . . . . . . . . . . .	Byte	 00000010 _DATA	
-hInstance  . . . . . . . . . . .	DWord	 0000006F _DATA	
-hMainWnd . . . . . . . . . . . .	DWord	 0000006B _DATA	
-msg  . . . . . . . . . . . . . .	MSGStruct  0000003F _DATA	
-winRect  . . . . . . . . . . . .	RECT	 0000005B _DATA	
+WindowName . . . . . . . . . . .	Byte	 00000038 _DATA	
+WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
+WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
+black  . . . . . . . . . . . . .	Number	 00000000h   
+blue . . . . . . . . . . . . . .	Number	 00000001h   
+brown  . . . . . . . . . . . . .	Number	 00000006h   
+className  . . . . . . . . . . .	Byte	 00000048 _DATA	
+cyan . . . . . . . . . . . . . .	Number	 00000003h   
+exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
+gray . . . . . . . . . . . . . .	Number	 00000008h   
+green  . . . . . . . . . . . . .	Number	 00000002h   
+hBitmap  . . . . . . . . . . . .	DWord	 00000030 _DATA	
+hImage . . . . . . . . . . . . .	DWord	 00000034 _DATA	
+hInstance  . . . . . . . . . . .	DWord	 000000A7 _DATA	
+hMainWnd . . . . . . . . . . . .	DWord	 000000A3 _DATA	
+lightBlue  . . . . . . . . . . .	Number	 00000009h   
+lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
+lightGray  . . . . . . . . . . .	Number	 00000007h   
+lightGreen . . . . . . . . . . .	Number	 0000000Ah   
+lightMagenta . . . . . . . . . .	Number	 0000000Dh   
+lightRed . . . . . . . . . . . .	Number	 0000000Ch   
+loadError  . . . . . . . . . . .	DWord	 000000AB _DATA	
+magenta  . . . . . . . . . . . .	Number	 00000005h   
+msg  . . . . . . . . . . . . . .	MSGStruct  00000077 _DATA	
+red  . . . . . . . . . . . . . .	Number	 00000004h   
+silaghiImage . . . . . . . . . .	Byte	 00000000 _DATA	
+staticClass  . . . . . . . . . .	Byte	 00000029 _DATA	
+white  . . . . . . . . . . . . .	Number	 0000000Fh   
+winRect  . . . . . . . . . . . .	RECT	 00000093 _DATA	
+wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
+yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 
-	   0 Warnings
+	   1 Warnings
 	   0 Errors

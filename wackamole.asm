@@ -3,9 +3,16 @@
 .model flat,stdcall
 .stack 4096
 ExitProcess proto,dwExitCode:dword
+INCLUDE Irvine32.inc
 INCLUDE GraphWin.inc
-
+INCLUDELIB User32.lib
+LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 .data
+silaghiImage BYTE "C:\2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+staticClass BYTE "STATIC",0
+hBitmap DWORD ?
+hImage  DWORD ?
 WindowName  BYTE "ASM Windows App",0
 className   BYTE "ASMWin",0
 MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
@@ -14,6 +21,11 @@ msg	      MSGStruct <>
 winRect   RECT <>
 hMainWnd  DWORD ?
 hInstance DWORD ?
+IMAGE_BITMAP   EQU 0
+LR_LOADFROMFILE EQU 0010h
+WS_CHILD EQU 40000000h
+STM_SETIMAGE EQU 0172h
+SS_BITMAP EQU 0Eh
 .code 
 main proc
 INVOKE GetModuleHandle, NULL
@@ -28,11 +40,18 @@ INVOKE RegisterClass, ADDR MainWin
 .IF eax == 0
 jmp Exit_Program
 .ENDIF
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR className,
 	  ADDR WindowName,MAIN_WINDOW_STYLE,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
+.IF hBitmap != 0
+    INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 10, 10, 400, 300, hMainWnd, NULL, hInstance, NULL
+    mov hImage, eax
+    INVOKE SendMessageA, hImage, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+.ENDIF
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 Message_Loop:
