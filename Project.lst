@@ -1,0 +1,196 @@
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 16:57:16
+wackamole.asm						     Page 1 - 1
+
+
+
+				.386
+				.model flat,stdcall
+				.stack 4096
+				ExitProcess proto,dwExitCode:dword
+				INCLUDE GraphWin.inc
+			      C .NOLIST
+			      C .LIST
+			      C 
+ 00000000			.data
+ 00000000 41 53 4D 57 69	className   BYTE "ASMWin",0
+	   6E 00
+ 00000007 00000000		MainWin WNDCLASS <NULL,main,NULL,NULL,NULL,NULL,NULL, \
+	   00000000 R
+	   00000000
+	   00000000
+	   00000000
+	   00000000
+	   00000000
+	   00000005
+	   00000000
+	   00000000 R
+					COLOR_WINDOW,NULL,className>
+ 0000002F 00000000		msg	      MSGStruct <>
+	   00000000
+	   00000000
+	   00000000
+	   00000000
+	   00000000
+	   00000000
+ 0000004B 00000000		winRect   RECT <>
+	   00000000
+	   00000000
+	   00000000
+ 0000005B 00000000		hMainWnd  DWORD ?
+ 0000005F 00000000		hInstance DWORD ?
+ 00000000			.code 
+ 00000000			main proc
+				INVOKE GetModuleHandle, NULL
+ 00000000  6A 00	   *	    push   +000000000h
+ 00000002  E8 00000000 E   *	    call   GetModuleHandleA
+ 00000007  A3 0000005F R	mov hInstance, eax
+ 0000000C  A3 00000017 R	mov MainWin.hInstance, eax
+
+				INVOKE LoadIcon, NULL, IDI_APPLICATION
+ 00000011  68 00007F00	   *	    push   +000007F00h
+ 00000016  6A 00	   *	    push   +000000000h
+ 00000018  E8 00000000 E   *	    call   LoadIconA
+ 0000001D  A3 0000001B R	mov MainWin.hIcon, eax
+				INVOKE LoadCursor, NULL, IDC_ARROW
+ 00000022  68 00007F00	   *	    push   +000007F00h
+ 00000027  6A 00	   *	    push   +000000000h
+ 00000029  E8 00000000 E   *	    call   LoadCursorA
+ 0000002E  A3 0000001F R	mov MainWin.hCursor, eax
+
+				INVOKE RegisterClass, ADDR MainWin
+ 00000033  68 00000007 R   *	    push   OFFSET MainWin
+ 00000038  E8 00000000 E   *	    call   RegisterClassA
+				.IF eax == 0
+ 0000003D  0B C0	   *	    or	eax, eax
+ 0000003F  75 02	   *	    jne    @C0001
+ 00000041  EB 00			jmp Exit_Program
+				.ENDIF
+ 00000043		   *@C0001:
+ 00000043			Exit_Program:
+				INVOKE ExitProcess,0
+ 00000043  6A 00	   *	    push   +000000000h
+ 00000045  E8 00000000 E   *	    call   ExitProcess
+ 0000004A			main endp
+				end main
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 16:57:16
+wackamole.asm						     Symbols 2 - 1
+
+
+
+
+Structures and Unions:
+
+                N a m e                  Size
+                                         Offset      Type
+
+MSGStruct  . . . . . . . . . . .	 0000001C
+  msgWnd . . . . . . . . . . . .	 00000000	 DWord
+  msgMessage . . . . . . . . . .	 00000004	 DWord
+  msgWparam  . . . . . . . . . .	 00000008	 DWord
+  msgLparam  . . . . . . . . . .	 0000000C	 DWord
+  msgTime  . . . . . . . . . . .	 00000010	 DWord
+  msgPt  . . . . . . . . . . . .	 00000014	 QWord
+POINT  . . . . . . . . . . . . .	 00000008
+  X  . . . . . . . . . . . . . .	 00000000	 DWord
+  Y  . . . . . . . . . . . . . .	 00000004	 DWord
+RECT . . . . . . . . . . . . . .	 00000010
+  left . . . . . . . . . . . . .	 00000000	 DWord
+  top  . . . . . . . . . . . . .	 00000004	 DWord
+  right  . . . . . . . . . . . .	 00000008	 DWord
+  bottom . . . . . . . . . . . .	 0000000C	 DWord
+WNDCLASS . . . . . . . . . . . .	 00000028
+  style  . . . . . . . . . . . .	 00000000	 DWord
+  lpfnWndProc  . . . . . . . . .	 00000004	 DWord
+  cbClsExtra . . . . . . . . . .	 00000008	 DWord
+  cbWndExtra . . . . . . . . . .	 0000000C	 DWord
+  hInstance  . . . . . . . . . .	 00000010	 DWord
+  hIcon  . . . . . . . . . . . .	 00000014	 DWord
+  hCursor  . . . . . . . . . . .	 00000018	 DWord
+  hbrBackground  . . . . . . . .	 0000001C	 DWord
+  lpszMenuName . . . . . . . . .	 00000020	 DWord
+  lpszClassName  . . . . . . . .	 00000024	 DWord
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+FLAT . . . . . . . . . . . . . .	GROUP
+STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
+_DATA  . . . . . . . . . . . . .	32 Bit	 00000063 DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 0000004A DWord	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DefWindowProcA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DispatchMessageA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMessageA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetModuleHandleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetWindowDC  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetWindowRect  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LoadCursorA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LoadIconA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+RegisterClassA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ShowWindow . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 0000004A Public STDCALL
+  Exit_Program . . . . . . . . .	L Near	 00000043 _TEXT	
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 00000000h   
+@DataSize  . . . . . . . . . . .	Number	 00000000h   
+@Interface . . . . . . . . . . .	Number	 00000003h   
+@Model . . . . . . . . . . . . .	Number	 00000007h   
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 FLAT
+@fardata?  . . . . . . . . . . .	Text   	 FLAT
+@fardata . . . . . . . . . . . .	Text   	 FLAT
+@stack . . . . . . . . . . . . .	Text   	 FLAT
+COLOR_BACKGROUND . . . . . . . .	Number	 00000002h   
+COLOR_WINDOW . . . . . . . . . .	Number	 00000005h   
+CW_USEDEFAULT  . . . . . . . . .	Number	 -80000000h   
+CreateWindowEx . . . . . . . . .	Text   	 CreateWindowExA
+DefWindowProc  . . . . . . . . .	Text   	 DefWindowProcA
+DispatchMessage  . . . . . . . .	Text   	 DispatchMessageA
+FormatMessage  . . . . . . . . .	Text   	 FormatMessageA
+GetMessage . . . . . . . . . . .	Text   	 GetMessageA
+GetModuleHandle  . . . . . . . .	Text   	 GetModuleHandleA
+IDC_ARROW  . . . . . . . . . . .	Number	 00007F00h   
+IDI_APPLICATION  . . . . . . . .	Number	 00007F00h   
+LoadCursor . . . . . . . . . . .	Text   	 LoadCursorA
+LoadIcon . . . . . . . . . . . .	Text   	 LoadIconA
+MAIN_WINDOW_STYLE  . . . . . . .	Number	 118F0000h   
+MainWin  . . . . . . . . . . . .	WNDCLASS  00000007 _DATA	
+NULL . . . . . . . . . . . . . .	Number	 00000000h   
+RegisterClass  . . . . . . . . .	Text   	 RegisterClassA
+SW_SHOW  . . . . . . . . . . . .	Number	 00000005h   
+WM_CLOSE . . . . . . . . . . . .	Number	 00000010h   
+WM_CREATE  . . . . . . . . . . .	Number	 00000001h   
+WM_LBUTTONDOWN . . . . . . . . .	Number	 00000201h   
+WS_BORDER  . . . . . . . . . . .	Number	 00800000h   
+WS_CAPTION . . . . . . . . . . .	Number	 00C00000h   
+WS_DLGFRAME  . . . . . . . . . .	Number	 00400000h   
+WS_MAXIMIZEBOX . . . . . . . . .	Number	 00010000h   
+WS_MINIMIZEBOX . . . . . . . . .	Number	 00020000h   
+WS_OVERLAPPED  . . . . . . . . .	Number	 00000000h   
+WS_SYSMENU . . . . . . . . . . .	Number	 00080000h   
+WS_THICKFRAME  . . . . . . . . .	Number	 00040000h   
+WS_VISIBLE . . . . . . . . . . .	Number	 10000000h   
+className  . . . . . . . . . . .	Byte	 00000000 _DATA	
+hInstance  . . . . . . . . . . .	DWord	 0000005F _DATA	
+hMainWnd . . . . . . . . . . . .	DWord	 0000005B _DATA	
+msg  . . . . . . . . . . . . . .	MSGStruct  0000002F _DATA	
+winRect  . . . . . . . . . . . .	RECT	 0000004B _DATA	
+
+	   0 Warnings
+	   0 Errors
