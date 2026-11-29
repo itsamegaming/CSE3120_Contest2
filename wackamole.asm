@@ -5,8 +5,9 @@
 ExitProcess proto,dwExitCode:dword
 INCLUDE GraphWin.inc
 .data
+WindowName  BYTE "ASM Windows App",0
 className   BYTE "ASMWin",0
-MainWin WNDCLASS <NULL,main,NULL,NULL,NULL,NULL,NULL, \
+MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
 	COLOR_WINDOW,NULL,className>
 msg	      MSGStruct <>
 winRect   RECT <>
@@ -22,7 +23,24 @@ INVOKE LoadIcon, NULL, IDI_APPLICATION
 mov MainWin.hIcon, eax
 INVOKE LoadCursor, NULL, IDC_ARROW
 mov MainWin.hCursor, eax
-
+INVOKE RegisterClass, ADDR MainWin
+.IF eax == 0
+jmp Exit_Program
+.ENDIF
+INVOKE CreateWindowEx, 0, ADDR className,
+	  ADDR WindowName,MAIN_WINDOW_STYLE,
+	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
+	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
+mov hMainWnd,eax
+INVOKE ShowWindow, hMainWnd, SW_SHOW
+INVOKE UpdateWindow, hMainWnd
+Message_Loop:
+	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
+	.IF eax == 0
+	  jmp Exit_Program
+	.ENDIF
+	INVOKE DispatchMessage, ADDR msg
+    jmp Message_Loop
 Exit_Program:
 INVOKE ExitProcess,0
 main endp
