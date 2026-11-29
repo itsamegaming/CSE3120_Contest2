@@ -46,7 +46,6 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <MASM>
       <AssembledCodeListingFile>$(ProjectName).lst</AssembledCodeListingFile>
-      <IncludePaths>c:\Irvine</IncludePaths>
       <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
       <WarningLevel>3</WarningLevel>
       <NoLogo>true</NoLogo>
@@ -56,6 +55,7 @@
       </GeneratePreprocessedSourceListing>
       <ListAllAvailableInformation>
       </ListAllAvailableInformation>
+      <IncludePaths>C:\masm32\include;C:\Irvine;%(IncludePaths)</IncludePaths>
     </MASM>
     <Link>
       <AdditionalDependencies>user32.lib;irvine32.lib;%(AdditionalDependencies)</AdditionalDependencies>
@@ -81,6 +81,7 @@
       </GeneratePreprocessedSourceListing>
       <ListAllAvailableInformation>
       </ListAllAvailableInformation>
+      <IncludePaths>C:\masm32\include;C:\Irvine;%(IncludePaths)</IncludePaths>
     </MASM>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

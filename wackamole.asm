@@ -4,6 +4,7 @@
 .stack 4096
 ExitProcess proto,dwExitCode:dword
 INCLUDE GraphWin.inc
+
 .data
 WindowName  BYTE "ASM Windows App",0
 className   BYTE "ASMWin",0
@@ -44,4 +45,13 @@ Message_Loop:
 Exit_Program:
 INVOKE ExitProcess,0
 main endp
+WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+    .IF uMsg == WM_CLOSE
+        INVOKE PostQuitMessage, 0
+        xor eax, eax
+    .ELSE
+        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
+    .ENDIF
+    ret
+WinProc ENDP
 end main
