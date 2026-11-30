@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 18:30:20
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 19:09:22
 wackamole.asm						     Page 1 - 1
 
 
@@ -47,15 +47,14 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000029 53 54 41 54 49	staticClass BYTE "STATIC",0
 	   43 00
  00000030 00000000		hBitmap DWORD ?
- 00000034 00000000		hImage  DWORD ?
- 00000038 41 53 4D 20 57	WindowName  BYTE "ASM Windows App",0
+ 00000034 41 53 4D 20 57	WindowName  BYTE "ASM Windows App",0
 	   69 6E 64 6F 77
 	   73 20 41 70 70
 	   00
- 00000048 41 53 4D 57 69	className   BYTE "ASMWin",0
+ 00000044 41 53 4D 57 69	className   BYTE "ASMWin",0
 	   6E 00
- 0000004F 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
-	   0000013B R
+ 0000004B 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
+	   000001D1 R
 	   00000000
 	   00000000
 	   00000000
@@ -63,171 +62,208 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 	   00000000
 	   00000005
 	   00000000
-	   00000048 R
+	   00000044 R
 					COLOR_WINDOW,NULL,className>
- 00000077 00000000		msg	      MSGStruct <>
+ 00000073 00000000		msg	      MSGStruct <>
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
- 00000093 00000000		winRect   RECT <>
+ 0000008F 00000000		winRect   RECT <>
 	   00000000
 	   00000000
 	   00000000
- 000000A3 00000000		hMainWnd  DWORD ?
- 000000A7 00000000		hInstance DWORD ?
+ 0000009F 00000000		hMainWnd  DWORD ?
+ 000000A3 00000000		hInstance DWORD ?
  = 00000000			IMAGE_BITMAP   EQU 0
  = 00000010			LR_LOADFROMFILE EQU 0010h
  = 40000000			WS_CHILD EQU 40000000h
  = 00000172			STM_SETIMAGE EQU 0172h
  = 0000000E			SS_BITMAP EQU 0Eh
- 000000AB 00000000		loadError DWORD ?
- = 00002000			LR_CREATEDIBSECTION EQU 2000h
+ 000000A7 00000000		hImage1 DWORD ?
+ 000000AB 00000000		hImage2 DWORD ?
+ 000000AF 00000000		hImage3 DWORD ?
+ 000000B3 00000000		hImage4 DWORD ?
+ 000000B7 00000000		hImage5 DWORD ?
+ 000000BB 00000000		hImage6 DWORD ?
+ 000000BF 00000000		hImage7 DWORD ?
+ 000000C3 00000000		hImage8 DWORD ?
+ 000000C7 00000000		hImage9 DWORD ?
  00000000			.code 
  00000000			main proc
 				INVOKE GetModuleHandle, NULL
  00000000  6A 00	   *	    push   +000000000h
  00000002  E8 00000000 E   *	    call   GetModuleHandleA
- 00000007  A3 000000A7 R	mov hInstance, eax
- 0000000C  A3 0000005F R	mov MainWin.hInstance, eax
+ 00000007  A3 000000A3 R	mov hInstance, eax
+ 0000000C  A3 0000005B R	mov MainWin.hInstance, eax
 
 				INVOKE LoadIcon, NULL, IDI_APPLICATION
  00000011  68 00007F00	   *	    push   +000007F00h
  00000016  6A 00	   *	    push   +000000000h
  00000018  E8 00000000 E   *	    call   LoadIconA
- 0000001D  A3 00000063 R	mov MainWin.hIcon, eax
+ 0000001D  A3 0000005F R	mov MainWin.hIcon, eax
 				INVOKE LoadCursor, NULL, IDC_ARROW
  00000022  68 00007F00	   *	    push   +000007F00h
  00000027  6A 00	   *	    push   +000000000h
  00000029  E8 00000000 E   *	    call   LoadCursorA
- 0000002E  A3 00000067 R	mov MainWin.hCursor, eax
+ 0000002E  A3 00000063 R	mov MainWin.hCursor, eax
 				INVOKE RegisterClass, ADDR MainWin
- 00000033  68 0000004F R   *	    push   OFFSET MainWin
+ 00000033  68 0000004B R   *	    push   OFFSET MainWin
  00000038  E8 00000000 E   *	    call   RegisterClassA
 				.IF eax == 0
  0000003D  0B C0	   *	    or	eax, eax
  0000003F  75 05	   *	    jne    @C0001
- 00000041  E9 000000EE		jmp Exit_Program
+ 00000041  E9 00000184		jmp Exit_Program
 				.ENDIF
  00000046		   *@C0001:
-				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 200, 200, \
-				    LR_LOADFROMFILE OR LR_CREATEDIBSECTION
- 00000046  68 00002010	   *	    push   +000002010h
- 0000004B  68 000000C8	   *	    push   +0000000C8h
- 00000050  68 000000C8	   *	    push   +0000000C8h
- 00000055  6A 00	   *	    push   +000000000h
- 00000057  68 00000000 R   *	    push   OFFSET silaghiImage
- 0000005C  6A 00	   *	    push   +000000000h
- 0000005E  E8 00000000 E   *	    call   LoadImageA
- 00000063  A3 00000030 R	mov hBitmap, eax
+				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+ 00000046  6A 10	   *	    push   +000000010h
+ 00000048  68 00000190	   *	    push   +000000190h
+ 0000004D  68 00000190	   *	    push   +000000190h
+ 00000052  6A 00	   *	    push   +000000000h
+ 00000054  68 00000000 R   *	    push   OFFSET silaghiImage
+ 00000059  6A 00	   *	    push   +000000000h
+ 0000005B  E8 00000000 E   *	    call   LoadImageA
+ 00000060  A3 00000030 R	mov hBitmap, eax
 				INVOKE CreateWindowEx, 0, ADDR className,
 					  ADDR WindowName,MAIN_WINDOW_STYLE,
 					  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 					  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
- 00000068  6A 00	   *	    push   +000000000h
- 0000006A  FF 35 000000A7 R *	    push   hInstance
- 00000070  6A 00	   *	    push   +000000000h
- 00000072  6A 00	   *	    push   +000000000h
- 00000074  68 80000000	   *	    push   +080000000h
- 00000079  68 80000000	   *	    push   +080000000h
- 0000007E  68 80000000	   *	    push   +080000000h
- 00000083  68 80000000	   *	    push   +080000000h
- 00000088  68 118F0000	   *	    push   +0118F0000h
- 0000008D  68 00000038 R   *	    push   OFFSET WindowName
- 00000092  68 00000048 R   *	    push   OFFSET className
- 00000097  6A 00	   *	    push   +000000000h
- 00000099  E8 00000000 E   *	    call   CreateWindowExA
- 0000009E  A3 000000A3 R	mov hMainWnd,eax
-
-				.IF hBitmap != 0
- 000000A3  83 3D 00000030 R
-	   00		   *	    cmp    hBitmap, 000h
- 000000AA  74 4E	   *	    je	@C0003
-				    INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, \
-				        WS_CHILD OR WS_VISIBLE OR SS_BITMAP, \
-				        10, 10, 400, 300, hMainWnd, NULL, hInstance, NULL
- 000000AC  6A 00	   *	    push   +000000000h
- 000000AE  FF 35 000000A7 R *	    push   hInstance
- 000000B4  6A 00	   *	    push   +000000000h
- 000000B6  FF 35 000000A3 R *	    push   hMainWnd
- 000000BC  68 0000012C	   *	    push   +00000012Ch
- 000000C1  68 00000190	   *	    push   +000000190h
- 000000C6  6A 0A	   *	    push   +00000000Ah
- 000000C8  6A 0A	   *	    push   +00000000Ah
- 000000CA  68 5000000E	   *	    push   +05000000Eh
- 000000CF  6A 00	   *	    push   +000000000h
- 000000D1  68 00000029 R   *	    push   OFFSET staticClass
- 000000D6  6A 00	   *	    push   +000000000h
- 000000D8  E8 00000000 E   *	    call   CreateWindowExA
- 000000DD  A3 00000034 R	    mov hImage, eax
-
-				    INVOKE SendMessageA, hImage, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
- 000000E2  FF 35 00000030 R *	    push   hBitmap
- 000000E8  6A 00	   *	    push   +000000000h
- 000000EA  68 00000172	   *	    push   +000000172h
- 000000EF  FF 35 00000034 R *	    push   hImage
- 000000F5  E8 00000000 E   *	    call   SendMessageA
-				.ENDIF
- 000000FA		   *@C0003:
-				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 000000FA  6A 05	   *	    push   +000000005h
- 000000FC  FF 35 000000A3 R *	    push   hMainWnd
- 00000102  E8 00000000 E   *	    call   ShowWindow
-				INVOKE UpdateWindow, hMainWnd
- 00000107  FF 35 000000A3 R *	    push   hMainWnd
- 0000010D  E8 00000000 E   *	    call   UpdateWindow
-
- 00000112			Message_Loop:
-					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
- 00000112  6A 00	   *	    push   +000000000h
+ 00000065  6A 00	   *	    push   +000000000h
+ 00000067  FF 35 000000A3 R *	    push   hInstance
+ 0000006D  6A 00	   *	    push   +000000000h
+ 0000006F  6A 00	   *	    push   +000000000h
+ 00000071  68 80000000	   *	    push   +080000000h
+ 00000076  68 80000000	   *	    push   +080000000h
+ 0000007B  68 80000000	   *	    push   +080000000h
+ 00000080  68 80000000	   *	    push   +080000000h
+ 00000085  68 118F0000	   *	    push   +0118F0000h
+ 0000008A  68 00000034 R   *	    push   OFFSET WindowName
+ 0000008F  68 00000044 R   *	    push   OFFSET className
+ 00000094  6A 00	   *	    push   +000000000h
+ 00000096  E8 00000000 E   *	    call   CreateWindowExA
+ 0000009B  A3 0000009F R	mov hMainWnd,eax
+				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 0, 10, 400, 300, hMainWnd, 1, hInstance, NULL
+ 000000A0  6A 00	   *	    push   +000000000h
+ 000000A2  FF 35 000000A3 R *	    push   hInstance
+ 000000A8  6A 01	   *	    push   +000000001h
+ 000000AA  FF 35 0000009F R *	    push   hMainWnd
+ 000000B0  68 0000012C	   *	    push   +00000012Ch
+ 000000B5  68 00000190	   *	    push   +000000190h
+ 000000BA  6A 0A	   *	    push   +00000000Ah
+ 000000BC  6A 00	   *	    push   +000000000h
+ 000000BE  68 5000000E	   *	    push   +05000000Eh
+ 000000C3  6A 00	   *	    push   +000000000h
+ 000000C5  68 00000029 R   *	    push   OFFSET staticClass
+ 000000CA  6A 00	   *	    push   +000000000h
+ 000000CC  E8 00000000 E   *	    call   CreateWindowExA
+ 000000D1  A3 000000A7 R	mov hImage1, eax
+				INVOKE SendMessageA, hImage1, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+ 000000D6  FF 35 00000030 R *	    push   hBitmap
+ 000000DC  6A 00	   *	    push   +000000000h
+ 000000DE  68 00000172	   *	    push   +000000172h
+ 000000E3  FF 35 000000A7 R *	    push   hImage1
+ 000000E9  E8 00000000 E   *	    call   SendMessageA
+				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 400, 10, 400, 300, hMainWnd, 2, hInstance, NULL
+ 000000EE  6A 00	   *	    push   +000000000h
+ 000000F0  FF 35 000000A3 R *	    push   hInstance
+ 000000F6  6A 02	   *	    push   +000000002h
+ 000000F8  FF 35 0000009F R *	    push   hMainWnd
+ 000000FE  68 0000012C	   *	    push   +00000012Ch
+ 00000103  68 00000190	   *	    push   +000000190h
+ 00000108  6A 0A	   *	    push   +00000000Ah
+ 0000010A  68 00000190	   *	    push   +000000190h
+ 0000010F  68 5000000E	   *	    push   +05000000Eh
  00000114  6A 00	   *	    push   +000000000h
- 00000116  6A 00	   *	    push   +000000000h
- 00000118  68 00000077 R   *	    push   OFFSET msg
- 0000011D  E8 00000000 E   *	    call   GetMessageA
+ 00000116  68 00000029 R   *	    push   OFFSET staticClass
+ 0000011B  6A 00	   *	    push   +000000000h
+ 0000011D  E8 00000000 E   *	    call   CreateWindowExA
+ 00000122  A3 000000AB R	mov hImage2, eax
+				INVOKE SendMessageA, hImage2, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+ 00000127  FF 35 00000030 R *	    push   hBitmap
+ 0000012D  6A 00	   *	    push   +000000000h
+ 0000012F  68 00000172	   *	    push   +000000172h
+ 00000134  FF 35 000000AB R *	    push   hImage2
+ 0000013A  E8 00000000 E   *	    call   SendMessageA
+				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 800, 10, 400, 300, hMainWnd, 3, hInstance, NULL
+ 0000013F  6A 00	   *	    push   +000000000h
+ 00000141  FF 35 000000A3 R *	    push   hInstance
+ 00000147  6A 03	   *	    push   +000000003h
+ 00000149  FF 35 0000009F R *	    push   hMainWnd
+ 0000014F  68 0000012C	   *	    push   +00000012Ch
+ 00000154  68 00000190	   *	    push   +000000190h
+ 00000159  6A 0A	   *	    push   +00000000Ah
+ 0000015B  68 00000320	   *	    push   +000000320h
+ 00000160  68 5000000E	   *	    push   +05000000Eh
+ 00000165  6A 00	   *	    push   +000000000h
+ 00000167  68 00000029 R   *	    push   OFFSET staticClass
+ 0000016C  6A 00	   *	    push   +000000000h
+ 0000016E  E8 00000000 E   *	    call   CreateWindowExA
+ 00000173  A3 000000AF R	mov hImage3, eax
+				INVOKE SendMessageA, hImage3, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+ 00000178  FF 35 00000030 R *	    push   hBitmap
+ 0000017E  6A 00	   *	    push   +000000000h
+ 00000180  68 00000172	   *	    push   +000000172h
+ 00000185  FF 35 000000AF R *	    push   hImage3
+ 0000018B  E8 00000000 E   *	    call   SendMessageA
+				INVOKE ShowWindow, hMainWnd, SW_SHOW
+ 00000190  6A 05	   *	    push   +000000005h
+ 00000192  FF 35 0000009F R *	    push   hMainWnd
+ 00000198  E8 00000000 E   *	    call   ShowWindow
+				INVOKE UpdateWindow, hMainWnd
+ 0000019D  FF 35 0000009F R *	    push   hMainWnd
+ 000001A3  E8 00000000 E   *	    call   UpdateWindow
+ 000001A8			Message_Loop:
+					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
+ 000001A8  6A 00	   *	    push   +000000000h
+ 000001AA  6A 00	   *	    push   +000000000h
+ 000001AC  6A 00	   *	    push   +000000000h
+ 000001AE  68 00000073 R   *	    push   OFFSET msg
+ 000001B3  E8 00000000 E   *	    call   GetMessageA
 					.IF eax == 0
- 00000122  0B C0	   *	    or	eax, eax
- 00000124  75 02	   *	    jne    @C0005
- 00000126  EB 0C			  jmp Exit_Program
+ 000001B8  0B C0	   *	    or	eax, eax
+ 000001BA  75 02	   *	    jne    @C0003
+ 000001BC  EB 0C			  jmp Exit_Program
 					.ENDIF
- 00000128		   *@C0005:
+ 000001BE		   *@C0003:
 					INVOKE DispatchMessage, ADDR msg
- 00000128  68 00000077 R   *	    push   OFFSET msg
- 0000012D  E8 00000000 E   *	    call   DispatchMessageA
- 00000132  EB DE		    jmp Message_Loop
- 00000134			Exit_Program:
+ 000001BE  68 00000073 R   *	    push   OFFSET msg
+ 000001C3  E8 00000000 E   *	    call   DispatchMessageA
+ 000001C8  EB DE		    jmp Message_Loop
+ 000001CA			Exit_Program:
 				INVOKE ExitProcess,0
- 00000134  6A 00	   *	    push   +000000000h
- 00000136  E8 00000000 E   *	    call   ExitProcess
- 0000013B			main endp
- 0000013B			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
- 0000013B  55		   *	    push   ebp
- 0000013C  8B EC	   *	    mov    ebp, esp
+ 000001CA  6A 00	   *	    push   +000000000h
+ 000001CC  E8 00000000 E   *	    call   ExitProcess
+ 000001D1			main endp
+ 000001D1			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+ 000001D1  55		   *	    push   ebp
+ 000001D2  8B EC	   *	    mov    ebp, esp
 				    .IF uMsg == WM_CLOSE
- 0000013E  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
- 00000142  75 0B	   *	    jne    @C0007
+ 000001D4  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
+ 000001D8  75 0B	   *	    jne    @C0005
 				        INVOKE PostQuitMessage, 0
- 00000144  6A 00	   *	    push   +000000000h
- 00000146  E8 00000000 E   *	    call   PostQuitMessage
- 0000014B  33 C0		        xor eax, eax
+ 000001DA  6A 00	   *	    push   +000000000h
+ 000001DC  E8 00000000 E   *	    call   PostQuitMessage
+ 000001E1  33 C0		        xor eax, eax
 				    .ELSE
- 0000014D  EB 11	   *	    jmp    @C0009
- 0000014F		   *@C0007:
+ 000001E3  EB 11	   *	    jmp    @C0007
+ 000001E5		   *@C0005:
 				        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
- 0000014F  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
- 00000152  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
- 00000155  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
- 00000158  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 0000015B  E8 00000000 E   *	    call   DefWindowProcA
+ 000001E5  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
+ 000001E8  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
+ 000001EB  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
+ 000001EE  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000001F1  E8 00000000 E   *	    call   DefWindowProcA
 				    .ENDIF
- 00000160		   *@C0009:
+ 000001F6		   *@C0007:
 				    ret
- 00000160  C9		   *	    leave  
- 00000161  C2 0010	   *	    ret    00010h
- 00000164			WinProc ENDP
+ 000001F6  C9		   *	    leave  
+ 000001F7  C2 0010	   *	    ret    00010h
+ 000001FA			WinProc ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 18:30:20
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/29/26 19:09:22
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -347,8 +383,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 000000AF DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00000164 DWord	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 000000CB DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 000001FA DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -453,7 +489,7 @@ Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-WinProc  . . . . . . . . . . . .	P Near	 0000013B _TEXT	Length= 00000029 Public STDCALL
+WinProc  . . . . . . . . . . . .	P Near	 000001D1 _TEXT	Length= 00000029 Public STDCALL
   hWnd . . . . . . . . . . . . .	DWord	 bp + 00000008
   uMsg . . . . . . . . . . . . .	DWord	 bp + 0000000C
   wParam . . . . . . . . . . . .	DWord	 bp + 00000010
@@ -475,9 +511,9 @@ WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 0000013B Public STDCALL
-  Message_Loop . . . . . . . . .	L Near	 00000112 _TEXT	
-  Exit_Program . . . . . . . . .	L Near	 00000134 _TEXT	
+main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 000001D1 Public STDCALL
+  Message_Loop . . . . . . . . .	L Near	 000001A8 _TEXT	
+  Exit_Program . . . . . . . . .	L Near	 000001CA _TEXT	
 printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
@@ -580,7 +616,6 @@ KEY_EVENT  . . . . . . . . . . .	Number	 00000001h
 KEY_MASKS  . . . . . . . . . . .	Number	 0000001Fh   
 LEFT_ALT_PRESSED . . . . . . . .	Number	 00000002h   
 LEFT_CTRL_PRESSED  . . . . . . .	Number	 00000008h   
-LR_CREATEDIBSECTION  . . . . . .	Number	 00002000h   
 LR_LOADFROMFILE  . . . . . . . .	Number	 00000010h   
 LoadCursor . . . . . . . . . . .	Text   	 LoadCursorA
 LoadIcon . . . . . . . . . . . .	Text   	 LoadIconA
@@ -611,7 +646,7 @@ MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h
 MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
 MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
 MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
-MainWin  . . . . . . . . . . . .	WNDCLASS  0000004F _DATA	
+MainWin  . . . . . . . . . . . .	WNDCLASS  0000004B _DATA	
 MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
 NULL . . . . . . . . . . . . . .	Number	 00000000h   
 NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
@@ -728,35 +763,42 @@ WS_OVERLAPPED  . . . . . . . . .	Number	 00000000h
 WS_SYSMENU . . . . . . . . . . .	Number	 00080000h   
 WS_THICKFRAME  . . . . . . . . .	Number	 00040000h   
 WS_VISIBLE . . . . . . . . . . .	Number	 10000000h   
-WindowName . . . . . . . . . . .	Byte	 00000038 _DATA	
+WindowName . . . . . . . . . . .	Byte	 00000034 _DATA	
 WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
 WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
 black  . . . . . . . . . . . . .	Number	 00000000h   
 blue . . . . . . . . . . . . . .	Number	 00000001h   
 brown  . . . . . . . . . . . . .	Number	 00000006h   
-className  . . . . . . . . . . .	Byte	 00000048 _DATA	
+className  . . . . . . . . . . .	Byte	 00000044 _DATA	
 cyan . . . . . . . . . . . . . .	Number	 00000003h   
 exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
 gray . . . . . . . . . . . . . .	Number	 00000008h   
 green  . . . . . . . . . . . . .	Number	 00000002h   
 hBitmap  . . . . . . . . . . . .	DWord	 00000030 _DATA	
-hImage . . . . . . . . . . . . .	DWord	 00000034 _DATA	
-hInstance  . . . . . . . . . . .	DWord	 000000A7 _DATA	
-hMainWnd . . . . . . . . . . . .	DWord	 000000A3 _DATA	
+hImage1  . . . . . . . . . . . .	DWord	 000000A7 _DATA	
+hImage2  . . . . . . . . . . . .	DWord	 000000AB _DATA	
+hImage3  . . . . . . . . . . . .	DWord	 000000AF _DATA	
+hImage4  . . . . . . . . . . . .	DWord	 000000B3 _DATA	
+hImage5  . . . . . . . . . . . .	DWord	 000000B7 _DATA	
+hImage6  . . . . . . . . . . . .	DWord	 000000BB _DATA	
+hImage7  . . . . . . . . . . . .	DWord	 000000BF _DATA	
+hImage8  . . . . . . . . . . . .	DWord	 000000C3 _DATA	
+hImage9  . . . . . . . . . . . .	DWord	 000000C7 _DATA	
+hInstance  . . . . . . . . . . .	DWord	 000000A3 _DATA	
+hMainWnd . . . . . . . . . . . .	DWord	 0000009F _DATA	
 lightBlue  . . . . . . . . . . .	Number	 00000009h   
 lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
 lightGray  . . . . . . . . . . .	Number	 00000007h   
 lightGreen . . . . . . . . . . .	Number	 0000000Ah   
 lightMagenta . . . . . . . . . .	Number	 0000000Dh   
 lightRed . . . . . . . . . . . .	Number	 0000000Ch   
-loadError  . . . . . . . . . . .	DWord	 000000AB _DATA	
 magenta  . . . . . . . . . . . .	Number	 00000005h   
-msg  . . . . . . . . . . . . . .	MSGStruct  00000077 _DATA	
+msg  . . . . . . . . . . . . . .	MSGStruct  00000073 _DATA	
 red  . . . . . . . . . . . . . .	Number	 00000004h   
 silaghiImage . . . . . . . . . .	Byte	 00000000 _DATA	
 staticClass  . . . . . . . . . .	Byte	 00000029 _DATA	
 white  . . . . . . . . . . . . .	Number	 0000000Fh   
-winRect  . . . . . . . . . . . .	RECT	 00000093 _DATA	
+winRect  . . . . . . . . . . . .	RECT	 0000008F _DATA	
 wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 

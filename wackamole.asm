@@ -12,7 +12,6 @@ SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 silaghiImage BYTE "C:\2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 staticClass BYTE "STATIC",0
 hBitmap DWORD ?
-hImage  DWORD ?
 WindowName  BYTE "ASM Windows App",0
 className   BYTE "ASMWin",0
 MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
@@ -26,6 +25,15 @@ LR_LOADFROMFILE EQU 0010h
 WS_CHILD EQU 40000000h
 STM_SETIMAGE EQU 0172h
 SS_BITMAP EQU 0Eh
+hImage1 DWORD ?
+hImage2 DWORD ?
+hImage3 DWORD ?
+hImage4 DWORD ?
+hImage5 DWORD ?
+hImage6 DWORD ?
+hImage7 DWORD ?
+hImage8 DWORD ?
+hImage9 DWORD ?
 .code 
 main proc
 INVOKE GetModuleHandle, NULL
@@ -47,11 +55,15 @@ INVOKE CreateWindowEx, 0, ADDR className,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
-.IF hBitmap != 0
-    INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 10, 10, 400, 300, hMainWnd, NULL, hInstance, NULL
-    mov hImage, eax
-    INVOKE SendMessageA, hImage, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
-.ENDIF
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 0, 10, 400, 300, hMainWnd, 1, hInstance, NULL
+mov hImage1, eax
+INVOKE SendMessageA, hImage1, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 400, 10, 400, 300, hMainWnd, 2, hInstance, NULL
+mov hImage2, eax
+INVOKE SendMessageA, hImage2, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 800, 10, 400, 300, hMainWnd, 3, hInstance, NULL
+mov hImage3, eax
+INVOKE SendMessageA, hImage3, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 Message_Loop:
