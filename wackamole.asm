@@ -9,7 +9,9 @@ INCLUDELIB User32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 .data
-silaghiImage BYTE "C:\2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
+goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 staticClass BYTE "STATIC",0
 hBitmap DWORD ?
 WindowName  BYTE "ASM Windows App",0
@@ -48,19 +50,23 @@ INVOKE RegisterClass, ADDR MainWin
 .IF eax == 0
 jmp Exit_Program
 .ENDIF
-INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
-mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR className,
 	  ADDR WindowName,MAIN_WINDOW_STYLE,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 0, 10, 400, 300, hMainWnd, 1, hInstance, NULL
 mov hImage1, eax
 INVOKE SendMessageA, hImage1, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 400, 10, 400, 300, hMainWnd, 2, hInstance, NULL
 mov hImage2, eax
 INVOKE SendMessageA, hImage2, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 800, 10, 400, 300, hMainWnd, 3, hInstance, NULL
 mov hImage3, eax
 INVOKE SendMessageA, hImage3, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
