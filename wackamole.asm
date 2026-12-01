@@ -418,46 +418,55 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole1, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 1
             INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE2LEAVE
             INVOKE ShowWindow, hHole2, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 2
             INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE3LEAVE
             INVOKE ShowWindow, hHole3, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 3
             INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE4LEAVE
             INVOKE ShowWindow, hHole4, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 4
             INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE5LEAVE
             INVOKE ShowWindow, hHole5, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
             Call RandomTimer
+            INVOKE RandomPicture, 5
             INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE6LEAVE
             INVOKE ShowWindow, hHole6, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 6
             INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE7LEAVE
             INVOKE ShowWindow, hHole7, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 7
             INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE8LEAVE
             INVOKE ShowWindow, hHole8, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 8
             INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE9LEAVE
             INVOKE ShowWindow, hHole9, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
             call RandomTimer
+            INVOKE RandomPicture, 9
             INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
