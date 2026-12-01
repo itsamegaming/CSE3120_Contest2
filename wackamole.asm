@@ -228,21 +228,39 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE RandomPicture, 3
                 INVOKE SetTimer, hWnd, TIMER_HOLE3, 3000, NULL
             .ELSEIF eax == 4
-                inc score
+                .IF hole4Type == TYPE_EVIL
+                    dec score
+                .ELSEIF hole4Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole4, SW_HIDE
                 INVOKE RandomPicture, 4
                 INVOKE SetTimer, hWnd, TIMER_HOLE4, 3000, NULL
             .ELSEIF eax == 5
-                inc score
+                .IF hole5Type == TYPE_EVIL
+                    dec score
+                .ELSEIF hole5Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole5, SW_HIDE
                 INVOKE RandomPicture, 5
                 INVOKE SetTimer, hWnd, TIMER_HOLE5, 3000, NULL
             .ELSEIF eax == 6
-                inc score
+                .IF hole6Type == TYPE_EVIL
+                    dec score
+                .ELSEIF hole6Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole6, SW_HIDE
