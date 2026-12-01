@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 20:52:58
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 21:26:31
 wackamole.asm						     Page 1 - 1
 
 
@@ -32,10 +32,13 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 			      C .LIST
 			      C 
 				INCLUDELIB User32.lib
+				INCLUDELIB Gdi32.lib
 				LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 				SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 				GetClientRect PROTO :DWORD, :PTR RECT
+				CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
  00000000			.data
+ = 00000030			WM_SETFONT EQU 0030h
  00000000 61 73 73 65 74	silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 	   73 2F 32 30 32
 	   32 5F 53 69 6C
@@ -65,7 +68,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000076 41 53 4D 57 69	className   BYTE "ASMWin",0
 	   6E 00
  0000007D 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
-	   00000494 R
+	   00000539 R
 	   00000000
 	   00000000
 	   00000000
@@ -105,17 +108,24 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000000FD 00000000		hGoodSilaghi DWORD ?
  00000101 00000000		hBadSilaghi DWORD ?
  00000105 00000000		hNormalSilaghi DWORD ?
- 00000109 00			score BYTE ?
- 0000010A 00000000		hscore DWORD ?
- 0000010E 53 63 6F 72 65	scoreMessage BYTE "Score: ",0
+ 00000109  0000000C [		scoreText BYTE 12 DUP(?)
+	    00
+	   ]
+ 00000115 00			score BYTE 0
+ 00000116 25 75 00		scoreFormat BYTE "%u",0
+ 00000119 00000000		hscore DWORD ?
+ 0000011D 53 63 6F 72 65	scoreMessage BYTE "Score: ",0
 	   3A 20 00
- 00000116 00000000		hScoreMessage DWORD ?
- 0000011A 00000000		rc RECT <>
+ 00000125 00000000		hScoreMessage DWORD ?
+ 00000129 00000000		rc RECT <>
 	   00000000
 	   00000000
 	   00000000
- 0000012A 00000000		winWidth  DWORD ?
- 0000012E 00000000		winHeight DWORD ?
+ 00000139 00000000		winWidth  DWORD ?
+ 0000013D 00000000		winHeight DWORD ?
+ 00000141 41 72 69 61 6C	fontName BYTE "Arial",0
+	   00
+ 00000147 00000000		hFont    DWORD ?
  00000000			.code 
  00000000			main proc
 				INVOKE GetModuleHandle, NULL
@@ -139,7 +149,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				.IF eax == 0
  0000003D  0B C0	   *	    or	eax, eax
  0000003F  75 05	   *	    jne    @C0001
- 00000041  E9 00000447		jmp Exit_Program
+ 00000041  E9 000004EC		jmp Exit_Program
 				.ENDIF
  00000046		   *@C0001:
 				INVOKE CreateWindowEx, 0, ADDR className,
@@ -161,17 +171,17 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000077  E8 00000000 E   *	    call   CreateWindowExA
  0000007C  A3 000000D1 R	mov hMainWnd,eax
 				invoke GetClientRect, hMainWnd, addr rc
- 00000081  68 0000011A R   *	    push   OFFSET rc
+ 00000081  68 00000129 R   *	    push   OFFSET rc
  00000086  FF 35 000000D1 R *	    push   hMainWnd
  0000008C  E8 00000000 E   *	    call   GetClientRect
- 00000091  A1 00000122 R	mov eax, rc.right
+ 00000091  A1 00000131 R	mov eax, rc.right
  00000096  D1 E8		shr eax, 1
  00000098  83 E8 32		sub eax, 50
- 0000009B  A3 0000012A R	mov winWidth, eax
- 000000A0  A1 00000126 R	mov eax, rc.bottom
+ 0000009B  A3 00000139 R	mov winWidth, eax
+ 000000A0  A1 00000135 R	mov eax, rc.bottom
  000000A5  D1 E8		shr eax, 1
  000000A7  83 E8 32		sub eax, 50
- 000000AA  A3 0000012E R	mov winHeight, eax
+ 000000AA  A3 0000013D R	mov winHeight, eax
 				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
  000000AF  6A 10	   *	    push   +000000010h
  000000B1  6A 64	   *	    push   +000000064h
@@ -206,15 +216,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000104  FF 35 000000D1 R *	    push   hMainWnd
  0000010A  6A 64	   *	    push   +000000064h
  0000010C  6A 64	   *	    push   +000000064h
- 0000010E  FF 35 0000012E R *	    push   winHeight
- 00000114  FF 35 0000012A R *	    push   winWidth
+ 0000010E  FF 35 0000013D R *	    push   winHeight
+ 00000114  FF 35 00000139 R *	    push   winWidth
  0000011A  68 5000000E	   *	    push   +05000000Eh
  0000011F  6A 00	   *	    push   +000000000h
  00000121  68 0000005B R   *	    push   OFFSET staticClass
  00000126  6A 00	   *	    push   +000000000h
  00000128  E8 00000000 E   *	    call   CreateWindowExA
  0000012D  A3 000000E9 R	mov hHole5, eax
- 00000132  81 2D 0000012E R	sub winHeight, 200
+ 00000132  81 2D 0000013D R	sub winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
  0000013C  6A 00	   *	    push   +000000000h
@@ -223,15 +233,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000146  FF 35 000000D1 R *	    push   hMainWnd
  0000014C  6A 64	   *	    push   +000000064h
  0000014E  6A 64	   *	    push   +000000064h
- 00000150  FF 35 0000012E R *	    push   winHeight
- 00000156  FF 35 0000012A R *	    push   winWidth
+ 00000150  FF 35 0000013D R *	    push   winHeight
+ 00000156  FF 35 00000139 R *	    push   winWidth
  0000015C  68 5000000E	   *	    push   +05000000Eh
  00000161  6A 00	   *	    push   +000000000h
  00000163  68 0000005B R   *	    push   OFFSET staticClass
  00000168  6A 00	   *	    push   +000000000h
  0000016A  E8 00000000 E   *	    call   CreateWindowExA
  0000016F  A3 000000DD R	mov hHole2, eax
- 00000174  81 2D 0000012A R	sub winWidth, 150
+ 00000174  81 2D 00000139 R	sub winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
  0000017E  6A 00	   *	    push   +000000000h
@@ -240,15 +250,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000188  FF 35 000000D1 R *	    push   hMainWnd
  0000018E  6A 64	   *	    push   +000000064h
  00000190  6A 64	   *	    push   +000000064h
- 00000192  FF 35 0000012E R *	    push   winHeight
- 00000198  FF 35 0000012A R *	    push   winWidth
+ 00000192  FF 35 0000013D R *	    push   winHeight
+ 00000198  FF 35 00000139 R *	    push   winWidth
  0000019E  68 5000000E	   *	    push   +05000000Eh
  000001A3  6A 00	   *	    push   +000000000h
  000001A5  68 0000005B R   *	    push   OFFSET staticClass
  000001AA  6A 00	   *	    push   +000000000h
  000001AC  E8 00000000 E   *	    call   CreateWindowExA
  000001B1  A3 000000D9 R	mov hHole1, eax
- 000001B6  81 05 0000012E R	add winHeight, 200
+ 000001B6  81 05 0000013D R	add winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
  000001C0  6A 00	   *	    push   +000000000h
@@ -257,15 +267,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000001CA  FF 35 000000D1 R *	    push   hMainWnd
  000001D0  6A 64	   *	    push   +000000064h
  000001D2  6A 64	   *	    push   +000000064h
- 000001D4  FF 35 0000012E R *	    push   winHeight
- 000001DA  FF 35 0000012A R *	    push   winWidth
+ 000001D4  FF 35 0000013D R *	    push   winHeight
+ 000001DA  FF 35 00000139 R *	    push   winWidth
  000001E0  68 5000000E	   *	    push   +05000000Eh
  000001E5  6A 00	   *	    push   +000000000h
  000001E7  68 0000005B R   *	    push   OFFSET staticClass
  000001EC  6A 00	   *	    push   +000000000h
  000001EE  E8 00000000 E   *	    call   CreateWindowExA
  000001F3  A3 000000E5 R	mov hHole4, eax
- 000001F8  81 05 0000012E R	add winHeight, 200
+ 000001F8  81 05 0000013D R	add winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
  00000202  6A 00	   *	    push   +000000000h
@@ -274,15 +284,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000020C  FF 35 000000D1 R *	    push   hMainWnd
  00000212  6A 64	   *	    push   +000000064h
  00000214  6A 64	   *	    push   +000000064h
- 00000216  FF 35 0000012E R *	    push   winHeight
- 0000021C  FF 35 0000012A R *	    push   winWidth
+ 00000216  FF 35 0000013D R *	    push   winHeight
+ 0000021C  FF 35 00000139 R *	    push   winWidth
  00000222  68 5000000E	   *	    push   +05000000Eh
  00000227  6A 00	   *	    push   +000000000h
  00000229  68 0000005B R   *	    push   OFFSET staticClass
  0000022E  6A 00	   *	    push   +000000000h
  00000230  E8 00000000 E   *	    call   CreateWindowExA
  00000235  A3 000000F1 R	mov hHole7, eax
- 0000023A  81 05 0000012A R	add winWidth, 150
+ 0000023A  81 05 00000139 R	add winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
  00000244  6A 00	   *	    push   +000000000h
@@ -291,15 +301,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000024E  FF 35 000000D1 R *	    push   hMainWnd
  00000254  6A 64	   *	    push   +000000064h
  00000256  6A 64	   *	    push   +000000064h
- 00000258  FF 35 0000012E R *	    push   winHeight
- 0000025E  FF 35 0000012A R *	    push   winWidth
+ 00000258  FF 35 0000013D R *	    push   winHeight
+ 0000025E  FF 35 00000139 R *	    push   winWidth
  00000264  68 5000000E	   *	    push   +05000000Eh
  00000269  6A 00	   *	    push   +000000000h
  0000026B  68 0000005B R   *	    push   OFFSET staticClass
  00000270  6A 00	   *	    push   +000000000h
  00000272  E8 00000000 E   *	    call   CreateWindowExA
  00000277  A3 000000F5 R	mov hHole8, eax
- 0000027C  81 05 0000012A R	add winWidth, 150
+ 0000027C  81 05 00000139 R	add winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
  00000286  6A 00	   *	    push   +000000000h
@@ -308,15 +318,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000290  FF 35 000000D1 R *	    push   hMainWnd
  00000296  6A 64	   *	    push   +000000064h
  00000298  6A 64	   *	    push   +000000064h
- 0000029A  FF 35 0000012E R *	    push   winHeight
- 000002A0  FF 35 0000012A R *	    push   winWidth
+ 0000029A  FF 35 0000013D R *	    push   winHeight
+ 000002A0  FF 35 00000139 R *	    push   winWidth
  000002A6  68 5000000E	   *	    push   +05000000Eh
  000002AB  6A 00	   *	    push   +000000000h
  000002AD  68 0000005B R   *	    push   OFFSET staticClass
  000002B2  6A 00	   *	    push   +000000000h
  000002B4  E8 00000000 E   *	    call   CreateWindowExA
  000002B9  A3 000000F9 R	mov hHole9, eax
- 000002BE  81 2D 0000012E R	sub winHeight, 200 
+ 000002BE  81 2D 0000013D R	sub winHeight, 200 
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
  000002C8  6A 00	   *	    push   +000000000h
@@ -325,15 +335,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000002D2  FF 35 000000D1 R *	    push   hMainWnd
  000002D8  6A 64	   *	    push   +000000064h
  000002DA  6A 64	   *	    push   +000000064h
- 000002DC  FF 35 0000012E R *	    push   winHeight
- 000002E2  FF 35 0000012A R *	    push   winWidth
+ 000002DC  FF 35 0000013D R *	    push   winHeight
+ 000002E2  FF 35 00000139 R *	    push   winWidth
  000002E8  68 5000000E	   *	    push   +05000000Eh
  000002ED  6A 00	   *	    push   +000000000h
  000002EF  68 0000005B R   *	    push   OFFSET staticClass
  000002F4  6A 00	   *	    push   +000000000h
  000002F6  E8 00000000 E   *	    call   CreateWindowExA
  000002FB  A3 000000ED R	mov hHole6, eax
- 00000300  81 2D 0000012E R	sub winHeight, 200 
+ 00000300  81 2D 0000013D R	sub winHeight, 200 
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
  0000030A  6A 00	   *	    push   +000000000h
@@ -342,8 +352,8 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000314  FF 35 000000D1 R *	    push   hMainWnd
  0000031A  6A 64	   *	    push   +000000064h
  0000031C  6A 64	   *	    push   +000000064h
- 0000031E  FF 35 0000012E R *	    push   winHeight
- 00000324  FF 35 0000012A R *	    push   winWidth
+ 0000031E  FF 35 0000013D R *	    push   winHeight
+ 00000324  FF 35 00000139 R *	    push   winWidth
  0000032A  68 5000000E	   *	    push   +05000000Eh
  0000032F  6A 00	   *	    push   +000000000h
  00000331  68 0000005B R   *	    push   OFFSET staticClass
@@ -404,77 +414,125 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000040A  68 00000172	   *	    push   +000000172h
  0000040F  FF 35 000000F9 R *	    push   hHole9
  00000415  E8 00000000 E   *	    call   SendMessageA
-				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, 20, 20, 200, 300, hMainWnd, 50, hInstance, NULL
- 0000041A  6A 00	   *	    push   +000000000h
- 0000041C  FF 35 000000D5 R *	    push   hInstance
- 00000422  6A 32	   *	    push   +000000032h
- 00000424  FF 35 000000D1 R *	    push   hMainWnd
- 0000042A  68 0000012C	   *	    push   +00000012Ch
- 0000042F  68 000000C8	   *	    push   +0000000C8h
- 00000434  6A 14	   *	    push   +000000014h
- 00000436  6A 14	   *	    push   +000000014h
- 00000438  68 50000000	   *	    push   +050000000h
- 0000043D  68 0000010E R   *	    push   OFFSET scoreMessage
- 00000442  68 0000005B R   *	    push   OFFSET staticClass
- 00000447  6A 00	   *	    push   +000000000h
- 00000449  E8 00000000 E   *	    call   CreateWindowExA
- 0000044E  A3 0000010A R	mov hScore, eax
+ 0000041A  81 2D 00000139 R	sub winWidth, 150
+	   00000096
+				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 200, 300, hMainWnd, 50, hInstance, NULL
+ 00000424  6A 00	   *	    push   +000000000h
+ 00000426  FF 35 000000D5 R *	    push   hInstance
+ 0000042C  6A 32	   *	    push   +000000032h
+ 0000042E  FF 35 000000D1 R *	    push   hMainWnd
+ 00000434  68 0000012C	   *	    push   +00000012Ch
+ 00000439  68 000000C8	   *	    push   +0000000C8h
+ 0000043E  6A 14	   *	    push   +000000014h
+ 00000440  FF 35 00000139 R *	    push   winWidth
+ 00000446  68 50000000	   *	    push   +050000000h
+ 0000044B  68 0000011D R   *	    push   OFFSET scoreMessage
+ 00000450  68 0000005B R   *	    push   OFFSET staticClass
+ 00000455  6A 00	   *	    push   +000000000h
+ 00000457  E8 00000000 E   *	    call   CreateWindowExA
+ 0000045C  A3 00000125 R	mov hScoreMessage, eax
+ 00000461  83 05 00000139 R	add winWidth, 50
+	   32
+				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR score, WS_CHILD OR WS_VISIBLE, winWidth, 20, 200, 10, hMainWnd, 50, hInstance, NULL
+ 00000468  6A 00	   *	    push   +000000000h
+ 0000046A  FF 35 000000D5 R *	    push   hInstance
+ 00000470  6A 32	   *	    push   +000000032h
+ 00000472  FF 35 000000D1 R *	    push   hMainWnd
+ 00000478  6A 0A	   *	    push   +00000000Ah
+ 0000047A  68 000000C8	   *	    push   +0000000C8h
+ 0000047F  6A 14	   *	    push   +000000014h
+ 00000481  FF 35 00000139 R *	    push   winWidth
+ 00000487  68 50000000	   *	    push   +050000000h
+ 0000048C  68 00000115 R   *	    push   OFFSET score
+ 00000491  68 0000005B R   *	    push   OFFSET staticClass
+ 00000496  6A 00	   *	    push   +000000000h
+ 00000498  E8 00000000 E   *	    call   CreateWindowExA
+ 0000049D  A3 00000119 R	mov hScore, eax
+				INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+ 000004A2  68 00000141 R   *	    push   OFFSET fontName
+ 000004A7  6A 00	   *	    push   +000000000h
+ 000004A9  6A 00	   *	    push   +000000000h
+ 000004AB  6A 00	   *	    push   +000000000h
+ 000004AD  6A 00	   *	    push   +000000000h
+ 000004AF  6A 01	   *	    push   +000000001h
+ 000004B1  6A 00	   *	    push   +000000000h
+ 000004B3  6A 00	   *	    push   +000000000h
+ 000004B5  6A 00	   *	    push   +000000000h
+ 000004B7  68 00000190	   *	    push   +000000190h
+ 000004BC  6A 00	   *	    push   +000000000h
+ 000004BE  6A 00	   *	    push   +000000000h
+ 000004C0  6A 00	   *	    push   +000000000h
+ 000004C2  6A E0	   *	    push    -000000020h
+ 000004C4  E8 00000000 E   *	    call   CreateFontA
+ 000004C9  A3 00000147 R	mov hFont, eax
+				INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
+ 000004CE  6A 01	   *	    push   +000000001h
+ 000004D0  FF 35 00000147 R *	    push   hFont
+ 000004D6  6A 30	   *	    push   +000000030h
+ 000004D8  FF 35 00000125 R *	    push   hScoreMessage
+ 000004DE  E8 00000000 E   *	    call   SendMessageA
+				INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
+ 000004E3  6A 01	   *	    push   +000000001h
+ 000004E5  FF 35 00000147 R *	    push   hFont
+ 000004EB  6A 30	   *	    push   +000000030h
+ 000004ED  FF 35 00000119 R *	    push   hscore
+ 000004F3  E8 00000000 E   *	    call   SendMessageA
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00000453  6A 05	   *	    push   +000000005h
- 00000455  FF 35 000000D1 R *	    push   hMainWnd
- 0000045B  E8 00000000 E   *	    call   ShowWindow
+ 000004F8  6A 05	   *	    push   +000000005h
+ 000004FA  FF 35 000000D1 R *	    push   hMainWnd
+ 00000500  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 00000460  FF 35 000000D1 R *	    push   hMainWnd
- 00000466  E8 00000000 E   *	    call   UpdateWindow
- 0000046B			Message_Loop:
+ 00000505  FF 35 000000D1 R *	    push   hMainWnd
+ 0000050B  E8 00000000 E   *	    call   UpdateWindow
+ 00000510			Message_Loop:
 					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
- 0000046B  6A 00	   *	    push   +000000000h
- 0000046D  6A 00	   *	    push   +000000000h
- 0000046F  6A 00	   *	    push   +000000000h
- 00000471  68 000000A5 R   *	    push   OFFSET msg
- 00000476  E8 00000000 E   *	    call   GetMessageA
+ 00000510  6A 00	   *	    push   +000000000h
+ 00000512  6A 00	   *	    push   +000000000h
+ 00000514  6A 00	   *	    push   +000000000h
+ 00000516  68 000000A5 R   *	    push   OFFSET msg
+ 0000051B  E8 00000000 E   *	    call   GetMessageA
 					.IF eax == 0
- 0000047B  0B C0	   *	    or	eax, eax
- 0000047D  75 02	   *	    jne    @C0003
- 0000047F  EB 0C			  jmp Exit_Program
+ 00000520  0B C0	   *	    or	eax, eax
+ 00000522  75 02	   *	    jne    @C0003
+ 00000524  EB 0C			  jmp Exit_Program
 					.ENDIF
- 00000481		   *@C0003:
+ 00000526		   *@C0003:
 					INVOKE DispatchMessage, ADDR msg
- 00000481  68 000000A5 R   *	    push   OFFSET msg
- 00000486  E8 00000000 E   *	    call   DispatchMessageA
- 0000048B  EB DE		    jmp Message_Loop
- 0000048D			Exit_Program:
+ 00000526  68 000000A5 R   *	    push   OFFSET msg
+ 0000052B  E8 00000000 E   *	    call   DispatchMessageA
+ 00000530  EB DE		    jmp Message_Loop
+ 00000532			Exit_Program:
 				INVOKE ExitProcess,0
- 0000048D  6A 00	   *	    push   +000000000h
- 0000048F  E8 00000000 E   *	    call   ExitProcess
- 00000494			main endp
- 00000494			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
- 00000494  55		   *	    push   ebp
- 00000495  8B EC	   *	    mov    ebp, esp
+ 00000532  6A 00	   *	    push   +000000000h
+ 00000534  E8 00000000 E   *	    call   ExitProcess
+ 00000539			main endp
+ 00000539			WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+ 00000539  55		   *	    push   ebp
+ 0000053A  8B EC	   *	    mov    ebp, esp
 				    .IF uMsg == WM_CLOSE
- 00000497  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
- 0000049B  75 0B	   *	    jne    @C0005
+ 0000053C  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
+ 00000540  75 0B	   *	    jne    @C0005
 				        INVOKE PostQuitMessage, 0
- 0000049D  6A 00	   *	    push   +000000000h
- 0000049F  E8 00000000 E   *	    call   PostQuitMessage
- 000004A4  33 C0		        xor eax, eax
+ 00000542  6A 00	   *	    push   +000000000h
+ 00000544  E8 00000000 E   *	    call   PostQuitMessage
+ 00000549  33 C0		        xor eax, eax
 				    .ELSE
- 000004A6  EB 11	   *	    jmp    @C0007
- 000004A8		   *@C0005:
+ 0000054B  EB 11	   *	    jmp    @C0007
+ 0000054D		   *@C0005:
 				        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
- 000004A8  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
- 000004AB  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
- 000004AE  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
- 000004B1  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000004B4  E8 00000000 E   *	    call   DefWindowProcA
+ 0000054D  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
+ 00000550  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
+ 00000553  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
+ 00000556  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000559  E8 00000000 E   *	    call   DefWindowProcA
 				    .ENDIF
- 000004B9		   *@C0007:
+ 0000055E		   *@C0007:
 				    ret
- 000004B9  C9		   *	    leave  
- 000004BA  C2 0010	   *	    ret    00010h
- 000004BD			WinProc ENDP
+ 0000055E  C9		   *	    leave  
+ 0000055F  C2 0010	   *	    ret    00010h
+ 00000562			WinProc ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 20:52:58
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 21:26:31
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -594,8 +652,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 00000132 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 000004BD DWord	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 0000014B DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00000562 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -606,6 +664,7 @@ CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -701,7 +760,7 @@ Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-WinProc  . . . . . . . . . . . .	P Near	 00000494 _TEXT	Length= 00000029 Public STDCALL
+WinProc  . . . . . . . . . . . .	P Near	 00000539 _TEXT	Length= 00000029 Public STDCALL
   hWnd . . . . . . . . . . . . .	DWord	 bp + 00000008
   uMsg . . . . . . . . . . . . .	DWord	 bp + 0000000C
   wParam . . . . . . . . . . . .	DWord	 bp + 00000010
@@ -723,9 +782,9 @@ WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000494 Public STDCALL
-  Message_Loop . . . . . . . . .	L Near	 0000046B _TEXT	
-  Exit_Program . . . . . . . . .	L Near	 0000048D _TEXT	
+main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00000539 Public STDCALL
+  Message_Loop . . . . . . . . .	L Near	 00000510 _TEXT	
+  Exit_Program . . . . . . . . .	L Near	 00000532 _TEXT	
 printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
 wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
@@ -965,6 +1024,7 @@ WINDOW_BUFFER_SIZE_EVENT . . . .	Number	 00000004h
 WM_CLOSE . . . . . . . . . . . .	Number	 00000010h   
 WM_CREATE  . . . . . . . . . . .	Number	 00000001h   
 WM_LBUTTONDOWN . . . . . . . . .	Number	 00000201h   
+WM_SETFONT . . . . . . . . . . .	Number	 00000030h   
 WS_BORDER  . . . . . . . . . . .	Number	 00800000h   
 WS_CAPTION . . . . . . . . . . .	Number	 00C00000h   
 WS_CHILD . . . . . . . . . . . .	Number	 40000000h   
@@ -985,11 +1045,13 @@ className  . . . . . . . . . . .	Byte	 00000076 _DATA
 cyan . . . . . . . . . . . . . .	Number	 00000003h   
 evilSilaghiImage . . . . . . . .	Byte	 0000002D _DATA	
 exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
+fontName . . . . . . . . . . . .	Byte	 00000141 _DATA	
 goodSilaghiImage . . . . . . . .	Byte	 00000044 _DATA	
 gray . . . . . . . . . . . . . .	Number	 00000008h   
 green  . . . . . . . . . . . . .	Number	 00000002h   
 hBadSilaghi  . . . . . . . . . .	DWord	 00000101 _DATA	
 hBitmap  . . . . . . . . . . . .	DWord	 00000062 _DATA	
+hFont  . . . . . . . . . . . . .	DWord	 00000147 _DATA	
 hGoodSilaghi . . . . . . . . . .	DWord	 000000FD _DATA	
 hHole1 . . . . . . . . . . . . .	DWord	 000000D9 _DATA	
 hHole2 . . . . . . . . . . . . .	DWord	 000000DD _DATA	
@@ -1003,8 +1065,8 @@ hHole9 . . . . . . . . . . . . .	DWord	 000000F9 _DATA
 hInstance  . . . . . . . . . . .	DWord	 000000D5 _DATA	
 hMainWnd . . . . . . . . . . . .	DWord	 000000D1 _DATA	
 hNormalSilaghi . . . . . . . . .	DWord	 00000105 _DATA	
-hScoreMessage  . . . . . . . . .	DWord	 00000116 _DATA	
-hscore . . . . . . . . . . . . .	DWord	 0000010A _DATA	
+hScoreMessage  . . . . . . . . .	DWord	 00000125 _DATA	
+hscore . . . . . . . . . . . . .	DWord	 00000119 _DATA	
 lightBlue  . . . . . . . . . . .	Number	 00000009h   
 lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
 lightGray  . . . . . . . . . . .	Number	 00000007h   
@@ -1013,16 +1075,18 @@ lightMagenta . . . . . . . . . .	Number	 0000000Dh
 lightRed . . . . . . . . . . . .	Number	 0000000Ch   
 magenta  . . . . . . . . . . . .	Number	 00000005h   
 msg  . . . . . . . . . . . . . .	MSGStruct  000000A5 _DATA	
-rc . . . . . . . . . . . . . . .	RECT	 0000011A _DATA	
+rc . . . . . . . . . . . . . . .	RECT	 00000129 _DATA	
 red  . . . . . . . . . . . . . .	Number	 00000004h   
-scoreMessage . . . . . . . . . .	Byte	 0000010E _DATA	
-score  . . . . . . . . . . . . .	Byte	 00000109 _DATA	
+scoreFormat  . . . . . . . . . .	Byte	 00000116 _DATA	
+scoreMessage . . . . . . . . . .	Byte	 0000011D _DATA	
+scoreText  . . . . . . . . . . .	Byte	 00000109 _DATA	
+score  . . . . . . . . . . . . .	Byte	 00000115 _DATA	
 silaghiImage . . . . . . . . . .	Byte	 00000000 _DATA	
 staticClass  . . . . . . . . . .	Byte	 0000005B _DATA	
 white  . . . . . . . . . . . . .	Number	 0000000Fh   
-winHeight  . . . . . . . . . . .	DWord	 0000012E _DATA	
+winHeight  . . . . . . . . . . .	DWord	 0000013D _DATA	
 winRect  . . . . . . . . . . . .	RECT	 000000C1 _DATA	
-winWidth . . . . . . . . . . . .	DWord	 0000012A _DATA	
+winWidth . . . . . . . . . . . .	DWord	 00000139 _DATA	
 wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 

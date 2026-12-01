@@ -10,7 +10,7 @@ INCLUDELIB Gdi32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
-createFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 .data
 WM_SETFONT EQU 0030h
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
@@ -43,13 +43,17 @@ hHole9 DWORD ?
 hGoodSilaghi DWORD ?
 hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
-score BYTE ?
+scoreText BYTE 12 DUP(?)
+score BYTE 0
+scoreFormat BYTE "%u",0
 hscore DWORD ?
 scoreMessage BYTE "Score: ",0
 hScoreMessage DWORD ?
 rc RECT <>
 winWidth  DWORD ?
 winHeight DWORD ?
+fontName BYTE "Arial",0
+hFont    DWORD ?
 .code 
 main proc
 INVOKE GetModuleHandle, NULL
@@ -118,8 +122,16 @@ INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, 20, 20, 200, 300, hMainWnd, 50, hInstance, NULL
+sub winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 200, 300, hMainWnd, 50, hInstance, NULL
+mov hScoreMessage, eax
+add winWidth, 50
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR score, WS_CHILD OR WS_VISIBLE, winWidth, 20, 200, 10, hMainWnd, 50, hInstance, NULL
 mov hScore, eax
+INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+mov hFont, eax
+INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 Message_Loop:
