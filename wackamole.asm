@@ -8,6 +8,7 @@ INCLUDE GraphWin.inc
 INCLUDELIB User32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
+GetClientRect PROTO :DWORD, :PTR RECT
 .data
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
@@ -36,12 +37,14 @@ hImage6 DWORD ?
 hImage7 DWORD ?
 hImage8 DWORD ?
 hImage9 DWORD ?
+rc RECT <>
+winWidth  DWORD ?
+winHeight DWORD ?
 .code 
 main proc
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
 mov MainWin.hInstance, eax
-
 INVOKE LoadIcon, NULL, IDI_APPLICATION
 mov MainWin.hIcon, eax
 INVOKE LoadCursor, NULL, IDC_ARROW
@@ -55,17 +58,26 @@ INVOKE CreateWindowEx, 0, ADDR className,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
-INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+invoke GetClientRect, hMainWnd, addr rc
+mov eax, rc.right
+shr eax, 1
+sub eax, 50
+mov winWidth, eax
+mov eax, rc.bottom
+shr eax, 1
+sub eax, 50
+mov winHeight, eax
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hBitmap, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 0, 10, 400, 300, hMainWnd, 1, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 400, 300, hMainWnd, 1, hInstance, NULL
 mov hImage1, eax
 INVOKE SendMessageA, hImage1, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
-INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 400, 10, 400, 300, hMainWnd, 2, hInstance, NULL
 mov hImage2, eax
 INVOKE SendMessageA, hImage2, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
-INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 400, 400, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hBitmap, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 800, 10, 400, 300, hMainWnd, 3, hInstance, NULL
 mov hImage3, eax
