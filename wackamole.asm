@@ -217,6 +217,18 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole7, SW_HIDE
                 INVOKE SetTimer, hWnd, TIMER_HOLE7, 3000, NULL
+            .ELSEIF eax == 8
+                inc score
+                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE ShowWindow, hHole8, SW_HIDE
+                INVOKE SetTimer, hWnd, TIMER_HOLE8, 3000, NULL
+            .ELSEIF eax == 9
+                inc score
+                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE ShowWindow, hHole9, SW_HIDE
+                INVOKE SetTimer, hWnd, TIMER_HOLE9, 3000, NULL
             .ENDIF
             xor eax, eax
         .ENDIF

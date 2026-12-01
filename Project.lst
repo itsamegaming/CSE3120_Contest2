@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:30:40
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:33:42
 wackamole.asm						     Page 1 - 1
 
 
@@ -549,16 +549,16 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000056B  E8 00000000 E   *	    call   PostQuitMessage
  00000570  33 C0		        xor eax, eax
 				   .ELSEIF uMsg == WM_COMMAND
- 00000572  E9 000001D3	   *	    jmp    @C0007
+ 00000572  E9 000003A9	   *	    jmp    @C0007
  00000577		   *@C0005:
  00000577  81 7D 0C
 	   00000111	   *	    cmp    uMsg, WM_COMMAND
- 0000057E  0F 85 0000018B  *	    jne    @C0008
+ 0000057E  0F 85 00000361  *	    jne    @C0008
  00000584  8B 45 10		        mov eax, wParam
  00000587  C1 E8 10		        shr eax, 16
 				        .IF ax == STN_CLICKED
  0000058A  66| 0B C0	   *	    or	ax, ax
- 0000058D  0F 85 000001B7  *	    jne    @C000A
+ 0000058D  0F 85 0000038D  *	    jne    @C000A
  00000593  8B 45 10		            mov eax, wParam
  00000596  25 0000FFFF		            and eax, 0FFFFh 
 				            .IF eax == 1
@@ -589,7 +589,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000005EC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000005EF  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 2
- 000005F4  E9 00000112	   *	    jmp    @C000E
+ 000005F4  E9 000002E8	   *	    jmp    @C000E
  000005F9		   *@C000C:
  000005F9  83 F8 02	   *	    cmp    eax, 002h
  000005FC  75 59	   *	    jne    @C000F
@@ -618,10 +618,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000064A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  0000064D  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 3
- 00000652  E9 000000B4	   *	    jmp    @C0011
+ 00000652  E9 0000028A	   *	    jmp    @C0011
  00000657		   *@C000F:
  00000657  83 F8 03	   *	    cmp    eax, 003h
- 0000065A  75 56	   *	    jne    @C0012
+ 0000065A  75 59	   *	    jne    @C0012
  0000065C  FE 05 00000115 R	                inc score
 				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
  00000662  66| 6A 00	   *	    pushw  000h
@@ -647,81 +647,231 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000006A8  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000006AB  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 4
- 000006B0  EB 59	   *	    jmp    @C0014
- 000006B2		   *@C0012:
- 000006B2  83 F8 04	   *	    cmp    eax, 004h
- 000006B5  75 54	   *	    jne    @C0015
- 000006B7  FE 05 00000115 R	                inc score
+ 000006B0  E9 0000022C	   *	    jmp    @C0014
+ 000006B5		   *@C0012:
+ 000006B5  83 F8 04	   *	    cmp    eax, 004h
+ 000006B8  75 59	   *	    jne    @C0015
+ 000006BA  FE 05 00000115 R	                inc score
 				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 000006BD  66| 6A 00	   *	    pushw  000h
- 000006C0  A0 00000115 R   *	    mov    al, score
- 000006C5  66| 0F B6 C0	   *	    movzx  ax, al
- 000006C9  66| 50	   *	    push   ax
- 000006CB  68 00000116 R   *	    push   OFFSET scoreFormat
- 000006D0  68 00000109 R   *	    push   OFFSET scoreText
- 000006D5  E8 00000000 E   *	    call   wsprintfA
- 000006DA  83 C4 0C	   *	    add    esp, 00000000Ch
+ 000006C0  66| 6A 00	   *	    pushw  000h
+ 000006C3  A0 00000115 R   *	    mov    al, score
+ 000006C8  66| 0F B6 C0	   *	    movzx  ax, al
+ 000006CC  66| 50	   *	    push   ax
+ 000006CE  68 00000116 R   *	    push   OFFSET scoreFormat
+ 000006D3  68 00000109 R   *	    push   OFFSET scoreText
+ 000006D8  E8 00000000 E   *	    call   wsprintfA
+ 000006DD  83 C4 0C	   *	    add    esp, 00000000Ch
 				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 000006DD  68 00000109 R   *	    push   OFFSET scoreText
- 000006E2  FF 35 00000119 R *	    push   hscore
- 000006E8  E8 00000000 E   *	    call   SetWindowTextA
-				                INVOKE ShowWindow, hHole3, SW_HIDE
- 000006ED  6A 00	   *	    push   +000000000h
- 000006EF  FF 35 000000E1 R *	    push   hHole3
- 000006F5  E8 00000000 E   *	    call   ShowWindow
-				                INVOKE SetTimer, hWnd, TIMER_HOLE3, 3000, NULL
- 000006FA  6A 00	   *	    push   +000000000h
- 000006FC  68 00000BB8	   *	    push   +000000BB8h
- 00000701  6A 03	   *	    push   +000000003h
- 00000703  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000706  E8 00000000 E   *	    call   SetTimer
+ 000006E0  68 00000109 R   *	    push   OFFSET scoreText
+ 000006E5  FF 35 00000119 R *	    push   hscore
+ 000006EB  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole4, SW_HIDE
+ 000006F0  6A 00	   *	    push   +000000000h
+ 000006F2  FF 35 000000E5 R *	    push   hHole4
+ 000006F8  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE4, 3000, NULL
+ 000006FD  6A 00	   *	    push   +000000000h
+ 000006FF  68 00000BB8	   *	    push   +000000BB8h
+ 00000704  6A 04	   *	    push   +000000004h
+ 00000706  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000709  E8 00000000 E   *	    call   SetTimer
+				            .ELSEIF eax == 5
+ 0000070E  E9 000001CE	   *	    jmp    @C0017
+ 00000713		   *@C0015:
+ 00000713  83 F8 05	   *	    cmp    eax, 005h
+ 00000716  75 59	   *	    jne    @C0018
+ 00000718  FE 05 00000115 R	                inc score
+				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+ 0000071E  66| 6A 00	   *	    pushw  000h
+ 00000721  A0 00000115 R   *	    mov    al, score
+ 00000726  66| 0F B6 C0	   *	    movzx  ax, al
+ 0000072A  66| 50	   *	    push   ax
+ 0000072C  68 00000116 R   *	    push   OFFSET scoreFormat
+ 00000731  68 00000109 R   *	    push   OFFSET scoreText
+ 00000736  E8 00000000 E   *	    call   wsprintfA
+ 0000073B  83 C4 0C	   *	    add    esp, 00000000Ch
+				                INVOKE SetWindowTextA, hScore, ADDR scoreText
+ 0000073E  68 00000109 R   *	    push   OFFSET scoreText
+ 00000743  FF 35 00000119 R *	    push   hscore
+ 00000749  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole5, SW_HIDE
+ 0000074E  6A 00	   *	    push   +000000000h
+ 00000750  FF 35 000000E9 R *	    push   hHole5
+ 00000756  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE5, 3000, NULL
+ 0000075B  6A 00	   *	    push   +000000000h
+ 0000075D  68 00000BB8	   *	    push   +000000BB8h
+ 00000762  6A 05	   *	    push   +000000005h
+ 00000764  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000767  E8 00000000 E   *	    call   SetTimer
+				            .ELSEIF eax == 6
+ 0000076C  E9 00000170	   *	    jmp    @C001A
+ 00000771		   *@C0018:
+ 00000771  83 F8 06	   *	    cmp    eax, 006h
+ 00000774  75 59	   *	    jne    @C001B
+ 00000776  FE 05 00000115 R	                inc score
+				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+ 0000077C  66| 6A 00	   *	    pushw  000h
+ 0000077F  A0 00000115 R   *	    mov    al, score
+ 00000784  66| 0F B6 C0	   *	    movzx  ax, al
+ 00000788  66| 50	   *	    push   ax
+ 0000078A  68 00000116 R   *	    push   OFFSET scoreFormat
+ 0000078F  68 00000109 R   *	    push   OFFSET scoreText
+ 00000794  E8 00000000 E   *	    call   wsprintfA
+ 00000799  83 C4 0C	   *	    add    esp, 00000000Ch
+				                INVOKE SetWindowTextA, hScore, ADDR scoreText
+ 0000079C  68 00000109 R   *	    push   OFFSET scoreText
+ 000007A1  FF 35 00000119 R *	    push   hscore
+ 000007A7  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole6, SW_HIDE
+ 000007AC  6A 00	   *	    push   +000000000h
+ 000007AE  FF 35 000000ED R *	    push   hHole6
+ 000007B4  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE6, 3000, NULL
+ 000007B9  6A 00	   *	    push   +000000000h
+ 000007BB  68 00000BB8	   *	    push   +000000BB8h
+ 000007C0  6A 06	   *	    push   +000000006h
+ 000007C2  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000007C5  E8 00000000 E   *	    call   SetTimer
+				            .ELSEIF eax == 7
+ 000007CA  E9 00000112	   *	    jmp    @C001D
+ 000007CF		   *@C001B:
+ 000007CF  83 F8 07	   *	    cmp    eax, 007h
+ 000007D2  75 59	   *	    jne    @C001E
+ 000007D4  FE 05 00000115 R	                inc score
+				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+ 000007DA  66| 6A 00	   *	    pushw  000h
+ 000007DD  A0 00000115 R   *	    mov    al, score
+ 000007E2  66| 0F B6 C0	   *	    movzx  ax, al
+ 000007E6  66| 50	   *	    push   ax
+ 000007E8  68 00000116 R   *	    push   OFFSET scoreFormat
+ 000007ED  68 00000109 R   *	    push   OFFSET scoreText
+ 000007F2  E8 00000000 E   *	    call   wsprintfA
+ 000007F7  83 C4 0C	   *	    add    esp, 00000000Ch
+				                INVOKE SetWindowTextA, hScore, ADDR scoreText
+ 000007FA  68 00000109 R   *	    push   OFFSET scoreText
+ 000007FF  FF 35 00000119 R *	    push   hscore
+ 00000805  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole7, SW_HIDE
+ 0000080A  6A 00	   *	    push   +000000000h
+ 0000080C  FF 35 000000F1 R *	    push   hHole7
+ 00000812  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE7, 3000, NULL
+ 00000817  6A 00	   *	    push   +000000000h
+ 00000819  68 00000BB8	   *	    push   +000000BB8h
+ 0000081E  6A 07	   *	    push   +000000007h
+ 00000820  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000823  E8 00000000 E   *	    call   SetTimer
+				            .ELSEIF eax == 8
+ 00000828  E9 000000B4	   *	    jmp    @C0020
+ 0000082D		   *@C001E:
+ 0000082D  83 F8 08	   *	    cmp    eax, 008h
+ 00000830  75 56	   *	    jne    @C0021
+ 00000832  FE 05 00000115 R	                inc score
+				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+ 00000838  66| 6A 00	   *	    pushw  000h
+ 0000083B  A0 00000115 R   *	    mov    al, score
+ 00000840  66| 0F B6 C0	   *	    movzx  ax, al
+ 00000844  66| 50	   *	    push   ax
+ 00000846  68 00000116 R   *	    push   OFFSET scoreFormat
+ 0000084B  68 00000109 R   *	    push   OFFSET scoreText
+ 00000850  E8 00000000 E   *	    call   wsprintfA
+ 00000855  83 C4 0C	   *	    add    esp, 00000000Ch
+				                INVOKE SetWindowTextA, hScore, ADDR scoreText
+ 00000858  68 00000109 R   *	    push   OFFSET scoreText
+ 0000085D  FF 35 00000119 R *	    push   hscore
+ 00000863  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole8, SW_HIDE
+ 00000868  6A 00	   *	    push   +000000000h
+ 0000086A  FF 35 000000F5 R *	    push   hHole8
+ 00000870  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE8, 3000, NULL
+ 00000875  6A 00	   *	    push   +000000000h
+ 00000877  68 00000BB8	   *	    push   +000000BB8h
+ 0000087C  6A 08	   *	    push   +000000008h
+ 0000087E  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000881  E8 00000000 E   *	    call   SetTimer
+				            .ELSEIF eax == 9
+ 00000886  EB 59	   *	    jmp    @C0023
+ 00000888		   *@C0021:
+ 00000888  83 F8 09	   *	    cmp    eax, 009h
+ 0000088B  75 54	   *	    jne    @C0024
+ 0000088D  FE 05 00000115 R	                inc score
+				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+ 00000893  66| 6A 00	   *	    pushw  000h
+ 00000896  A0 00000115 R   *	    mov    al, score
+ 0000089B  66| 0F B6 C0	   *	    movzx  ax, al
+ 0000089F  66| 50	   *	    push   ax
+ 000008A1  68 00000116 R   *	    push   OFFSET scoreFormat
+ 000008A6  68 00000109 R   *	    push   OFFSET scoreText
+ 000008AB  E8 00000000 E   *	    call   wsprintfA
+ 000008B0  83 C4 0C	   *	    add    esp, 00000000Ch
+				                INVOKE SetWindowTextA, hScore, ADDR scoreText
+ 000008B3  68 00000109 R   *	    push   OFFSET scoreText
+ 000008B8  FF 35 00000119 R *	    push   hscore
+ 000008BE  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE ShowWindow, hHole9, SW_HIDE
+ 000008C3  6A 00	   *	    push   +000000000h
+ 000008C5  FF 35 000000F9 R *	    push   hHole9
+ 000008CB  E8 00000000 E   *	    call   ShowWindow
+				                INVOKE SetTimer, hWnd, TIMER_HOLE9, 3000, NULL
+ 000008D0  6A 00	   *	    push   +000000000h
+ 000008D2  68 00000BB8	   *	    push   +000000BB8h
+ 000008D7  6A 09	   *	    push   +000000009h
+ 000008D9  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000008DC  E8 00000000 E   *	    call   SetTimer
 				            .ENDIF
- 0000070B		   *@C0015:
- 0000070B		   *@C0014:
- 0000070B		   *@C0011:
- 0000070B		   *@C000E:
- 0000070B  33 C0		            xor eax, eax
+ 000008E1		   *@C0024:
+ 000008E1		   *@C0023:
+ 000008E1		   *@C0020:
+ 000008E1		   *@C001D:
+ 000008E1		   *@C001A:
+ 000008E1		   *@C0017:
+ 000008E1		   *@C0014:
+ 000008E1		   *@C0011:
+ 000008E1		   *@C000E:
+ 000008E1  33 C0		            xor eax, eax
 				        .ENDIF
 				    .ELSEIF uMsg == WM_TIMER
- 0000070D  EB 3B	   *	    jmp    @C0017
- 0000070F		   *@C0008:
- 0000070F  81 7D 0C
+ 000008E3  EB 3B	   *	    jmp    @C0026
+ 000008E5		   *@C0008:
+ 000008E5  81 7D 0C
 	   00000113	   *	    cmp    uMsg, WM_TIMER
- 00000716  75 21	   *	    jne    @C0018
+ 000008EC  75 21	   *	    jne    @C0027
 				        .IF wParam == TIMER_HOLE1
- 00000718  83 7D 10 01	   *	    cmp    wParam, TIMER_HOLE1
- 0000071C  75 17	   *	    jne    @C001A
+ 000008EE  83 7D 10 01	   *	    cmp    wParam, TIMER_HOLE1
+ 000008F2  75 17	   *	    jne    @C0029
 				            INVOKE ShowWindow, hHole1, SW_SHOW
- 0000071E  6A 05	   *	    push   +000000005h
- 00000720  FF 35 000000D9 R *	    push   hHole1
- 00000726  E8 00000000 E   *	    call   ShowWindow
+ 000008F4  6A 05	   *	    push   +000000005h
+ 000008F6  FF 35 000000D9 R *	    push   hHole1
+ 000008FC  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE1
- 0000072B  6A 01	   *	    push   +000000001h
- 0000072D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000730  E8 00000000 E   *	    call   KillTimer
+ 00000901  6A 01	   *	    push   +000000001h
+ 00000903  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000906  E8 00000000 E   *	    call   KillTimer
 				        .ENDIF
- 00000735		   *@C001A:
- 00000735  33 C0		    xor eax, eax
+ 0000090B		   *@C0029:
+ 0000090B  33 C0		    xor eax, eax
 				    .ELSE
- 00000737  EB 11	   *	    jmp    @C001C
- 00000739		   *@C0018:
+ 0000090D  EB 11	   *	    jmp    @C002B
+ 0000090F		   *@C0027:
 				        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
- 00000739  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
- 0000073C  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
- 0000073F  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
- 00000742  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000745  E8 00000000 E   *	    call   DefWindowProcA
+ 0000090F  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
+ 00000912  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
+ 00000915  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
+ 00000918  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000091B  E8 00000000 E   *	    call   DefWindowProcA
 				    .ENDIF
- 0000074A		   *@C001C:
- 0000074A		   *@C0017:
- 0000074A		   *@C0007:
- 0000074A		   *@C000A:
+ 00000920		   *@C002B:
+ 00000920		   *@C0026:
+ 00000920		   *@C0007:
+ 00000920		   *@C000A:
 				    ret
- 0000074A  C9		   *	    leave  
- 0000074B  C2 0010	   *	    ret    00010h
- 0000074E			WinProc ENDP
+ 00000920  C9		   *	    leave  
+ 00000921  C2 0010	   *	    ret    00010h
+ 00000924			WinProc ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:30:40
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:33:42
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -842,7 +992,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 0000014B DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 0000074E DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00000924 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -952,7 +1102,7 @@ Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-WinProc  . . . . . . . . . . . .	P Near	 00000560 _TEXT	Length= 000001EE Public STDCALL
+WinProc  . . . . . . . . . . . .	P Near	 00000560 _TEXT	Length= 000003C4 Public STDCALL
   hWnd . . . . . . . . . . . . .	DWord	 bp + 00000008
   uMsg . . . . . . . . . . . . .	DWord	 bp + 0000000C
   wParam . . . . . . . . . . . .	DWord	 bp + 00000010
