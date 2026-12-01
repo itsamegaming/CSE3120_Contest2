@@ -13,6 +13,10 @@ GetClientRect PROTO :DWORD, :PTR RECT
 CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SetWindowTextA PROTO :DWORD, :PTR BYTE
 .data
+SW_HIDE EQU 0
+SW_SHOW EQU 5
+WM_COMMAND EQU 0111h       
+STN_CLICKED EQU 0
 SS_NOTIFY EQU 0100h
 WM_SETFONT EQU 0030h
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
@@ -152,6 +156,20 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
+   .ELSEIF uMsg == WM_COMMAND
+        mov eax, wParam
+        shr eax, 16
+        .IF ax == STN_CLICKED
+            mov eax, wParam
+            and eax, 0FFFFh 
+            .IF eax == 1
+                inc score
+                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE ShowWindow, hHole1, SW_HIDE
+            .ENDIF
+        .ENDIF
+    xor eax, eax
     .ELSE
         INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
     .ENDIF
