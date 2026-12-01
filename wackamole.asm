@@ -321,30 +321,47 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .IF wParam == TIMER_HOLE1RETURN
             INVOKE ShowWindow, hHole1, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE1LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE2RETURN
             INVOKE ShowWindow, hHole2, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE2RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE2LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE3RETURN
             INVOKE ShowWindow, hHole3, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE3RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE3LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE4RETURN
             INVOKE ShowWindow, hHole4, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE4RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE4LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE5RETURN
             INVOKE ShowWindow, hHole5, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE5RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE5LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE6RETURN
             INVOKE ShowWindow, hHole6, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE6RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE6LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE7RETURN
             INVOKE ShowWindow, hHole7, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE7RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE7LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE8RETURN
             INVOKE ShowWindow, hHole8, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE8RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE8LEAVE, 1000, NULL
         .ELSEIF wParam == TIMER_HOLE9RETURN
             INVOKE ShowWindow, hHole9, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE9LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE1LEAVE
+            INVOKE ShowWindow, hHole1, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE1LEAVE
+            INVOKE ShowWindow, hHole1, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
         .ENDIF
     xor eax, eax
     .ELSE
