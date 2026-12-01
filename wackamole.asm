@@ -50,15 +50,15 @@ hHole6 DWORD ?
 hHole7 DWORD ?
 hHole8 DWORD ?
 hHole9 DWORD ?
-TIMER_HOLE1 EQU 1
-TIMER_HOLE2 EQU 2
-TIMER_HOLE3 EQU 3
-TIMER_HOLE4 EQU 4
-TIMER_HOLE5 EQU 5
-TIMER_HOLE6 EQU 6
-TIMER_HOLE7 EQU 7
-TIMER_HOLE8 EQU 8
-TIMER_HOLE9 EQU 9
+TIMER_HOLE1RETURN EQU 1
+TIMER_HOLE2RETURN EQU 2
+TIMER_HOLE3RETURN EQU 3
+TIMER_HOLE4RETURN EQU 4
+TIMER_HOLE5RETURN EQU 5
+TIMER_HOLE6RETURN EQU 6
+TIMER_HOLE7RETURN EQU 7
+TIMER_HOLE8RETURN EQU 8
+TIMER_HOLE9RETURN EQU 9
 TYPE_NORMAL EQU 0
 TYPE_EVIL   EQU 1
 TYPE_GOOD   EQU 2
@@ -200,7 +200,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole1, SW_HIDE
                 INVOKE RandomPicture, 1
-                INVOKE SetTimer, hWnd, TIMER_HOLE1, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
             .ELSEIF eax == 2
                 .IF hole2Type == TYPE_EVIL
                     dec score
@@ -213,7 +213,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole2, SW_HIDE
                 INVOKE RandomPicture, 2
-                INVOKE SetTimer, hWnd, TIMER_HOLE2, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
             .ELSEIF eax == 3
                 .IF hole3Type == TYPE_EVIL
                     dec score
@@ -226,7 +226,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole3, SW_HIDE
                 INVOKE RandomPicture, 3
-                INVOKE SetTimer, hWnd, TIMER_HOLE3, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
             .ELSEIF eax == 4
                 .IF hole4Type == TYPE_EVIL
                     dec score
@@ -239,7 +239,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole4, SW_HIDE
                 INVOKE RandomPicture, 4
-                INVOKE SetTimer, hWnd, TIMER_HOLE4, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
             .ELSEIF eax == 5
                 .IF hole5Type == TYPE_EVIL
                     dec score
@@ -252,7 +252,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole5, SW_HIDE
                 INVOKE RandomPicture, 5
-                INVOKE SetTimer, hWnd, TIMER_HOLE5, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
             .ELSEIF eax == 6
                 .IF hole6Type == TYPE_EVIL
                     dec score
@@ -265,7 +265,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole6, SW_HIDE
                 INVOKE RandomPicture, 6
-                INVOKE SetTimer, hWnd, TIMER_HOLE6, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
             .ELSEIF eax == 7
                 .IF hole7Type == TYPE_EVIL
                     dec score
@@ -278,7 +278,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole7, SW_HIDE
                 INVOKE RandomPicture, 7
-                INVOKE SetTimer, hWnd, TIMER_HOLE7, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
             .ELSEIF eax == 8
                 .IF hole8Type == TYPE_EVIL
                     dec score
@@ -291,7 +291,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole8, SW_HIDE
                 INVOKE RandomPicture, 8
-                INVOKE SetTimer, hWnd, TIMER_HOLE8, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
             .ELSEIF eax == 9
                 .IF hole9Type == TYPE_EVIL
                     dec score
@@ -304,38 +304,38 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole9, SW_HIDE
                 INVOKE RandomPicture, 9
-                INVOKE SetTimer, hWnd, TIMER_HOLE9, 3000, NULL
+                INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
             .ENDIF
             xor eax, eax
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
-        .IF wParam == TIMER_HOLE1
+        .IF wParam == TIMER_HOLE1RETURN
             INVOKE ShowWindow, hHole1, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE1
-        .ELSEIF wParam == TIMER_HOLE2
+            INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
+        .ELSEIF wParam == TIMER_HOLE2RETURN
             INVOKE ShowWindow, hHole2, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE2
-        .ELSEIF wParam == TIMER_HOLE3
+            INVOKE KillTimer, hWnd, TIMER_HOLE2RETURN
+        .ELSEIF wParam == TIMER_HOLE3RETURN
             INVOKE ShowWindow, hHole3, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE3
-        .ELSEIF wParam == TIMER_HOLE4
+            INVOKE KillTimer, hWnd, TIMER_HOLE3RETURN
+        .ELSEIF wParam == TIMER_HOLE4RETURN
             INVOKE ShowWindow, hHole4, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE4
-        .ELSEIF wParam == TIMER_HOLE5
+            INVOKE KillTimer, hWnd, TIMER_HOLE4RETURN
+        .ELSEIF wParam == TIMER_HOLE5RETURN
             INVOKE ShowWindow, hHole5, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE5
-        .ELSEIF wParam == TIMER_HOLE6
+            INVOKE KillTimer, hWnd, TIMER_HOLE5RETURN
+        .ELSEIF wParam == TIMER_HOLE6RETURN
             INVOKE ShowWindow, hHole6, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE6
-        .ELSEIF wParam == TIMER_HOLE7
+            INVOKE KillTimer, hWnd, TIMER_HOLE6RETURN
+        .ELSEIF wParam == TIMER_HOLE7RETURN
             INVOKE ShowWindow, hHole7, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE7
-        .ELSEIF wParam == TIMER_HOLE8
+            INVOKE KillTimer, hWnd, TIMER_HOLE7RETURN
+        .ELSEIF wParam == TIMER_HOLE8RETURN
             INVOKE ShowWindow, hHole8, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE8
-        .ELSEIF wParam == TIMER_HOLE9
+            INVOKE KillTimer, hWnd, TIMER_HOLE8RETURN
+        .ELSEIF wParam == TIMER_HOLE9RETURN
             INVOKE ShowWindow, hHole9, SW_SHOW
-            INVOKE KillTimer, hWnd, TIMER_HOLE9
+            INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
         .ENDIF
     xor eax, eax
     .ELSE
