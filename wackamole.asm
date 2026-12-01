@@ -362,6 +362,26 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole2, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
             INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE3LEAVE
+            INVOKE ShowWindow, hHole3, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE4LEAVE
+            INVOKE ShowWindow, hHole4, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE5LEAVE
+            INVOKE ShowWindow, hHole5, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE5LEAVE
+            INVOKE ShowWindow, hHole5, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE6LEAVE
+            INVOKE ShowWindow, hHole6, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
         .ENDIF
     xor eax, eax
     .ELSE
