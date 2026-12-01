@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 17:43:43
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 17:44:26
 wackamole.asm						     Page 1 - 1
 
 
@@ -2120,10 +2120,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000015CD			RandomPicture ENDP
  000015CD			RandomTimer PROC
  000015CD  B8 00000BB8		    mov eax, 3000
- 000015D2  2D 000003E8		    sub eax, 1000
+ 000015D2  2D 000001F4		    sub eax, 500
  000015D7  40			    inc eax
  000015D8  E8 00000000 E	    call RandomRange
- 000015DD  05 000003E8		    add eax, 1000
+ 000015DD  05 000001F4		    add eax, 500
  000015E2  C3			    ret
  000015E3			RandomTimer ENDP
  000015E3			StartGame PROC
@@ -2233,7 +2233,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001726  C3			    ret
  00001727			StartGame ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 17:43:43
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 17:44:26
 wackamole.asm						     Symbols 2 - 1
 
 

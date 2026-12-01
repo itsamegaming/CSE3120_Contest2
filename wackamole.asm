@@ -583,10 +583,10 @@ ret
 RandomPicture ENDP
 RandomTimer PROC
     mov eax, 3000
-    sub eax, 1000
+    sub eax, 500
     inc eax
     call RandomRange
-    add eax, 1000
+    add eax, 500
     ret
 RandomTimer ENDP
 StartGame PROC
