@@ -14,6 +14,8 @@ CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD,
 SetWindowTextA PROTO :DWORD, :PTR BYTE
 SetTimer PROTO :DWORD, :DWORD, :DWORD, :DWORD
 KillTimer PROTO :DWORD, :DWORD
+SetCursor PROTO STDCALL :DWORD
+IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 .data
 WM_TIMER EQU 0113h
@@ -23,9 +25,12 @@ WM_COMMAND EQU 0111h
 STN_CLICKED EQU 0
 SS_NOTIFY EQU 0100h
 WM_SETFONT EQU 0030h
+WM_SETCURSOR EQU 0020h
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
+hammer BYTE "assets/hammer_left_face.cur", 0
+hhamer DWORD ?
 staticClass BYTE "STATIC",0
 hBitmap DWORD ?
 WindowName  BYTE "ASM Windows App",0
@@ -128,6 +133,8 @@ mov eax, rc.bottom
 shr eax, 1
 sub eax, 50
 mov winHeight, eax
+INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
+mov hhamer, eax
 INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hNormalSilaghi, eax
 INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
@@ -211,7 +218,16 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
-   .ELSEIF uMsg == WM_COMMAND
+    .ELSEIF uMsg == WM_SETCURSOR
+        mov eax, lParam
+        and eax, 0FFFFH
+            .IF hhamer != 0
+                INVOKE SetCursor, hhamer
+                mov eax, TRUE
+                ret
+            .ENDIF
+    
+    .ELSEIF uMsg == WM_COMMAND
         mov eax, wParam
         shr eax, 16
         .IF ax == STN_CLICKED
