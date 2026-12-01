@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:58:33
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 00:05:20
 wackamole.asm						     Page 1 - 1
 
 
@@ -992,62 +992,237 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000A42  40			    inc eax
 				    .IF eax <= 5
  00000A43  83 F8 05	   *	    cmp    eax, 005h
- 00000A46  77 7E	   *	    ja	@C0044
+ 00000A46  0F 87 0000013F  *	    ja	@C0044
 				        .IF holeNumber == 1
- 00000A48  83 7D 08 01	   *	    cmp    holeNumber, 001h
- 00000A4C  75 1A	   *	    jne    @C0046
+ 00000A4C  83 7D 08 01	   *	    cmp    holeNumber, 001h
+ 00000A50  75 1D	   *	    jne    @C0046
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000A4E  FF 35 00000105 R *	    push   hNormalSilaghi
- 00000A54  6A 00	   *	    push   +000000000h
- 00000A56  68 00000172	   *	    push   +000000172h
- 00000A5B  FF 35 000000D9 R *	    push   hHole1
- 00000A61  E8 00000000 E   *	    call   SendMessageA
+ 00000A52  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000A58  6A 00	   *	    push   +000000000h
+ 00000A5A  68 00000172	   *	    push   +000000172h
+ 00000A5F  FF 35 000000D9 R *	    push   hHole1
+ 00000A65  E8 00000000 E   *	    call   SendMessageA
 				        .ELSEIF holeNumber == 2
- 00000A66  EB 5E	   *	    jmp    @C0048
- 00000A68		   *@C0046:
- 00000A68  83 7D 08 02	   *	    cmp    holeNumber, 002h
- 00000A6C  75 1A	   *	    jne    @C0049
+ 00000A6A  E9 00000258	   *	    jmp    @C0048
+ 00000A6F		   *@C0046:
+ 00000A6F  83 7D 08 02	   *	    cmp    holeNumber, 002h
+ 00000A73  75 1D	   *	    jne    @C0049
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000A6E  FF 35 00000105 R *	    push   hNormalSilaghi
- 00000A74  6A 00	   *	    push   +000000000h
- 00000A76  68 00000172	   *	    push   +000000172h
- 00000A7B  FF 35 000000DD R *	    push   hHole2
- 00000A81  E8 00000000 E   *	    call   SendMessageA
+ 00000A75  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000A7B  6A 00	   *	    push   +000000000h
+ 00000A7D  68 00000172	   *	    push   +000000172h
+ 00000A82  FF 35 000000DD R *	    push   hHole2
+ 00000A88  E8 00000000 E   *	    call   SendMessageA
 				        .ELSEIF holeNumber == 3
- 00000A86  EB 3E	   *	    jmp    @C004B
- 00000A88		   *@C0049:
- 00000A88  83 7D 08 03	   *	    cmp    holeNumber, 003h
- 00000A8C  75 1A	   *	    jne    @C004C
+ 00000A8D  E9 00000235	   *	    jmp    @C004B
+ 00000A92		   *@C0049:
+ 00000A92  83 7D 08 03	   *	    cmp    holeNumber, 003h
+ 00000A96  75 1D	   *	    jne    @C004C
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000A8E  FF 35 00000105 R *	    push   hNormalSilaghi
- 00000A94  6A 00	   *	    push   +000000000h
- 00000A96  68 00000172	   *	    push   +000000172h
- 00000A9B  FF 35 000000E1 R *	    push   hHole3
- 00000AA1  E8 00000000 E   *	    call   SendMessageA
+ 00000A98  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000A9E  6A 00	   *	    push   +000000000h
+ 00000AA0  68 00000172	   *	    push   +000000172h
+ 00000AA5  FF 35 000000E1 R *	    push   hHole3
+ 00000AAB  E8 00000000 E   *	    call   SendMessageA
 				        .ELSEIF holeNumber == 4
- 00000AA6  EB 1E	   *	    jmp    @C004E
- 00000AA8		   *@C004C:
- 00000AA8  83 7D 08 04	   *	    cmp    holeNumber, 004h
- 00000AAC  75 18	   *	    jne    @C004F
+ 00000AB0  E9 00000212	   *	    jmp    @C004E
+ 00000AB5		   *@C004C:
+ 00000AB5  83 7D 08 04	   *	    cmp    holeNumber, 004h
+ 00000AB9  75 1D	   *	    jne    @C004F
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000AAE  FF 35 00000105 R *	    push   hNormalSilaghi
- 00000AB4  6A 00	   *	    push   +000000000h
- 00000AB6  68 00000172	   *	    push   +000000172h
- 00000ABB  FF 35 000000E5 R *	    push   hHole4
- 00000AC1  E8 00000000 E   *	    call   SendMessageA
+ 00000ABB  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000AC1  6A 00	   *	    push   +000000000h
+ 00000AC3  68 00000172	   *	    push   +000000172h
+ 00000AC8  FF 35 000000E5 R *	    push   hHole4
+ 00000ACE  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 5
+ 00000AD3  E9 000001EF	   *	    jmp    @C0051
+ 00000AD8		   *@C004F:
+ 00000AD8  83 7D 08 05	   *	    cmp    holeNumber, 005h
+ 00000ADC  75 1D	   *	    jne    @C0052
+				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00000ADE  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000AE4  6A 00	   *	    push   +000000000h
+ 00000AE6  68 00000172	   *	    push   +000000172h
+ 00000AEB  FF 35 000000E9 R *	    push   hHole5
+ 00000AF1  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 6
+ 00000AF6  E9 000001CC	   *	    jmp    @C0054
+ 00000AFB		   *@C0052:
+ 00000AFB  83 7D 08 06	   *	    cmp    holeNumber, 006h
+ 00000AFF  75 1D	   *	    jne    @C0055
+				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00000B01  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000B07  6A 00	   *	    push   +000000000h
+ 00000B09  68 00000172	   *	    push   +000000172h
+ 00000B0E  FF 35 000000ED R *	    push   hHole6
+ 00000B14  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 7
+ 00000B19  E9 000001A9	   *	    jmp    @C0057
+ 00000B1E		   *@C0055:
+ 00000B1E  83 7D 08 07	   *	    cmp    holeNumber, 007h
+ 00000B22  75 1D	   *	    jne    @C0058
+				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00000B24  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000B2A  6A 00	   *	    push   +000000000h
+ 00000B2C  68 00000172	   *	    push   +000000172h
+ 00000B31  FF 35 000000F1 R *	    push   hHole7
+ 00000B37  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 8
+ 00000B3C  E9 00000186	   *	    jmp    @C005A
+ 00000B41		   *@C0058:
+ 00000B41  83 7D 08 08	   *	    cmp    holeNumber, 008h
+ 00000B45  75 1D	   *	    jne    @C005B
+				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00000B47  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000B4D  6A 00	   *	    push   +000000000h
+ 00000B4F  68 00000172	   *	    push   +000000172h
+ 00000B54  FF 35 000000F5 R *	    push   hHole8
+ 00000B5A  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 9
+ 00000B5F  E9 00000163	   *	    jmp    @C005D
+ 00000B64		   *@C005B:
+ 00000B64  83 7D 08 09	   *	    cmp    holeNumber, 009h
+ 00000B68  0F 85 00000159  *	    jne    @C005E
+				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00000B6E  FF 35 00000105 R *	    push   hNormalSilaghi
+ 00000B74  6A 00	   *	    push   +000000000h
+ 00000B76  68 00000172	   *	    push   +000000172h
+ 00000B7B  FF 35 000000F9 R *	    push   hHole9
+ 00000B81  E8 00000000 E   *	    call   SendMessageA
+				        .ENDIF
+				    .ELSEIF eax <= 9 && eax > 5
+ 00000B86  E9 0000013C	   *	    jmp    @C0060
+ 00000B8B		   *@C0044:
+ 00000B8B  83 F8 09	   *	    cmp    eax, 009h
+ 00000B8E  0F 87 00000133  *	    ja	@C0061
+ 00000B94  83 F8 05	   *	    cmp    eax, 005h
+ 00000B97  0F 86 0000012A  *	    jbe    @C0061
+				        .IF holeNumber == 1
+ 00000B9D  83 7D 08 01	   *	    cmp    holeNumber, 001h
+ 00000BA1  75 1D	   *	    jne    @C0064
+				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000BA3  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000BA9  6A 00	   *	    push   +000000000h
+ 00000BAB  68 00000172	   *	    push   +000000172h
+ 00000BB0  FF 35 000000D9 R *	    push   hHole1
+ 00000BB6  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 2
+ 00000BBB  E9 00000107	   *	    jmp    @C0066
+ 00000BC0		   *@C0064:
+ 00000BC0  83 7D 08 02	   *	    cmp    holeNumber, 002h
+ 00000BC4  75 1D	   *	    jne    @C0067
+				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000BC6  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000BCC  6A 00	   *	    push   +000000000h
+ 00000BCE  68 00000172	   *	    push   +000000172h
+ 00000BD3  FF 35 000000DD R *	    push   hHole2
+ 00000BD9  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 3
+ 00000BDE  E9 000000E4	   *	    jmp    @C0069
+ 00000BE3		   *@C0067:
+ 00000BE3  83 7D 08 03	   *	    cmp    holeNumber, 003h
+ 00000BE7  75 1D	   *	    jne    @C006A
+				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000BE9  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000BEF  6A 00	   *	    push   +000000000h
+ 00000BF1  68 00000172	   *	    push   +000000172h
+ 00000BF6  FF 35 000000E1 R *	    push   hHole3
+ 00000BFC  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 4
+ 00000C01  E9 000000C1	   *	    jmp    @C006C
+ 00000C06		   *@C006A:
+ 00000C06  83 7D 08 04	   *	    cmp    holeNumber, 004h
+ 00000C0A  75 1D	   *	    jne    @C006D
+				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000C0C  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000C12  6A 00	   *	    push   +000000000h
+ 00000C14  68 00000172	   *	    push   +000000172h
+ 00000C19  FF 35 000000E5 R *	    push   hHole4
+ 00000C1F  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 5
+ 00000C24  E9 0000009E	   *	    jmp    @C006F
+ 00000C29		   *@C006D:
+ 00000C29  83 7D 08 05	   *	    cmp    holeNumber, 005h
+ 00000C2D  75 1A	   *	    jne    @C0070
+				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000C2F  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000C35  6A 00	   *	    push   +000000000h
+ 00000C37  68 00000172	   *	    push   +000000172h
+ 00000C3C  FF 35 000000E9 R *	    push   hHole5
+ 00000C42  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 6
+ 00000C47  EB 7E	   *	    jmp    @C0072
+ 00000C49		   *@C0070:
+ 00000C49  83 7D 08 06	   *	    cmp    holeNumber, 006h
+ 00000C4D  75 1A	   *	    jne    @C0073
+				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000C4F  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000C55  6A 00	   *	    push   +000000000h
+ 00000C57  68 00000172	   *	    push   +000000172h
+ 00000C5C  FF 35 000000ED R *	    push   hHole6
+ 00000C62  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 7
+ 00000C67  EB 5E	   *	    jmp    @C0075
+ 00000C69		   *@C0073:
+ 00000C69  83 7D 08 07	   *	    cmp    holeNumber, 007h
+ 00000C6D  75 1A	   *	    jne    @C0076
+				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000C6F  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000C75  6A 00	   *	    push   +000000000h
+ 00000C77  68 00000172	   *	    push   +000000172h
+ 00000C7C  FF 35 000000F1 R *	    push   hHole7
+ 00000C82  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 8
+ 00000C87  EB 3E	   *	    jmp    @C0078
+ 00000C89		   *@C0076:
+ 00000C89  83 7D 08 08	   *	    cmp    holeNumber, 008h
+ 00000C8D  75 1A	   *	    jne    @C0079
+				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000C8F  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000C95  6A 00	   *	    push   +000000000h
+ 00000C97  68 00000172	   *	    push   +000000172h
+ 00000C9C  FF 35 000000F5 R *	    push   hHole8
+ 00000CA2  E8 00000000 E   *	    call   SendMessageA
+				        .ELSEIF holeNumber == 9
+ 00000CA7  EB 1E	   *	    jmp    @C007B
+ 00000CA9		   *@C0079:
+ 00000CA9  83 7D 08 09	   *	    cmp    holeNumber, 009h
+ 00000CAD  75 18	   *	    jne    @C007C
+				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+ 00000CAF  FF 35 00000101 R *	    push   hBadSilaghi
+ 00000CB5  6A 00	   *	    push   +000000000h
+ 00000CB7  68 00000172	   *	    push   +000000172h
+ 00000CBC  FF 35 000000F9 R *	    push   hHole9
+ 00000CC2  E8 00000000 E   *	    call   SendMessageA
 				        .ENDIF
 				    .ENDIF
- 00000AC6		   *@C004F:
- 00000AC6		   *@C004E:
- 00000AC6		   *@C004B:
- 00000AC6		   *@C0048:
- 00000AC6		   *@C0044:
+ 00000CC7		   *@C007C:
+ 00000CC7		   *@C007B:
+ 00000CC7		   *@C0078:
+ 00000CC7		   *@C0075:
+ 00000CC7		   *@C0072:
+ 00000CC7		   *@C006F:
+ 00000CC7		   *@C006C:
+ 00000CC7		   *@C0069:
+ 00000CC7		   *@C0066:
+ 00000CC7		   *@C0061:
+ 00000CC7		   *@C0060:
+ 00000CC7		   *@C005E:
+ 00000CC7		   *@C005D:
+ 00000CC7		   *@C005A:
+ 00000CC7		   *@C0057:
+ 00000CC7		   *@C0054:
+ 00000CC7		   *@C0051:
+ 00000CC7		   *@C004E:
+ 00000CC7		   *@C004B:
+ 00000CC7		   *@C0048:
 				ret
- 00000AC6  C9		   *	    leave  
- 00000AC7  C2 0004	   *	    ret    00004h
- 00000ACA			RandomPicture ENDP
+ 00000CC7  C9		   *	    leave  
+ 00000CC8  C2 0004	   *	    ret    00004h
+ 00000CCB			RandomPicture ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    11/30/26 23:58:33
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/01/26 00:05:20
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -1168,7 +1343,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 0000014B DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00000ACA DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00000CCB DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -1238,7 +1413,7 @@ ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-RandomPicture  . . . . . . . . .	P Near	 00000A34 _TEXT	Length= 00000096 Public STDCALL
+RandomPicture  . . . . . . . . .	P Near	 00000A34 _TEXT	Length= 00000297 Public STDCALL
   holeNumber . . . . . . . . . .	DWord	 bp + 00000008
 RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
