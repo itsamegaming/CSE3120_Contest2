@@ -242,6 +242,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole1, SW_HIDE
                 INVOKE RandomPicture, 1
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
             .ELSEIF eax == 2
                 .IF hole2Type == TYPE_EVIL
@@ -255,6 +256,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole2, SW_HIDE
                 INVOKE RandomPicture, 2
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
             .ELSEIF eax == 3
                 .IF hole3Type == TYPE_EVIL
@@ -268,6 +270,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole3, SW_HIDE
                 INVOKE RandomPicture, 3
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
             .ELSEIF eax == 4
                 .IF hole4Type == TYPE_EVIL
@@ -281,6 +284,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole4, SW_HIDE
                 INVOKE RandomPicture, 4
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
             .ELSEIF eax == 5
                 .IF hole5Type == TYPE_EVIL
@@ -294,6 +298,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole5, SW_HIDE
                 INVOKE RandomPicture, 5
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
             .ELSEIF eax == 6
                 .IF hole6Type == TYPE_EVIL
@@ -307,6 +312,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole6, SW_HIDE
                 INVOKE RandomPicture, 6
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
             .ELSEIF eax == 7
                 .IF hole7Type == TYPE_EVIL
@@ -320,6 +326,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole7, SW_HIDE
                 INVOKE RandomPicture, 7
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
             .ELSEIF eax == 8
                 .IF hole8Type == TYPE_EVIL
@@ -333,6 +340,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole8, SW_HIDE
                 INVOKE RandomPicture, 8
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
             .ELSEIF eax == 9
                 .IF hole9Type == TYPE_EVIL
@@ -346,6 +354,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole9, SW_HIDE
                 INVOKE RandomPicture, 9
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
                 INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
             .ENDIF
             xor eax, eax
@@ -552,6 +561,7 @@ RandomTimer PROC
     sub eax, 1000
     inc eax
     call RandomRange
+    add eax, 1000
     ret
 RandomTimer ENDP
 end main
