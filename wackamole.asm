@@ -539,4 +539,13 @@ RandomPicture PROC, holeNumber:DWORD
 pop EAX
 ret
 RandomPicture ENDP
+RandomTimer PROC
+    call randomize 
+    call Randomize
+    mov eax, 3000
+    sub eax, 1000
+    inc eax
+    call RandomRange
+    ret
+RandomTimer ENDP
 end main
