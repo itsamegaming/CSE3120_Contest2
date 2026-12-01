@@ -14,7 +14,7 @@ CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD,
 SetWindowTextA PROTO :DWORD, :PTR BYTE
 SetTimer PROTO :DWORD, :DWORD, :DWORD, :DWORD
 KillTimer PROTO :DWORD, :DWORD
-
+RandomPicture PROTO, holeNumber:DWORD
 .data
 WM_TIMER EQU 0113h
 SW_HIDE EQU 0
@@ -75,6 +75,7 @@ fontName BYTE "Arial",0
 hFont    DWORD ?
 .code 
 main proc
+call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
 mov MainWin.hInstance, eax
@@ -267,4 +268,22 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     ret
 WinProc ENDP
+RandomPicture PROC, holeNumber:DWORD 
+    push EAX
+    mov eax, 10
+    call RandomRange
+    inc eax
+    .IF eax <= 5
+        .IF holeNumber == 1
+            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 2
+            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 3
+            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 4
+            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ENDIF
+    .ENDIF
+ret
+RandomPicture ENDP
 end main
