@@ -28,15 +28,18 @@ LR_LOADFROMFILE EQU 0010h
 WS_CHILD EQU 40000000h
 STM_SETIMAGE EQU 0172h
 SS_BITMAP EQU 0Eh
-hImage1 DWORD ?
-hImage2 DWORD ?
-hImage3 DWORD ?
-hImage4 DWORD ?
-hImage5 DWORD ?
-hImage6 DWORD ?
-hImage7 DWORD ?
-hImage8 DWORD ?
-hImage9 DWORD ?
+hHole1 DWORD ?
+hHole2 DWORD ?
+hHole3 DWORD ?
+hHole4 DWORD ?
+hHole5 DWORD ?
+hHole6 DWORD ?
+hHole7 DWORD ?
+hHole8 DWORD ?
+hHole9 DWORD ?
+hGoodSilaghi DWORD ?
+hBadSilaghi DWORD ?
+hNormalSilaghi DWORD ?
 rc RECT <>
 winWidth  DWORD ?
 winHeight DWORD ?
@@ -68,20 +71,12 @@ shr eax, 1
 sub eax, 50
 mov winHeight, eax
 INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hBitmap, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 400, 300, hMainWnd, 1, hInstance, NULL
-mov hImage1, eax
-INVOKE SendMessageA, hImage1, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+mov hNormalSilaghi, eax
 INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hBitmap, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 400, 10, 400, 300, hMainWnd, 2, hInstance, NULL
-mov hImage2, eax
-INVOKE SendMessageA, hImage2, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
-INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hBitmap, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, 800, 10, 400, 300, hMainWnd, 3, hInstance, NULL
-mov hImage3, eax
-INVOKE SendMessageA, hImage3, STM_SETIMAGE, IMAGE_BITMAP, hBitmap
+mov hGoodSilaghi, eax
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+
+mov hBadSilaghi, eax
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 Message_Loop:
