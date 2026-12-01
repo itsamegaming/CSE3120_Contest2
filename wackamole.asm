@@ -202,9 +202,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE RandomPicture, 1
                 INVOKE SetTimer, hWnd, TIMER_HOLE1, 3000, NULL
             .ELSEIF eax == 2
-                .IF hole1Type == TYPE_EVIL
+                .IF hole2Type == TYPE_EVIL
                     dec score
-                .ELSEIF hole1Type == TYPE_GOOD
+                .ELSEIF hole2Type == TYPE_GOOD
                     add score, 10
                 .ELSE
                     inc score
@@ -215,9 +215,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE RandomPicture, 2
                 INVOKE SetTimer, hWnd, TIMER_HOLE2, 3000, NULL
             .ELSEIF eax == 3
-                .IF hole1Type == TYPE_EVIL
+                .IF hole3Type == TYPE_EVIL
                     dec score
-                .ELSEIF hole1Type == TYPE_GOOD
+                .ELSEIF hole3Type == TYPE_GOOD
                     add score, 10
                 .ELSE
                     inc score
