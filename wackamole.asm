@@ -12,7 +12,11 @@ SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
 CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SetWindowTextA PROTO :DWORD, :PTR BYTE
+SetTimer PROTO :DWORD, :DWORD, :DWORD, :DWORD
+KillTimer PROTO :DWORD, :DWORD
+
 .data
+WM_TIMER EQU 0113h
 SW_HIDE EQU 0
 SW_SHOW EQU 5
 WM_COMMAND EQU 0111h       
@@ -46,6 +50,15 @@ hHole6 DWORD ?
 hHole7 DWORD ?
 hHole8 DWORD ?
 hHole9 DWORD ?
+TIMER_HOLE1 EQU 1
+TIMER_HOLE2 EQU 2
+TIMER_HOLE3 EQU 3
+TIMER_HOLE4 EQU 4
+TIMER_HOLE5 EQU 5
+TIMER_HOLE6 EQU 6
+TIMER_HOLE7 EQU 7
+TIMER_HOLE8 EQU 8
+TIMER_HOLE9 EQU 9
 hGoodSilaghi DWORD ?
 hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
@@ -167,7 +180,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole1, SW_HIDE
+                INVOKE SetTimer, hWnd, TIMER_HOLE1, 3000, NULL
             .ENDIF
+            xor eax, eax
+        .ENDIF
+    .ELSEIF uMsg == WM_TIMER
+        .IF wParam == TIMER_HOLE1
+            INVOKE ShowWindow, hHole1, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE1
         .ENDIF
     xor eax, eax
     .ELSE
