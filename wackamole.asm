@@ -142,6 +142,10 @@ INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+TYPE_NORMAL EQU 0
+TYPE_EVIL   EQU 1
+TYPE_GOOD   EQU 2
+hole1Type DWORD TYPE_NORMAL
 sub winWidth, 150
 INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 88, 30, hMainWnd, 50, hInstance, NULL
 mov hScoreMessage, eax
@@ -188,48 +192,56 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole2, SW_HIDE
+                INVOKE RandomPicture, 2
                 INVOKE SetTimer, hWnd, TIMER_HOLE2, 3000, NULL
             .ELSEIF eax == 3
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole3, SW_HIDE
+                INVOKE RandomPicture, 3
                 INVOKE SetTimer, hWnd, TIMER_HOLE3, 3000, NULL
             .ELSEIF eax == 4
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole4, SW_HIDE
+                INVOKE RandomPicture, 4
                 INVOKE SetTimer, hWnd, TIMER_HOLE4, 3000, NULL
             .ELSEIF eax == 5
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole5, SW_HIDE
+                INVOKE RandomPicture, 5
                 INVOKE SetTimer, hWnd, TIMER_HOLE5, 3000, NULL
             .ELSEIF eax == 6
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole6, SW_HIDE
+                INVOKE RandomPicture, 6
                 INVOKE SetTimer, hWnd, TIMER_HOLE6, 3000, NULL
             .ELSEIF eax == 7
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole7, SW_HIDE
+                INVOKE RandomPicture, 7
                 INVOKE SetTimer, hWnd, TIMER_HOLE7, 3000, NULL
             .ELSEIF eax == 8
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole8, SW_HIDE
+                INVOKE RandomPicture, 8
                 INVOKE SetTimer, hWnd, TIMER_HOLE8, 3000, NULL
             .ELSEIF eax == 9
                 inc score
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole9, SW_HIDE
+                INVOKE RandomPicture, 9
                 INVOKE SetTimer, hWnd, TIMER_HOLE9, 3000, NULL
             .ENDIF
             xor eax, eax
@@ -274,7 +286,7 @@ RandomPicture PROC, holeNumber:DWORD
     mov eax, 10
     call RandomRange
     inc eax
-    .IF eax <= 5
+    .IF eax <= 6
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
         .ELSEIF holeNumber == 2
@@ -294,7 +306,7 @@ RandomPicture PROC, holeNumber:DWORD
         .ELSEIF holeNumber == 9
             INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
         .ENDIF
-    .ELSEIF eax <= 9 && eax > 5
+    .ELSEIF eax <= 9 && eax > 6
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
         .ELSEIF holeNumber == 2
@@ -329,6 +341,10 @@ RandomPicture PROC, holeNumber:DWORD
             INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
         .ELSEIF holeNumber == 7
             INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 8
+            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 9
+            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
         .ENDIF
     .ENDIF
 pop EAX
