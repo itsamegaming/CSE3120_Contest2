@@ -107,7 +107,7 @@ fontName BYTE "Arial",0
 hFont    DWORD ?
 .code 
 main proc
-
+call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
 mov MainWin.hInstance, eax
@@ -201,6 +201,7 @@ INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
+Call StartGame
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
 	.IF eax == 0
@@ -486,7 +487,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
 WinProc ENDP
 RandomPicture PROC, holeNumber:DWORD 
     push EAX
-    call Randomize
     mov eax, 10
     call RandomRange
     inc eax
@@ -582,8 +582,6 @@ pop EAX
 ret
 RandomPicture ENDP
 RandomTimer PROC
-    call randomize 
-    call Randomize
     mov eax, 3000
     sub eax, 1000
     inc eax
@@ -591,7 +589,7 @@ RandomTimer PROC
     add eax, 1000
     ret
 RandomTimer ENDP
-StartGame PROC uses eax
+StartGame PROC
     INVOKE ShowWindow, hHole1, SW_HIDE
     INVOKE ShowWindow, hHole2, SW_HIDE
     INVOKE ShowWindow, hHole3, SW_HIDE
@@ -606,8 +604,21 @@ StartGame PROC uses eax
     call RandomTimer
     INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
     call RandomTimer
-    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE2RETURN, eax, NULL
     call RandomTimer
-    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE3RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE4RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE5RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE6RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE7RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE8RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE9RETURN, eax, NULL
+    ret
 StartGame ENDP
 end main
