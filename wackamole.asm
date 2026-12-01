@@ -282,7 +282,18 @@ RandomPicture PROC, holeNumber:DWORD
             INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
         .ELSEIF holeNumber == 4
             INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 5
+            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 6
+            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 7
+            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 8
+            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+        .ELSEIF holeNumber == 9
+            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
         .ENDIF
+    .ELSEIF eax <= 9 && eax > 5
     .ENDIF
 ret
 RandomPicture ENDP
