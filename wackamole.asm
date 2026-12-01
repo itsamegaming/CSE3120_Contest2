@@ -76,17 +76,32 @@ INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADF
 mov hGoodSilaghi, eax
 INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hBadSilaghi, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
 mov hHole5, eax
 sub winHeight, 200
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
 mov hHole2, eax
 sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
 mov hHole1, eax
 add winHeight, 200
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
 mov hHole4, eax
+add winHeight, 200
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
+mov hHole7, eax
+add winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
+mov hHole8, eax
+add winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
+mov hHole9, eax
+sub winHeight, 200 
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
+mov hHole6, eax
+sub winHeight, 200 
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
+mov hHole3, eax
 INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
