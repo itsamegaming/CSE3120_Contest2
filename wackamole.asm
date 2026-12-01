@@ -68,6 +68,8 @@ TIMER_HOLE6LEAVE EQU 16
 TIMER_HOLE7LEAVE EQU 17
 TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
+TIMER_GAME EQU 10
+TIMER_GAME_COUNT DWORD 60
 TYPE_NORMAL EQU 0
 TYPE_EVIL   EQU 1
 TYPE_GOOD   EQU 2
@@ -177,6 +179,7 @@ INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
 INVOKE SetWindowTextA, hScore, ADDR scoreText
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
+
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
 	.IF eax == 0
@@ -188,6 +191,9 @@ Exit_Program:
 INVOKE ExitProcess,0
 main endp
 WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+    .IF TIMER_GAME_COUNT == 60
+        INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
+    .ENDIF
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
@@ -390,6 +396,16 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole9, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
             INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_GAME
+            dec TIMER_GAME_COUNT
+            .IF TIMER_GAME_COUNT <= 0
+                INVOKE PostQuitMessage, 0
+            .ENDIF
+            INVOKE KillTimer, hWnd, TIMER_GAME
+            INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
+            
+
+            
         .ENDIF
     xor eax, eax
     .ELSE
