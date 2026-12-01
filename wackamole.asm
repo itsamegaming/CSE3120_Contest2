@@ -105,7 +105,7 @@ INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMF
 mov hNormalSilaghi, eax
 INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hGoodSilaghi, eax
-INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
 mov hBadSilaghi, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
 mov hHole5, eax
@@ -181,6 +181,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
                 INVOKE SetWindowTextA, hScore, ADDR scoreText
                 INVOKE ShowWindow, hHole1, SW_HIDE
+                INVOKE RandomPicture, 1
                 INVOKE SetTimer, hWnd, TIMER_HOLE1, 3000, NULL
             .ELSEIF eax == 2
                 inc score
@@ -313,7 +314,24 @@ RandomPicture PROC, holeNumber:DWORD
         .ELSEIF holeNumber == 9
             INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
         .ENDIF
+    .ELSEIF eax == 10
+        .IF holeNumber == 1
+            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 2
+            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 3
+            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 4
+            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 5
+            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 6
+            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ELSEIF holeNumber == 7
+            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+        .ENDIF
     .ENDIF
+pop EAX
 ret
 RandomPicture ENDP
 end main
