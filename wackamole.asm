@@ -59,6 +59,18 @@ TIMER_HOLE6 EQU 6
 TIMER_HOLE7 EQU 7
 TIMER_HOLE8 EQU 8
 TIMER_HOLE9 EQU 9
+TYPE_NORMAL EQU 0
+TYPE_EVIL   EQU 1
+TYPE_GOOD   EQU 2
+hole1Type DWORD TYPE_NORMAL
+hole2Type DWORD TYPE_NORMAL
+hole3Type DWORD TYPE_NORMAL
+hole4Type DWORD TYPE_NORMAL
+hole5Type DWORD TYPE_NORMAL
+hole6Type DWORD TYPE_NORMAL
+hole7Type DWORD TYPE_NORMAL
+hole8Type DWORD TYPE_NORMAL
+hole9Type DWORD TYPE_NORMAL
 hGoodSilaghi DWORD ?
 hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
@@ -142,10 +154,6 @@ INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-TYPE_NORMAL EQU 0
-TYPE_EVIL   EQU 1
-TYPE_GOOD   EQU 2
-hole1Type DWORD TYPE_NORMAL
 sub winWidth, 150
 INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 88, 30, hMainWnd, 50, hInstance, NULL
 mov hScoreMessage, eax
@@ -289,20 +297,28 @@ RandomPicture PROC, holeNumber:DWORD
     .IF eax <= 6
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole1Type, TYPE_NORMAL
         .ELSEIF holeNumber == 2
             INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole2Type, TYPE_NORMAL
         .ELSEIF holeNumber == 3
             INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole3Type, TYPE_NORMAL
         .ELSEIF holeNumber == 4
             INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole4Type, TYPE_NORMAL
         .ELSEIF holeNumber == 5
             INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole5Type, TYPE_NORMAL
         .ELSEIF holeNumber == 6
             INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole6Type, TYPE_NORMAL
         .ELSEIF holeNumber == 7
             INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole7Type, TYPE_NORMAL
         .ELSEIF holeNumber == 8
             INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole8Type, TYPE_NORMAL
         .ELSEIF holeNumber == 9
             INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
         .ENDIF
