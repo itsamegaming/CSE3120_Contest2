@@ -591,4 +591,23 @@ RandomTimer PROC
     add eax, 1000
     ret
 RandomTimer ENDP
+StartGame PROC uses eax
+    INVOKE ShowWindow, hHole1, SW_HIDE
+    INVOKE ShowWindow, hHole2, SW_HIDE
+    INVOKE ShowWindow, hHole3, SW_HIDE
+    INVOKE ShowWindow, hHole4, SW_HIDE
+    INVOKE ShowWindow, hHole5, SW_HIDE
+    INVOKE ShowWindow, hHole6, SW_HIDE
+    INVOKE ShowWindow, hHole7, SW_HIDE
+    INVOKE ShowWindow, hHole8, SW_HIDE
+    INVOKE ShowWindow, hHole9, SW_HIDE
+    mov score, 0
+    mov TIMER_GAME_COUNT, 60
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+StartGame ENDP
 end main
