@@ -200,7 +200,7 @@ INVOKE SetWindowTextA, hScore, ADDR scoreText
 INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
-
+INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
 	.IF eax == 0
@@ -212,9 +212,6 @@ Exit_Program:
 INVOKE ExitProcess,0
 main endp
 WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
-    .IF TIMER_GAME_COUNT == 60
-        INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
-    .ENDIF
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
@@ -393,39 +390,48 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ELSEIF wParam == TIMER_HOLE1LEAVE
             INVOKE ShowWindow, hHole1, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE2LEAVE
             INVOKE ShowWindow, hHole2, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE3LEAVE
             INVOKE ShowWindow, hHole3, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE4LEAVE
             INVOKE ShowWindow, hHole4, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE5LEAVE
             INVOKE ShowWindow, hHole5, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
+            Call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE6LEAVE
             INVOKE ShowWindow, hHole6, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE7LEAVE
             INVOKE ShowWindow, hHole7, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE8LEAVE
             INVOKE ShowWindow, hHole8, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, eax, NULL
         .ELSEIF wParam == TIMER_HOLE9LEAVE
             INVOKE ShowWindow, hHole9, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
+            call RandomTimer
+            INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
             INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
