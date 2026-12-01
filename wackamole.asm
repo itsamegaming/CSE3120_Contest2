@@ -6,10 +6,13 @@ ExitProcess proto,dwExitCode:dword
 INCLUDE Irvine32.inc
 INCLUDE GraphWin.inc
 INCLUDELIB User32.lib
+INCLUDELIB Gdi32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
+createFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 .data
+WM_SETFONT EQU 0030h
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
@@ -40,6 +43,10 @@ hHole9 DWORD ?
 hGoodSilaghi DWORD ?
 hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
+score BYTE ?
+hscore DWORD ?
+scoreMessage BYTE "Score: ",0
+hScoreMessage DWORD ?
 rc RECT <>
 winWidth  DWORD ?
 winHeight DWORD ?
@@ -102,10 +109,17 @@ mov hHole6, eax
 sub winHeight, 200 
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
 mov hHole3, eax
-INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, 20, 20, 200, 300, hMainWnd, 50, hInstance, NULL
+mov hScore, eax
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 Message_Loop:
