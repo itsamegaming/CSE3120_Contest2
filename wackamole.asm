@@ -252,8 +252,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole6, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE6
         .ELSEIF wParam == TIMER_HOLE7
-            INVOKE ShowWindow, hHole3, SW_SHOW
+            INVOKE ShowWindow, hHole7, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE7
+        .ELSEIF wParam == TIMER_HOLE8
+            INVOKE ShowWindow, hHole8, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE8
+        .ELSEIF wParam == TIMER_HOLE9
+            INVOKE ShowWindow, hHole9, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE9
         .ENDIF
     xor eax, eax
     .ELSE
