@@ -232,7 +232,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             and eax, 0FFFFh 
             .IF eax == 1
                 .IF hole1Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole1Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -246,7 +248,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
             .ELSEIF eax == 2
                 .IF hole2Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole2Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -260,7 +264,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
             .ELSEIF eax == 3
                 .IF hole3Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole3Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -274,7 +280,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
             .ELSEIF eax == 4
                 .IF hole4Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole4Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -288,7 +296,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
             .ELSEIF eax == 5
                 .IF hole5Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole5Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -302,7 +312,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
             .ELSEIF eax == 6
                 .IF hole6Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole6Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -316,7 +328,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
             .ELSEIF eax == 7
                 .IF hole7Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole7Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -330,7 +344,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
             .ELSEIF eax == 8
                 .IF hole8Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole8Type == TYPE_GOOD
                     add score, 10
                 .ELSE
@@ -344,7 +360,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
             .ELSEIF eax == 9
                 .IF hole9Type == TYPE_EVIL
-                    dec score
+                    .IF score > 0
+                        dec score
+                    .ENDIF
                 .ELSEIF hole9Type == TYPE_GOOD
                     add score, 10
                 .ELSE
