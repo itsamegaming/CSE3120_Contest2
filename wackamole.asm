@@ -96,7 +96,7 @@ fontName BYTE "Arial",0
 hFont    DWORD ?
 .code 
 main proc
-call Randomize
+
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
 mov MainWin.hInstance, eax
@@ -374,14 +374,22 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole5, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
             INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
-        .ELSEIF wParam == TIMER_HOLE5LEAVE
-            INVOKE ShowWindow, hHole5, SW_HIDE
-            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
-            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
         .ELSEIF wParam == TIMER_HOLE6LEAVE
             INVOKE ShowWindow, hHole6, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
             INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE7LEAVE
+            INVOKE ShowWindow, hHole7, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE8LEAVE
+            INVOKE ShowWindow, hHole8, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
+        .ELSEIF wParam == TIMER_HOLE9LEAVE
+            INVOKE ShowWindow, hHole9, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
+            INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
         .ENDIF
     xor eax, eax
     .ELSE
@@ -391,6 +399,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
 WinProc ENDP
 RandomPicture PROC, holeNumber:DWORD 
     push EAX
+    call Randomize
     mov eax, 10
     call RandomRange
     inc eax
