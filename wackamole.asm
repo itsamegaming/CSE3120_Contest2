@@ -70,6 +70,10 @@ TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
 TIMER_GAME_COUNT DWORD 60
+hTIMER_GAME_COUNT DWORD ?
+TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
+hTIMER_GAME_MESSAGE DWORD ?
+TIMER_GAME_COUNT_TEXT BYTE 12 DUP(?)
 TYPE_NORMAL EQU 0
 TYPE_EVIL   EQU 1
 TYPE_GOOD   EQU 2
@@ -171,12 +175,22 @@ mov hScoreMessage, eax
 add winWidth, 95
 INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR score, WS_CHILD OR WS_VISIBLE, winWidth, 22, 88, 30, hMainWnd, 50, hInstance, NULL
 mov hScore, eax
+sub winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_MESSAGE, WS_CHILD OR WS_VISIBLE, winWidth, 650, 200, 100, hMainWnd, 50, hInstance, NULL
+mov hTIMER_GAME_MESSAGE, eax
+add winWidth, 145
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_COUNT, WS_CHILD OR WS_VISIBLE, winWidth, 651, 88, 30, hMainWnd, 50, hInstance, NULL
+mov hTIMER_GAME_COUNT, eax 
 INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
+INVOKE SendMessageA, hTIMER_GAME_MESSAGE, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hTIMER_GAME_COUNT,WM_SETFONT, hFont, 1
 INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
 INVOKE SetWindowTextA, hScore, ADDR scoreText
+INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 
@@ -398,14 +412,13 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
+            INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
+            INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
             .IF TIMER_GAME_COUNT <= 0
                 INVOKE PostQuitMessage, 0
             .ENDIF
             INVOKE KillTimer, hWnd, TIMER_GAME
             INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
-            
-
-            
         .ENDIF
     xor eax, eax
     .ELSE
