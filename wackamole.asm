@@ -49,6 +49,8 @@ highScoreRect RECT <600, 90, 900, 140>
 highScoreDrawFormat BYTE "High Score: %u", 0
 highScoreDrawText   BYTE 32 DUP(0)
 showHighScore       DWORD 0
+titleRect RECT <600, 30, 780, 80>
+showTitle DWORD 0
 WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
@@ -73,6 +75,7 @@ evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 backgroundImage BYTE "assets/background.bmp",0
 gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
+titleImage BYTE "assets/title.bmp", 0
 fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
 backgroundSpot DWORD ?
@@ -142,6 +145,7 @@ hole9Type DWORD TYPE_NORMAL
 hGoodSilaghi DWORD ?
 hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
+hTitleImage DWORD ?
 scoreText BYTE 12 DUP(?)
 score BYTE 0
 scoreFormat BYTE "%u",0
@@ -189,6 +193,8 @@ mov winHeight, eax
 mov backgroundHeight, eax
 INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,backgroundWidth, backgroundHeight, LR_LOADFROMFILE
 mov hbackgroundImage, eax
+INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hTitleImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
@@ -278,6 +284,17 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR highScoreRect, 0020h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
+    .IF showTitle != 0 && hTitleImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, htitleImage
+                mov oldBitmap, eax
+                INVOKE BitBlt, ps.paintDC, 300, 45,880, 490, memoryDC, 0, 0, 00CC0020h
+            .ENDIF
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+      .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
@@ -797,6 +814,7 @@ ret
 EndGame ENDP
 CreateStartMenu PROC
 mov showHighScore, 1
+mov showTitle, 1
 invoke GetClientRect, hMainWnd, addr rc
 mov eax, rc.right
 shr eax, 1
