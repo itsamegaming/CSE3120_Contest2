@@ -28,6 +28,7 @@ DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
 AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
 TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -89,8 +90,6 @@ gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
 titleImage BYTE "assets/title.bmp", 0
 fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
-backgroundSpot DWORD ?
-hbackgroundSpot DWORD ?
 hammer BYTE "assets/hammer_left_face.cur", 0
 hhamer DWORD ?
 staticClass BYTE "STATIC",0
@@ -197,14 +196,7 @@ INVOKE CreateWindowEx, 0, ADDR className,
 mov hMainWnd,eax
 INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
 mov hhamer, eax
-INVOKE GetClientRect, hMainWnd, ADDR rc
-mov eax, rc.right
-mov winWidth, eax
-mov backgroundWidth, eax
-mov eax, rc.bottom
-mov winHeight, eax
-mov backgroundHeight, eax
-INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,backgroundWidth, backgroundHeight, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hbackgroundImage, eax
 INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hTitleImage, eax
@@ -250,11 +242,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
             .IF memoryDC != 0
+                INVOKE GetClientRect, hWnd, ADDR rc
+                mov eax, rc.right
+                mov backgroundWidth, eax
+                mov eax, rc.bottom
+                mov backgroundHeight, eax
                 INVOKE SelectObject, memoryDC, hbackgroundImage
                 mov oldBitmap, eax
-                INVOKE BitBlt, ps.paintDC, 0, 0,
-                backgroundWidth, backgroundHeight,
-                memoryDC, 0, 0, 00CC0020h
+               INVOKE StretchBlt, ps.paintDC, 0, 0, backgroundWidth, backgroundHeight, memoryDC, 0, 0, 1920, 1080, 00CC0020h
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
         .ENDIF
@@ -317,10 +312,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .IF memoryDC != 0
                 INVOKE SelectObject, memoryDC, htitleImage
                 mov oldBitmap, eax
-                ScaleValue titleX, 520
                 ScaleValue titleY, 50
                 ScaleValue titleWidth, 880
                 ScaleValue titleHeight, 490
+                INVOKE GetClientRect, hWnd, ADDR rc
+                mov eax, rc.right
+                sub eax, titleWidth
+                shr eax, 1
+                mov titleX, eax
                 INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
@@ -859,11 +858,6 @@ INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR tempPlayButtonText,WS_CHILD OR 
 mov htempPlayButton, eax
 sub winHeight, 250
 sub winWidth, 55
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR tempGameTitle, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 45, hMainWnd, 50, hInstance, NULL
-mov htempGameTitle, eax
-add winHeight, 125
-add winWidth, 4
-INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
