@@ -36,10 +36,14 @@ GamePaint STRUCT
     reserved    BYTE 32 DUP(?)
 GamePaint ENDS
 .data
-scoreRect       RECT <20, 20, 300, 70>
+scoreRect RECT <600, 30, 780, 80>
 scoreDrawFormat BYTE "Score: %u",0
 scoreDrawText   BYTE 32 DUP(0)
 showScore       DWORD 0
+timerRect RECT <600, 90, 900, 140>
+timerDrawFormat BYTE "Timer: %u", 0
+timerDrawText   BYTE 32 DUP(0)
+showTimer       DWORD 0
 WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
@@ -221,9 +225,19 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         movzx eax, score
         INVOKE wsprintfA, ADDR scoreDrawText, ADDR scoreDrawFormat, eax
         INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
-        ADDR scoreRect, 0020h
+        ADDR scoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont
-.ENDIF
+    .ENDIF
+    .IF showTimer != 0 && hFont != 0
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+        INVOKE SetBkMode, ps.paintDC, 1
+        mov eax, TIMER_GAME_COUNT
+        INVOKE wsprintfA, ADDR timerDrawText, ADDR timerDrawFormat, eax
+        INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
+        ADDR timerRect, 0021h
+        INVOKE SelectObject, ps.paintDC, oldFont  
+    .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
@@ -608,6 +622,8 @@ RandomTimer ENDP
 StartGame PROC
     mov showScore, 1
     INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
+    mov showTimer, 1
+    INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
     INVOKE ShowWindow, hhighScore, SW_HIDE
@@ -702,19 +718,8 @@ INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-sub winWidth, 150
-add winWidth, 95
-sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_MESSAGE, WS_CHILD OR WS_VISIBLE, winWidth, 650, 200, 100, hMainWnd, 50, hInstance, NULL
-mov hTIMER_GAME_MESSAGE, eax
-add winWidth, 145
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_COUNT, WS_CHILD OR WS_VISIBLE, winWidth, 651, 88, 30, hMainWnd, 50, hInstance, NULL
-mov hTIMER_GAME_COUNT, eax 
-INVOKE SendMessageA, hTIMER_GAME_MESSAGE, WM_SETFONT, hFont, 1
-INVOKE SendMessageA, hTIMER_GAME_COUNT,WM_SETFONT, hFont, 1
 INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
-INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
-INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
+INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
@@ -722,6 +727,7 @@ CreateGame ENDP
 EndGame PROC
 mov showScore, 0
 INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
+INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
 INVOKE ShowWindow, hHole1, SW_HIDE
 INVOKE ShowWindow, hHole2, SW_HIDE
 INVOKE ShowWindow, hHole3, SW_HIDE
