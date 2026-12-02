@@ -174,9 +174,6 @@ mov winHeight, eax
 mov backgroundHeight, eax
 INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,backgroundWidth, backgroundHeight, LR_LOADFROMFILE
 mov hbackgroundImage, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR WS_CLIPSIBLINGS, 0, 0, winWidth, WinHeight, hMainWnd, 5, hInstance, NULL
-mov hbackgroundSpot, eax
-INVOKE SendMessageA, hbackgroundSpot, STM_SETIMAGE, IMAGE_BITMAP, hbackgroundImage
 INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
 Call CreateStartMenu
@@ -192,11 +189,26 @@ INVOKE ExitProcess,0
 main endp
 WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     LOCAL ps:GamePaint
+    LOCAL memoryDC:DWORD
+    LOCAL oldBitmap:DWORD
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
     .ELSEIF uMsg == WM_PAINT
         INVOKE BeginPaint, hWnd, ADDR ps
+        .IF hbackgroundImage != 0
+            INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, hbackgroundImage
+                mov oldBitmap, eax
+                INVOKE BitBlt, ps.paintDC, 0, 0,
+                backgroundWidth, backgroundHeight,
+                memoryDC, 0, 0, 00CC0020h
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+        .ENDIF
+    .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
@@ -693,7 +705,6 @@ INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
 INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
 INVOKE SetWindowTextA, hScore, ADDR scoreText
 INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
-INVOKE SetWindowPos, hbackgroundSpot, 1, 0, 0, 0, 0, 0013h
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
@@ -769,7 +780,6 @@ INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hhighScoreMessage, WM_SETFONT, hFont, 1
 INVOKE wsprintfA, ADDR highScoreText, ADDR scoreFormat, highScore
 INVOKE SetWindowTextA, hhighScore, ADDR highscoreText
-INVOKE SetWindowPos, hbackgroundSpot, 1, 0, 0, 0, 0, 0013h
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
