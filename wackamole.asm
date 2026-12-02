@@ -305,8 +305,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     .IF showScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR scoreRect
-        mov scoreRect.top, 30
-        mov scoreRect.bottom, 80
+        ScaleValue scoreRect.top, 30
+        ScaleValue scoreRect.bottom, 110
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
@@ -318,11 +318,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     .IF showTimer != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR timerRect
-        mov eax, timerRect.bottom
-        sub eax, 95
-        mov timerRect.top, eax
-        add eax, 50
-        mov timerRect.bottom, eax
+        ScaleValue timerRect.top, 950
+        ScaleValue timerRect.bottom, 1030   
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
@@ -333,7 +330,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
     .IF showHighScore != 0 && hFont != 0
-       INVOKE GetClientRect, hWnd, ADDR highScoreRect
+        INVOKE GetClientRect, hWnd, ADDR highScoreRect
         ScaleValue highScoreRect.top, 580
         ScaleValue highScoreRect.bottom, 640
         INVOKE SelectObject, ps.paintDC, hFont
@@ -851,28 +848,36 @@ INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, holeSize, holeSize
 mov hBadSilaghi, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 5, hInstance, NULL
 mov hHole5, eax
-sub winHeight, 200
+mov eax, holeGapY
+sub winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 2, hInstance, NULL
 mov hHole2, eax
-sub winWidth, 150
+mov eax, holeGapX
+sub winWidth, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 1, hInstance, NULL
 mov hHole1, eax
-add winHeight, 200
+mov eax, holeGapY
+add winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 4, hInstance, NULL
 mov hHole4, eax
-add winHeight, 200
+mov eax, holeGapY
+add winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 7, hInstance, NULL
 mov hHole7, eax
-add winWidth, 150
+mov eax, holeGapX
+add winWidth, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 8, hInstance, NULL
 mov hHole8, eax
-add winWidth, 150
+mov eax, holeGapX
+add winWidth, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 9, hInstance, NULL
 mov hHole9, eax
-sub winHeight, 200 
+mov eax, holeGapY 
+sub winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 6, hInstance, NULL
 mov hHole6, eax
-sub winHeight, 200 
+mov eax, holeGapY 
+sub winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 3, hInstance, NULL
 mov hHole3, eax
 INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
