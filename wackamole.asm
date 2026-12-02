@@ -265,6 +265,23 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
+    .ELSEIF uMsg == WM_LBUTTONDOWN
+    movsx eax, WORD PTR lParam
+    movsx edx, WORD PTR lParam[2]
+    .IF eax >= playButtonX && edx >= playButtonY
+        mov ecx, playButtonX
+        add ecx, playButtonWidth
+        .IF eax < ecx
+            mov ecx, playButtonY
+            add ecx, playButtonHeight
+            .IF edx < ecx
+            call createGame
+            Call StartGame
+            .ENDIF
+        .ENDIF
+    .ENDIF
+    xor eax, eax
+    ret
     .ELSEIF uMsg == WM_PAINT
         INVOKE BeginPaint, hWnd, ADDR ps
         .IF hbackgroundImage != 0
