@@ -187,8 +187,13 @@ highScore BYTE 0
 highScoreText BYTE 12 DUP(?)
 hhighScore DWORD ?
 hhighScoreMessage DWORD ?
+highScoreX DWORD ?
+highScoreY DWORD ?
+highScoreWidth DWORD ?
+highScoreHeight DWORD ?
 scaleNum DWORD ?
 scaleDen DWORD ?
+scaledFontSize DWORD ?
 .code 
 main proc
 call Randomize
@@ -302,26 +307,16 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
     .IF showHighScore != 0 && hFont != 0
-        INVOKE GetClientRect, hWnd, ADDR highScoreRect
-        mov eax, highScoreRect.right
-        shr eax, 1
-        sub eax, 101
-        mov highScoreRect.left, eax
-        add eax, 400
-        mov highScoreRect.right, eax
-        mov eax, highScoreRect.bottom
-        shr eax, 1
-        sub eax, 175
-        mov highScoreRect.top, eax
-        add eax, 50
-        mov highScoreRect.bottom, eax
+       INVOKE GetClientRect, hWnd, ADDR highScoreRect
+        ScaleValue highScoreRect.top, 600
+        ScaleValue highScoreRect.bottom, 660
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
         movzx eax, highScore
         INVOKE wsprintfA, ADDR highScoreDrawText, ADDR highScoreDrawFormat, eax
         INVOKE DrawTextA, ps.paintDC, ADDR highScoreDrawText, -1,
-        ADDR highScoreRect, 0020h
+        ADDR highScoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
     .IF showTitle != 0 && hTitleImage != 0
@@ -346,7 +341,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .IF memoryDC != 0
                     INVOKE SelectObject, memoryDC, hplayButton
                     mov oldBitmap, eax
-                    ScaleValue playButtonY, 620
+                    ScaleValue playButtonY, 660
                     ScaleValue playButtonWidth, 270
                     ScaleValue playButtonHeight, 110
                     INVOKE GetClientRect, hWnd, ADDR rc
@@ -365,9 +360,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .IF memoryDC != 0
                     INVOKE SelectObject, memoryDC, hhowtoplayButton
                     mov oldBitmap, eax
-                    ScaleValue howtoplayButtonY, 760
+                    ScaleValue howtoplayButtonY, 810
                     ScaleValue howtoplayButtonWidth, 450
                     ScaleValue howtoplayButtonHeight, 110
+                    INVOKE GetClientRect, hWnd, ADDR rc
+                    mov eax, rc.right
+                    sub eax, howtoplayButtonWidth
+                    shr eax, 1
+                    mov howtoplayButtonX, eax
                     INVOKE TransparentBlt, ps.paintDC, howtoplayButtonX, howtoplayButtonY, howtoplayButtonWidth, howtoplayButtonHeight,memoryDC, 0, 0, 450, 110, 00000000h
                 .ENDIF
                 INVOKE SelectObject, memoryDC, oldBitmap
