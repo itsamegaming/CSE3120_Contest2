@@ -18,6 +18,7 @@ SetCursor PROTO STDCALL :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 .data
+WS_CLIPSIBLINGS EQU 04000000h
 BS_PUSHBUTTON equ 0h
 WM_TIMER EQU 0113h
 SW_HIDE EQU 0
@@ -34,6 +35,10 @@ ID_PLAY EQU 100
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
+backgroundImage BYTE "assets/background.bmp",0
+hbackgroundImage DWORD ?
+backgroundSpot DWORD ?
+hbackgroundSpot DWORD ?
 hammer BYTE "assets/hammer_left_face.cur", 0
 hhamer DWORD ?
 staticClass BYTE "STATIC",0
@@ -138,6 +143,16 @@ INVOKE CreateWindowEx, 0, ADDR className,
 mov hMainWnd,eax
 INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
 mov hhamer, eax
+invoke GetClientRect, hMainWnd, addr rc
+mov eax, rc.right
+mov winWidth, eax
+mov eax, rc.bottom
+mov winHeight, eax
+INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP, winWidth, winHeight, LR_LOADFROMFILE
+mov hbackgroundImage, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR WS_CLIPSIBLINGS, 0, 0, winWidth, WinHeight, hMainWnd, 5, hInstance, NULL
+mov hbackgroundSpot, eax
+INVOKE SendMessageA, hbackgroundSpot, STM_SETIMAGE, IMAGE_BITMAP, hbackgroundImage
 INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
 Call CreateStartMenu
@@ -163,7 +178,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov eax, TRUE
                 ret
             .ENDIF
-    
     .ELSEIF uMsg == WM_COMMAND
         mov eax, wParam
         shr eax, 16
@@ -649,6 +663,7 @@ INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
 INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
 INVOKE SetWindowTextA, hScore, ADDR scoreText
 INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
+INVOKE SetWindowPos, hbackgroundSpot, 1, 0, 0, 0, 0, 0013h
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
@@ -724,6 +739,7 @@ INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hhighScoreMessage, WM_SETFONT, hFont, 1
 INVOKE wsprintfA, ADDR highScoreText, ADDR scoreFormat, highScore
 INVOKE SetWindowTextA, hhighScore, ADDR highscoreText
+INVOKE SetWindowPos, hbackgroundSpot, 1, 0, 0, 0, 0, 0013h
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
