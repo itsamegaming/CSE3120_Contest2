@@ -89,11 +89,17 @@ backgroundImage BYTE "assets/background.bmp",0
 gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
 titleImage BYTE "assets/title.bmp", 0
 playButtonImage BYTE "assets/playButton.bmp", 0
+howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 playButtonX DWORD ?
 playButtonY DWORD ?
 playButtonWidth DWORD ?
 playButtonHeight DWORD ?
 hplayButton DWORD ?
+hotoplayButtonX DWORD ?
+howtoplayButtonY DWORD ?
+howtoplayButtonWidth DWORD ?
+howtoplayButtonHeight DWORD ?
+hhowtoplayButton DWORD ?
 showPlayButton BYTE 0
 fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
@@ -209,6 +215,8 @@ INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hTitleImage, eax
 INVOKE LoadImageA, NULL, ADDR playButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hplayButton, eax
+INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hhowtoplayButton, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
@@ -340,6 +348,12 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     ScaleValue playButtonY, 620
                     ScaleValue playButtonWidth, 270
                     ScaleValue playButtonHeight, 110
+                    INVOKE GetClientRect, hWnd, ADDR rc
+                    mov eax, rc.right
+                    sub eax, playButtonWidth
+                    shr eax, 1
+                    mov playButtonX, eax
+                    INVOKE TransparentBlt, ps.paintDC, playButtonX, playButtonY, playButtonWidth, playButtonHeight,memoryDC, 0, 0, 270, 110, 00000000h
                 .ENDIF
                 INVOKE SelectObject, memoryDC, oldBitmap
                 INVOKE DeleteDC, memoryDC
@@ -863,6 +877,7 @@ mov TIMER_GAME_COUNT, 5
 ret
 EndGame ENDP
 CreateStartMenu PROC
+mov showPlayButton, 1
 mov showHighScore, 1
 mov showTitle, 1
 invoke GetClientRect, hMainWnd, addr rc
