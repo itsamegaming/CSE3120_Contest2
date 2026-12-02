@@ -79,7 +79,7 @@ TIMER_HOLE7LEAVE EQU 17
 TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
-TIMER_GAME_COUNT DWORD 60
+TIMER_GAME_COUNT DWORD 5
 hTIMER_GAME_COUNT DWORD ?
 TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
 hTIMER_GAME_MESSAGE DWORD ?
@@ -418,7 +418,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
             INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
             .IF TIMER_GAME_COUNT <= 0
-                INVOKE PostQuitMessage, 0
+                Call EndGame
+                Call CreateStartMenu
             .ENDIF
             INVOKE KillTimer, hWnd, TIMER_GAME
             INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
@@ -544,7 +545,7 @@ StartGame PROC
     INVOKE ShowWindow, hHole8, SW_HIDE
     INVOKE ShowWindow, hHole9, SW_HIDE
     mov score, 0
-    mov TIMER_GAME_COUNT, 60
+    mov TIMER_GAME_COUNT, 5
     call RandomTimer
     INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
     call RandomTimer
@@ -641,6 +642,19 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
+EndGame PROC
+INVOKE ShowWindow, hHole1, SW_HIDE
+INVOKE ShowWindow, hHole2, SW_HIDE
+INVOKE ShowWindow, hHole3, SW_HIDE
+INVOKE ShowWindow, hHole4, SW_HIDE
+INVOKE ShowWindow, hHole5, SW_HIDE
+INVOKE ShowWindow, hHole6, SW_HIDE
+INVOKE ShowWindow, hHole7, SW_HIDE
+INVOKE ShowWindow, hHole8, SW_HIDE
+INVOKE ShowWindow, hHole9, SW_HIDE
+INVOKE ShowWindow, hScore, SW_HIDE
+INVOKE ShowWindow, hScoreMessage, SW_HIDE
+EndGame ENDP
 CreateStartMenu PROC
 invoke GetClientRect, hMainWnd, addr rc
 mov eax, rc.right
