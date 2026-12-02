@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 13:21:09
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 13:36:25
 wackamole.asm						     Page 1 - 1
 
 
@@ -352,7 +352,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000010E  6A E0	   *	    push    -000000020h
  00000110  E8 00000000 E   *	    call   CreateFontA
  00000115  A3 00000265 R	mov hFont, eax
- 0000011A  E8 000018F3		Call CreateStartMenu
+ 0000011A  E8 00001797		Call CreateStartMenu
  0000011F			Message_Loop:
 					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
  0000011F  6A 00	   *	    push   +000000000h
@@ -391,10 +391,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000156  E8 00000000 E   *	    call   PostQuitMessage
  0000015B  33 C0		        xor eax, eax
 				    .ELSEIF uMsg == WM_PAINT
- 0000015D  E9 00000BDB	   *	    jmp    @C0007
+ 0000015D  E9 00000AB9	   *	    jmp    @C0007
  00000162		   *@C0005:
  00000162  83 7D 0C 0F	   *	    cmp    uMsg, WM_PAINT
- 00000166  0F 85 00000153  *	    jne    @C0008
+ 00000166  0F 85 0000019A  *	    jne    @C0008
 				        INVOKE BeginPaint, hWnd, ADDR ps
  0000016C  8D 45 C0	   *	    lea    eax, GamePaint ptr ss:[ebp]+0FFFFFFC0h
  0000016F  50		   *	    push   eax
@@ -443,2266 +443,2190 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000001DA		   *@C000A:
  000001DA  83 3D 0000003A R
 	   00		   *	    cmp    showScore, 000h
- 000001E1  74 5F	   *	    je	@C000E
- 000001E3  83 3D 00000265 R
+ 000001E1  0F 84 00000080  *	    je	@C000E
+ 000001E7  83 3D 00000265 R
 	   00		   *	    cmp    hFont, 000h
- 000001EA  74 56	   *	    je	@C000E
+ 000001EE  74 77	   *	    je	@C000E
+				        INVOKE GetClientRect, hWnd, ADDR scoreRect
+ 000001F0  68 00000000 R   *	    push   OFFSET scoreRect
+ 000001F5  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000001F8  E8 00000000 E   *	    call   GetClientRect
+ 000001FD  C7 05 00000004 R	        mov scoreRect.top, 30
+	   0000001E
+ 00000207  C7 05 0000000C R	        mov scoreRect.bottom, 80
+	   00000050
 				        INVOKE SelectObject, ps.paintDC, hFont
- 000001EC  FF 35 00000265 R *	    push   hFont
- 000001F2  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 000001F5  E8 00000000 E   *	    call   SelectObject
- 000001FA  89 45 B4		        mov oldFont, eax
+ 00000211  FF 35 00000265 R *	    push   hFont
+ 00000217  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 0000021A  E8 00000000 E   *	    call   SelectObject
+ 0000021F  89 45 B4		        mov oldFont, eax
 				        INVOKE SetBkMode, ps.paintDC, 1
- 000001FD  6A 01	   *	    push   +000000001h
- 000001FF  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 00000202  E8 00000000 E   *	    call   SetBkMode
- 00000207  0F B6 05		        movzx eax, score
+ 00000222  6A 01	   *	    push   +000000001h
+ 00000224  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 00000227  E8 00000000 E   *	    call   SetBkMode
+ 0000022C  0F B6 05		        movzx eax, score
 	   00000233 R
 				        INVOKE wsprintfA, ADDR scoreDrawText, ADDR scoreDrawFormat, eax
- 0000020E  50		   *	    push   eax
- 0000020F  68 00000010 R   *	    push   OFFSET scoreDrawFormat
- 00000214  68 0000001A R   *	    push   OFFSET scoreDrawText
- 00000219  E8 00000000 E   *	    call   wsprintfA
- 0000021E  83 C4 0C	   *	    add    esp, 00000000Ch
+ 00000233  50		   *	    push   eax
+ 00000234  68 00000010 R   *	    push   OFFSET scoreDrawFormat
+ 00000239  68 0000001A R   *	    push   OFFSET scoreDrawText
+ 0000023E  E8 00000000 E   *	    call   wsprintfA
+ 00000243  83 C4 0C	   *	    add    esp, 00000000Ch
 				        INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
 				        ADDR scoreRect, 0021h
- 00000221  6A 21	   *	    push   +000000021h
- 00000223  68 00000000 R   *	    push   OFFSET scoreRect
- 00000228  6A FF	   *	    push    -000000001h
- 0000022A  68 0000001A R   *	    push   OFFSET scoreDrawText
- 0000022F  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 00000232  E8 00000000 E   *	    call   DrawTextA
+ 00000246  6A 21	   *	    push   +000000021h
+ 00000248  68 00000000 R   *	    push   OFFSET scoreRect
+ 0000024D  6A FF	   *	    push    -000000001h
+ 0000024F  68 0000001A R   *	    push   OFFSET scoreDrawText
+ 00000254  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 00000257  E8 00000000 E   *	    call   DrawTextA
 				        INVOKE SelectObject, ps.paintDC, oldFont
- 00000237  FF 75 B4	   *	    push   dword  ptr ss:[ebp]+0FFFFFFB4h
- 0000023A  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 0000023D  E8 00000000 E   *	    call   SelectObject
+ 0000025C  FF 75 B4	   *	    push   dword  ptr ss:[ebp]+0FFFFFFB4h
+ 0000025F  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 00000262  E8 00000000 E   *	    call   SelectObject
 				    .ENDIF
 				    .IF showTimer != 0 && hFont != 0
- 00000242		   *@C000E:
- 00000242  83 3D 00000078 R
+ 00000267		   *@C000E:
+ 00000267  83 3D 00000078 R
 	   00		   *	    cmp    showTimer, 000h
- 00000249  74 5D	   *	    je	@C0011
- 0000024B  83 3D 00000265 R
+ 0000026E  74 7F	   *	    je	@C0011
+ 00000270  83 3D 00000265 R
 	   00		   *	    cmp    hFont, 000h
- 00000252  74 54	   *	    je	@C0011
+ 00000277  74 76	   *	    je	@C0011
+				        INVOKE GetClientRect, hWnd, ADDR timerRect
+ 00000279  68 0000003E R   *	    push   OFFSET timerRect
+ 0000027E  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000281  E8 00000000 E   *	    call   GetClientRect
+ 00000286  A1 0000004A R	        mov eax, timerRect.bottom
+ 0000028B  83 E8 5F		        sub eax, 95
+ 0000028E  A3 00000042 R	        mov timerRect.top, eax
+ 00000293  83 C0 32		        add eax, 50
+ 00000296  A3 0000004A R	        mov timerRect.bottom, eax
 				        INVOKE SelectObject, ps.paintDC, hFont
- 00000254  FF 35 00000265 R *	    push   hFont
- 0000025A  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 0000025D  E8 00000000 E   *	    call   SelectObject
- 00000262  89 45 B4		        mov oldFont, eax
+ 0000029B  FF 35 00000265 R *	    push   hFont
+ 000002A1  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 000002A4  E8 00000000 E   *	    call   SelectObject
+ 000002A9  89 45 B4		        mov oldFont, eax
 				        INVOKE SetBkMode, ps.paintDC, 1
- 00000265  6A 01	   *	    push   +000000001h
- 00000267  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 0000026A  E8 00000000 E   *	    call   SetBkMode
- 0000026F  A1 000001D3 R	        mov eax, TIMER_GAME_COUNT
+ 000002AC  6A 01	   *	    push   +000000001h
+ 000002AE  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 000002B1  E8 00000000 E   *	    call   SetBkMode
+ 000002B6  A1 000001D3 R	        mov eax, TIMER_GAME_COUNT
 				        INVOKE wsprintfA, ADDR timerDrawText, ADDR timerDrawFormat, eax
- 00000274  50		   *	    push   eax
- 00000275  68 0000004E R   *	    push   OFFSET timerDrawFormat
- 0000027A  68 00000058 R   *	    push   OFFSET timerDrawText
- 0000027F  E8 00000000 E   *	    call   wsprintfA
- 00000284  83 C4 0C	   *	    add    esp, 00000000Ch
+ 000002BB  50		   *	    push   eax
+ 000002BC  68 0000004E R   *	    push   OFFSET timerDrawFormat
+ 000002C1  68 00000058 R   *	    push   OFFSET timerDrawText
+ 000002C6  E8 00000000 E   *	    call   wsprintfA
+ 000002CB  83 C4 0C	   *	    add    esp, 00000000Ch
 				        INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
 				        ADDR timerRect, 0021h
- 00000287  6A 21	   *	    push   +000000021h
- 00000289  68 0000003E R   *	    push   OFFSET timerRect
- 0000028E  6A FF	   *	    push    -000000001h
- 00000290  68 00000058 R   *	    push   OFFSET timerDrawText
- 00000295  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 00000298  E8 00000000 E   *	    call   DrawTextA
+ 000002CE  6A 21	   *	    push   +000000021h
+ 000002D0  68 0000003E R   *	    push   OFFSET timerRect
+ 000002D5  6A FF	   *	    push    -000000001h
+ 000002D7  68 00000058 R   *	    push   OFFSET timerDrawText
+ 000002DC  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 000002DF  E8 00000000 E   *	    call   DrawTextA
 				        INVOKE SelectObject, ps.paintDC, oldFont  
- 0000029D  FF 75 B4	   *	    push   dword  ptr ss:[ebp]+0FFFFFFB4h
- 000002A0  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
- 000002A3  E8 00000000 E   *	    call   SelectObject
+ 000002E4  FF 75 B4	   *	    push   dword  ptr ss:[ebp]+0FFFFFFB4h
+ 000002E7  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
+ 000002EA  E8 00000000 E   *	    call   SelectObject
 				    .ENDIF
 				        INVOKE EndPaint, hWnd, ADDR ps
- 000002A8		   *@C0011:
- 000002A8  8D 45 C0	   *	    lea    eax, GamePaint ptr ss:[ebp]+0FFFFFFC0h
- 000002AB  50		   *	    push   eax
- 000002AC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000002AF  E8 00000000 E   *	    call   EndPaint
- 000002B4  33 C0		        xor eax, eax
+ 000002EF		   *@C0011:
+ 000002EF  8D 45 C0	   *	    lea    eax, GamePaint ptr ss:[ebp]+0FFFFFFC0h
+ 000002F2  50		   *	    push   eax
+ 000002F3  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000002F6  E8 00000000 E   *	    call   EndPaint
+ 000002FB  33 C0		        xor eax, eax
 				        ret
- 000002B6  C9		   *	    leave  
- 000002B7  C2 0010	   *	    ret    00010h
+ 000002FD  C9		   *	    leave  
+ 000002FE  C2 0010	   *	    ret    00010h
 				    .ELSEIF uMsg == WM_SETCURSOR
- 000002BA  E9 00000A7E	   *	    jmp    @C0014
- 000002BF		   *@C0008:
- 000002BF  83 7D 0C 20	   *	    cmp    uMsg, WM_SETCURSOR
- 000002C3  75 2E	   *	    jne    @C0015
- 000002C5  8B 45 14		        mov eax, lParam
- 000002C8  25 0000FFFF		        and eax, 0FFFFH
+ 00000301  E9 00000915	   *	    jmp    @C0014
+ 00000306		   *@C0008:
+ 00000306  83 7D 0C 20	   *	    cmp    uMsg, WM_SETCURSOR
+ 0000030A  75 2E	   *	    jne    @C0015
+ 0000030C  8B 45 14		        mov eax, lParam
+ 0000030F  25 0000FFFF		        and eax, 0FFFFH
 				            .IF hhamer != 0
- 000002CD  83 3D 0000012D R
+ 00000314  83 3D 0000012D R
 	   00		   *	    cmp    hhamer, 000h
- 000002D4  0F 84 00000A63  *	    je	@C0017
+ 0000031B  0F 84 000008FA  *	    je	@C0017
 				                INVOKE SetCursor, hhamer
- 000002DA  FF 35 0000012D R *	    push   hhamer
- 000002E0  E8 00000000 E   *	    call   SetCursor
- 000002E5  B8 00000001		                mov eax, TRUE
+ 00000321  FF 35 0000012D R *	    push   hhamer
+ 00000327  E8 00000000 E   *	    call   SetCursor
+ 0000032C  B8 00000001		                mov eax, TRUE
 				                ret
- 000002EA  C9		   *	    leave  
- 000002EB  C2 0010	   *	    ret    00010h
+ 00000331  C9		   *	    leave  
+ 00000332  C2 0010	   *	    ret    00010h
 				            .ENDIF
 				    .ELSEIF uMsg == WM_COMMAND
- 000002EE  E9 00000A4A	   *	    jmp    @C0019
- 000002F3		   *@C0015:
- 000002F3  81 7D 0C
+ 00000335  E9 000008E1	   *	    jmp    @C0019
+ 0000033A		   *@C0015:
+ 0000033A  81 7D 0C
 	   00000111	   *	    cmp    uMsg, WM_COMMAND
- 000002FA  0F 85 000005DE  *	    jne    @C001A
- 00000300  8B 45 10		        mov eax, wParam
- 00000303  C1 E8 10		        shr eax, 16
+ 00000341  0F 85 0000048E  *	    jne    @C001A
+ 00000347  8B 45 10		        mov eax, wParam
+ 0000034A  C1 E8 10		        shr eax, 16
 				        .IF ax == STN_CLICKED
- 00000306  66| 0B C0	   *	    or	ax, ax
- 00000309  0F 85 00000A2E  *	    jne    @C001C
- 0000030F  8B 45 10		            mov eax, wParam
- 00000312  25 0000FFFF		            and eax, 0FFFFh 
+ 0000034D  66| 0B C0	   *	    or	ax, ax
+ 00000350  0F 85 000008C5  *	    jne    @C001C
+ 00000356  8B 45 10		            mov eax, wParam
+ 00000359  25 0000FFFF		            and eax, 0FFFFh 
 				            .IF eax == ID_PLAY
- 00000317  83 F8 64	   *	    cmp    eax, ID_PLAY
- 0000031A  75 29	   *	    jne    @C001E
+ 0000035E  83 F8 64	   *	    cmp    eax, ID_PLAY
+ 00000361  75 29	   *	    jne    @C001E
 				                INVOKE ShowWindow, htempPlayButton, SW_HIDE
- 0000031C  6A 00	   *	    push   +000000000h
- 0000031E  FF 35 00000090 R *	    push   htempPlayButton
- 00000324  E8 00000000 E   *	    call   ShowWindow
+ 00000363  6A 00	   *	    push   +000000000h
+ 00000365  FF 35 00000090 R *	    push   htempPlayButton
+ 0000036B  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE ShowWindow, htempGameTitle, SW_HIDE
- 00000329  6A 00	   *	    push   +000000000h
- 0000032B  FF 35 00000279 R *	    push   htempGameTitle
- 00000331  E8 00000000 E   *	    call   ShowWindow
- 00000336  E8 0000111A		                call createGame
- 0000033B  E8 00000F08		                call startGame
+ 00000370  6A 00	   *	    push   +000000000h
+ 00000372  FF 35 00000279 R *	    push   htempGameTitle
+ 00000378  E8 00000000 E   *	    call   ShowWindow
+ 0000037D  E8 00000F9C		                call createGame
+ 00000382  E8 00000D9F		                call startGame
 				            .ELSEIF eax == 1
- 00000340  E9 00000592	   *	    jmp    @C0020
- 00000345		   *@C001E:
- 00000345  83 F8 01	   *	    cmp    eax, 001h
- 00000348  0F 85 00000096  *	    jne    @C0021
+ 00000387  E9 00000442	   *	    jmp    @C0020
+ 0000038C		   *@C001E:
+ 0000038C  83 F8 01	   *	    cmp    eax, 001h
+ 0000038F  75 75	   *	    jne    @C0021
 				                .IF hole1Type == TYPE_EVIL
- 0000034E  83 3D 000001F7 R
+ 00000391  83 3D 000001F7 R
 	   01		   *	    cmp    hole1Type, TYPE_EVIL
- 00000355  75 11	   *	    jne    @C0023
+ 00000398  75 11	   *	    jne    @C0023
 				                    .IF score > 0
- 00000357  80 3D 00000233 R
+ 0000039A  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 0000035E  76 20	   *	    jbe    @C0025
- 00000360  FE 0D 00000233 R	                        dec score
+ 000003A1  76 20	   *	    jbe    @C0025
+ 000003A3  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole1Type == TYPE_GOOD
- 00000366  EB 18	   *	    jmp    @C0027
- 00000368		   *@C0023:
- 00000368  83 3D 000001F7 R
+ 000003A9  EB 18	   *	    jmp    @C0027
+ 000003AB		   *@C0023:
+ 000003AB  83 3D 000001F7 R
 	   02		   *	    cmp    hole1Type, TYPE_GOOD
- 0000036F  75 09	   *	    jne    @C0028
- 00000371  80 05 00000233 R	                    add score, 10
+ 000003B2  75 09	   *	    jne    @C0028
+ 000003B4  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000378  EB 06	   *	    jmp    @C002A
- 0000037A		   *@C0028:
- 0000037A  FE 05 00000233 R	                    inc score
+ 000003BB  EB 06	   *	    jmp    @C002A
+ 000003BD		   *@C0028:
+ 000003BD  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 00000380		   *@C002A:
- 00000380		   *@C0027:
- 00000380		   *@C0025:
- 00000380  66| 6A 00	   *	    pushw  000h
- 00000383  A0 00000233 R   *	    mov    al, score
- 00000388  66| 0F B6 C0	   *	    movzx  ax, al
- 0000038C  66| 50	   *	    push   ax
- 0000038E  68 00000234 R   *	    push   OFFSET scoreFormat
- 00000393  68 00000227 R   *	    push   OFFSET scoreText
- 00000398  E8 00000000 E   *	    call   wsprintfA
- 0000039D  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 000003A0  68 00000227 R   *	    push   OFFSET scoreText
- 000003A5  FF 35 00000237 R *	    push   hscore
- 000003AB  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 000003C3		   *@C002A:
+ 000003C3		   *@C0027:
+ 000003C3		   *@C0025:
+ 000003C3  6A 00	   *	    push   +000000000h
+ 000003C5  68 00000000 R   *	    push   OFFSET scoreRect
+ 000003CA  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000003CD  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole1, SW_HIDE
- 000003B0  6A 00	   *	    push   +000000000h
- 000003B2  FF 35 000001AF R *	    push   hHole1
- 000003B8  E8 00000000 E   *	    call   ShowWindow
+ 000003D2  6A 00	   *	    push   +000000000h
+ 000003D4  FF 35 000001AF R *	    push   hHole1
+ 000003DA  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 1
- 000003BD  6A 01	   *	    push   +000000001h
- 000003BF  E8 0000097D	   *	    call   RandomPicture
+ 000003DF  6A 01	   *	    push   +000000001h
+ 000003E1  E8 00000839	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
- 000003C4  6A 0B	   *	    push   +00000000Bh
- 000003C6  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000003C9  E8 00000000 E   *	    call   KillTimer
+ 000003E6  6A 0B	   *	    push   +00000000Bh
+ 000003E8  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000003EB  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
- 000003CE  6A 00	   *	    push   +000000000h
- 000003D0  68 00000BB8	   *	    push   +000000BB8h
- 000003D5  6A 01	   *	    push   +000000001h
- 000003D7  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000003DA  E8 00000000 E   *	    call   SetTimer
+ 000003F0  6A 00	   *	    push   +000000000h
+ 000003F2  68 00000BB8	   *	    push   +000000BB8h
+ 000003F7  6A 01	   *	    push   +000000001h
+ 000003F9  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000003FC  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 2
- 000003DF  E9 000004F3	   *	    jmp    @C002B
- 000003E4		   *@C0021:
- 000003E4  83 F8 02	   *	    cmp    eax, 002h
- 000003E7  0F 85 00000096  *	    jne    @C002C
+ 00000401  E9 000003C8	   *	    jmp    @C002B
+ 00000406		   *@C0021:
+ 00000406  83 F8 02	   *	    cmp    eax, 002h
+ 00000409  75 75	   *	    jne    @C002C
 				                .IF hole2Type == TYPE_EVIL
- 000003ED  83 3D 000001FB R
+ 0000040B  83 3D 000001FB R
 	   01		   *	    cmp    hole2Type, TYPE_EVIL
- 000003F4  75 11	   *	    jne    @C002E
+ 00000412  75 11	   *	    jne    @C002E
 				                    .IF score > 0
- 000003F6  80 3D 00000233 R
+ 00000414  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 000003FD  76 20	   *	    jbe    @C0030
- 000003FF  FE 0D 00000233 R	                        dec score
+ 0000041B  76 20	   *	    jbe    @C0030
+ 0000041D  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole2Type == TYPE_GOOD
- 00000405  EB 18	   *	    jmp    @C0032
- 00000407		   *@C002E:
- 00000407  83 3D 000001FB R
+ 00000423  EB 18	   *	    jmp    @C0032
+ 00000425		   *@C002E:
+ 00000425  83 3D 000001FB R
 	   02		   *	    cmp    hole2Type, TYPE_GOOD
- 0000040E  75 09	   *	    jne    @C0033
- 00000410  80 05 00000233 R	                    add score, 10
+ 0000042C  75 09	   *	    jne    @C0033
+ 0000042E  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000417  EB 06	   *	    jmp    @C0035
- 00000419		   *@C0033:
- 00000419  FE 05 00000233 R	                    inc score
+ 00000435  EB 06	   *	    jmp    @C0035
+ 00000437		   *@C0033:
+ 00000437  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 0000041F		   *@C0035:
- 0000041F		   *@C0032:
- 0000041F		   *@C0030:
- 0000041F  66| 6A 00	   *	    pushw  000h
- 00000422  A0 00000233 R   *	    mov    al, score
- 00000427  66| 0F B6 C0	   *	    movzx  ax, al
- 0000042B  66| 50	   *	    push   ax
- 0000042D  68 00000234 R   *	    push   OFFSET scoreFormat
- 00000432  68 00000227 R   *	    push   OFFSET scoreText
- 00000437  E8 00000000 E   *	    call   wsprintfA
- 0000043C  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 0000043F  68 00000227 R   *	    push   OFFSET scoreText
- 00000444  FF 35 00000237 R *	    push   hscore
- 0000044A  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 0000043D		   *@C0035:
+ 0000043D		   *@C0032:
+ 0000043D		   *@C0030:
+ 0000043D  6A 00	   *	    push   +000000000h
+ 0000043F  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000444  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000447  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole2, SW_HIDE
- 0000044F  6A 00	   *	    push   +000000000h
- 00000451  FF 35 000001B3 R *	    push   hHole2
- 00000457  E8 00000000 E   *	    call   ShowWindow
+ 0000044C  6A 00	   *	    push   +000000000h
+ 0000044E  FF 35 000001B3 R *	    push   hHole2
+ 00000454  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 2
- 0000045C  6A 02	   *	    push   +000000002h
- 0000045E  E8 000008DE	   *	    call   RandomPicture
+ 00000459  6A 02	   *	    push   +000000002h
+ 0000045B  E8 000007BF	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
- 00000463  6A 0C	   *	    push   +00000000Ch
- 00000465  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000468  E8 00000000 E   *	    call   KillTimer
+ 00000460  6A 0C	   *	    push   +00000000Ch
+ 00000462  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000465  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
- 0000046D  6A 00	   *	    push   +000000000h
- 0000046F  68 00000BB8	   *	    push   +000000BB8h
- 00000474  6A 02	   *	    push   +000000002h
- 00000476  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000479  E8 00000000 E   *	    call   SetTimer
+ 0000046A  6A 00	   *	    push   +000000000h
+ 0000046C  68 00000BB8	   *	    push   +000000BB8h
+ 00000471  6A 02	   *	    push   +000000002h
+ 00000473  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000476  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 3
- 0000047E  E9 00000454	   *	    jmp    @C0036
- 00000483		   *@C002C:
- 00000483  83 F8 03	   *	    cmp    eax, 003h
- 00000486  0F 85 00000096  *	    jne    @C0037
+ 0000047B  E9 0000034E	   *	    jmp    @C0036
+ 00000480		   *@C002C:
+ 00000480  83 F8 03	   *	    cmp    eax, 003h
+ 00000483  75 75	   *	    jne    @C0037
 				                .IF hole3Type == TYPE_EVIL
- 0000048C  83 3D 000001FF R
+ 00000485  83 3D 000001FF R
 	   01		   *	    cmp    hole3Type, TYPE_EVIL
- 00000493  75 11	   *	    jne    @C0039
+ 0000048C  75 11	   *	    jne    @C0039
 				                    .IF score > 0
- 00000495  80 3D 00000233 R
+ 0000048E  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 0000049C  76 20	   *	    jbe    @C003B
- 0000049E  FE 0D 00000233 R	                        dec score
+ 00000495  76 20	   *	    jbe    @C003B
+ 00000497  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole3Type == TYPE_GOOD
- 000004A4  EB 18	   *	    jmp    @C003D
- 000004A6		   *@C0039:
- 000004A6  83 3D 000001FF R
+ 0000049D  EB 18	   *	    jmp    @C003D
+ 0000049F		   *@C0039:
+ 0000049F  83 3D 000001FF R
 	   02		   *	    cmp    hole3Type, TYPE_GOOD
- 000004AD  75 09	   *	    jne    @C003E
- 000004AF  80 05 00000233 R	                    add score, 10
+ 000004A6  75 09	   *	    jne    @C003E
+ 000004A8  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 000004B6  EB 06	   *	    jmp    @C0040
- 000004B8		   *@C003E:
- 000004B8  FE 05 00000233 R	                    inc score
+ 000004AF  EB 06	   *	    jmp    @C0040
+ 000004B1		   *@C003E:
+ 000004B1  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 000004BE		   *@C0040:
- 000004BE		   *@C003D:
- 000004BE		   *@C003B:
- 000004BE  66| 6A 00	   *	    pushw  000h
- 000004C1  A0 00000233 R   *	    mov    al, score
- 000004C6  66| 0F B6 C0	   *	    movzx  ax, al
- 000004CA  66| 50	   *	    push   ax
- 000004CC  68 00000234 R   *	    push   OFFSET scoreFormat
- 000004D1  68 00000227 R   *	    push   OFFSET scoreText
- 000004D6  E8 00000000 E   *	    call   wsprintfA
- 000004DB  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 000004DE  68 00000227 R   *	    push   OFFSET scoreText
- 000004E3  FF 35 00000237 R *	    push   hscore
- 000004E9  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 000004B7		   *@C0040:
+ 000004B7		   *@C003D:
+ 000004B7		   *@C003B:
+ 000004B7  6A 00	   *	    push   +000000000h
+ 000004B9  68 00000000 R   *	    push   OFFSET scoreRect
+ 000004BE  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000004C1  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole3, SW_HIDE
- 000004EE  6A 00	   *	    push   +000000000h
- 000004F0  FF 35 000001B7 R *	    push   hHole3
- 000004F6  E8 00000000 E   *	    call   ShowWindow
+ 000004C6  6A 00	   *	    push   +000000000h
+ 000004C8  FF 35 000001B7 R *	    push   hHole3
+ 000004CE  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 3
- 000004FB  6A 03	   *	    push   +000000003h
- 000004FD  E8 0000083F	   *	    call   RandomPicture
+ 000004D3  6A 03	   *	    push   +000000003h
+ 000004D5  E8 00000745	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
- 00000502  6A 0D	   *	    push   +00000000Dh
- 00000504  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000507  E8 00000000 E   *	    call   KillTimer
+ 000004DA  6A 0D	   *	    push   +00000000Dh
+ 000004DC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000004DF  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
- 0000050C  6A 00	   *	    push   +000000000h
- 0000050E  68 00000BB8	   *	    push   +000000BB8h
- 00000513  6A 03	   *	    push   +000000003h
- 00000515  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000518  E8 00000000 E   *	    call   SetTimer
+ 000004E4  6A 00	   *	    push   +000000000h
+ 000004E6  68 00000BB8	   *	    push   +000000BB8h
+ 000004EB  6A 03	   *	    push   +000000003h
+ 000004ED  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000004F0  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 4
- 0000051D  E9 000003B5	   *	    jmp    @C0041
- 00000522		   *@C0037:
- 00000522  83 F8 04	   *	    cmp    eax, 004h
- 00000525  0F 85 00000096  *	    jne    @C0042
+ 000004F5  E9 000002D4	   *	    jmp    @C0041
+ 000004FA		   *@C0037:
+ 000004FA  83 F8 04	   *	    cmp    eax, 004h
+ 000004FD  75 75	   *	    jne    @C0042
 				                .IF hole4Type == TYPE_EVIL
- 0000052B  83 3D 00000203 R
+ 000004FF  83 3D 00000203 R
 	   01		   *	    cmp    hole4Type, TYPE_EVIL
- 00000532  75 11	   *	    jne    @C0044
+ 00000506  75 11	   *	    jne    @C0044
 				                    .IF score > 0
- 00000534  80 3D 00000233 R
+ 00000508  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 0000053B  76 20	   *	    jbe    @C0046
- 0000053D  FE 0D 00000233 R	                        dec score
+ 0000050F  76 20	   *	    jbe    @C0046
+ 00000511  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole4Type == TYPE_GOOD
- 00000543  EB 18	   *	    jmp    @C0048
- 00000545		   *@C0044:
- 00000545  83 3D 00000203 R
+ 00000517  EB 18	   *	    jmp    @C0048
+ 00000519		   *@C0044:
+ 00000519  83 3D 00000203 R
 	   02		   *	    cmp    hole4Type, TYPE_GOOD
- 0000054C  75 09	   *	    jne    @C0049
- 0000054E  80 05 00000233 R	                    add score, 10
+ 00000520  75 09	   *	    jne    @C0049
+ 00000522  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000555  EB 06	   *	    jmp    @C004B
- 00000557		   *@C0049:
- 00000557  FE 05 00000233 R	                    inc score
+ 00000529  EB 06	   *	    jmp    @C004B
+ 0000052B		   *@C0049:
+ 0000052B  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 0000055D		   *@C004B:
- 0000055D		   *@C0048:
- 0000055D		   *@C0046:
- 0000055D  66| 6A 00	   *	    pushw  000h
- 00000560  A0 00000233 R   *	    mov    al, score
- 00000565  66| 0F B6 C0	   *	    movzx  ax, al
- 00000569  66| 50	   *	    push   ax
- 0000056B  68 00000234 R   *	    push   OFFSET scoreFormat
- 00000570  68 00000227 R   *	    push   OFFSET scoreText
- 00000575  E8 00000000 E   *	    call   wsprintfA
- 0000057A  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 0000057D  68 00000227 R   *	    push   OFFSET scoreText
- 00000582  FF 35 00000237 R *	    push   hscore
- 00000588  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 00000531		   *@C004B:
+ 00000531		   *@C0048:
+ 00000531		   *@C0046:
+ 00000531  6A 00	   *	    push   +000000000h
+ 00000533  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000538  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000053B  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole4, SW_HIDE
- 0000058D  6A 00	   *	    push   +000000000h
- 0000058F  FF 35 000001BB R *	    push   hHole4
- 00000595  E8 00000000 E   *	    call   ShowWindow
+ 00000540  6A 00	   *	    push   +000000000h
+ 00000542  FF 35 000001BB R *	    push   hHole4
+ 00000548  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 4
- 0000059A  6A 04	   *	    push   +000000004h
- 0000059C  E8 000007A0	   *	    call   RandomPicture
+ 0000054D  6A 04	   *	    push   +000000004h
+ 0000054F  E8 000006CB	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
- 000005A1  6A 0E	   *	    push   +00000000Eh
- 000005A3  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000005A6  E8 00000000 E   *	    call   KillTimer
+ 00000554  6A 0E	   *	    push   +00000000Eh
+ 00000556  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000559  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
- 000005AB  6A 00	   *	    push   +000000000h
- 000005AD  68 00000BB8	   *	    push   +000000BB8h
- 000005B2  6A 04	   *	    push   +000000004h
- 000005B4  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000005B7  E8 00000000 E   *	    call   SetTimer
+ 0000055E  6A 00	   *	    push   +000000000h
+ 00000560  68 00000BB8	   *	    push   +000000BB8h
+ 00000565  6A 04	   *	    push   +000000004h
+ 00000567  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000056A  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 5
- 000005BC  E9 00000316	   *	    jmp    @C004C
- 000005C1		   *@C0042:
- 000005C1  83 F8 05	   *	    cmp    eax, 005h
- 000005C4  0F 85 00000096  *	    jne    @C004D
+ 0000056F  E9 0000025A	   *	    jmp    @C004C
+ 00000574		   *@C0042:
+ 00000574  83 F8 05	   *	    cmp    eax, 005h
+ 00000577  75 75	   *	    jne    @C004D
 				                .IF hole5Type == TYPE_EVIL
- 000005CA  83 3D 00000207 R
+ 00000579  83 3D 00000207 R
 	   01		   *	    cmp    hole5Type, TYPE_EVIL
- 000005D1  75 11	   *	    jne    @C004F
+ 00000580  75 11	   *	    jne    @C004F
 				                    .IF score > 0
- 000005D3  80 3D 00000233 R
+ 00000582  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 000005DA  76 20	   *	    jbe    @C0051
- 000005DC  FE 0D 00000233 R	                        dec score
+ 00000589  76 20	   *	    jbe    @C0051
+ 0000058B  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole5Type == TYPE_GOOD
- 000005E2  EB 18	   *	    jmp    @C0053
- 000005E4		   *@C004F:
- 000005E4  83 3D 00000207 R
+ 00000591  EB 18	   *	    jmp    @C0053
+ 00000593		   *@C004F:
+ 00000593  83 3D 00000207 R
 	   02		   *	    cmp    hole5Type, TYPE_GOOD
- 000005EB  75 09	   *	    jne    @C0054
- 000005ED  80 05 00000233 R	                    add score, 10
+ 0000059A  75 09	   *	    jne    @C0054
+ 0000059C  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 000005F4  EB 06	   *	    jmp    @C0056
- 000005F6		   *@C0054:
- 000005F6  FE 05 00000233 R	                    inc score
+ 000005A3  EB 06	   *	    jmp    @C0056
+ 000005A5		   *@C0054:
+ 000005A5  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 000005FC		   *@C0056:
- 000005FC		   *@C0053:
- 000005FC		   *@C0051:
- 000005FC  66| 6A 00	   *	    pushw  000h
- 000005FF  A0 00000233 R   *	    mov    al, score
- 00000604  66| 0F B6 C0	   *	    movzx  ax, al
- 00000608  66| 50	   *	    push   ax
- 0000060A  68 00000234 R   *	    push   OFFSET scoreFormat
- 0000060F  68 00000227 R   *	    push   OFFSET scoreText
- 00000614  E8 00000000 E   *	    call   wsprintfA
- 00000619  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 0000061C  68 00000227 R   *	    push   OFFSET scoreText
- 00000621  FF 35 00000237 R *	    push   hscore
- 00000627  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 000005AB		   *@C0056:
+ 000005AB		   *@C0053:
+ 000005AB		   *@C0051:
+ 000005AB  6A 00	   *	    push   +000000000h
+ 000005AD  68 00000000 R   *	    push   OFFSET scoreRect
+ 000005B2  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000005B5  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole5, SW_HIDE
- 0000062C  6A 00	   *	    push   +000000000h
- 0000062E  FF 35 000001BF R *	    push   hHole5
- 00000634  E8 00000000 E   *	    call   ShowWindow
+ 000005BA  6A 00	   *	    push   +000000000h
+ 000005BC  FF 35 000001BF R *	    push   hHole5
+ 000005C2  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 5
- 00000639  6A 05	   *	    push   +000000005h
- 0000063B  E8 00000701	   *	    call   RandomPicture
+ 000005C7  6A 05	   *	    push   +000000005h
+ 000005C9  E8 00000651	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
- 00000640  6A 0F	   *	    push   +00000000Fh
- 00000642  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000645  E8 00000000 E   *	    call   KillTimer
+ 000005CE  6A 0F	   *	    push   +00000000Fh
+ 000005D0  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000005D3  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
- 0000064A  6A 00	   *	    push   +000000000h
- 0000064C  68 00000BB8	   *	    push   +000000BB8h
- 00000651  6A 05	   *	    push   +000000005h
- 00000653  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000656  E8 00000000 E   *	    call   SetTimer
+ 000005D8  6A 00	   *	    push   +000000000h
+ 000005DA  68 00000BB8	   *	    push   +000000BB8h
+ 000005DF  6A 05	   *	    push   +000000005h
+ 000005E1  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000005E4  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 6
- 0000065B  E9 00000277	   *	    jmp    @C0057
- 00000660		   *@C004D:
- 00000660  83 F8 06	   *	    cmp    eax, 006h
- 00000663  0F 85 00000096  *	    jne    @C0058
+ 000005E9  E9 000001E0	   *	    jmp    @C0057
+ 000005EE		   *@C004D:
+ 000005EE  83 F8 06	   *	    cmp    eax, 006h
+ 000005F1  75 75	   *	    jne    @C0058
 				                .IF hole6Type == TYPE_EVIL
- 00000669  83 3D 0000020B R
+ 000005F3  83 3D 0000020B R
 	   01		   *	    cmp    hole6Type, TYPE_EVIL
- 00000670  75 11	   *	    jne    @C005A
+ 000005FA  75 11	   *	    jne    @C005A
 				                    .IF score > 0
- 00000672  80 3D 00000233 R
+ 000005FC  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 00000679  76 20	   *	    jbe    @C005C
- 0000067B  FE 0D 00000233 R	                        dec score
+ 00000603  76 20	   *	    jbe    @C005C
+ 00000605  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole6Type == TYPE_GOOD
- 00000681  EB 18	   *	    jmp    @C005E
- 00000683		   *@C005A:
- 00000683  83 3D 0000020B R
+ 0000060B  EB 18	   *	    jmp    @C005E
+ 0000060D		   *@C005A:
+ 0000060D  83 3D 0000020B R
 	   02		   *	    cmp    hole6Type, TYPE_GOOD
- 0000068A  75 09	   *	    jne    @C005F
- 0000068C  80 05 00000233 R	                    add score, 10
+ 00000614  75 09	   *	    jne    @C005F
+ 00000616  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000693  EB 06	   *	    jmp    @C0061
- 00000695		   *@C005F:
- 00000695  FE 05 00000233 R	                    inc score
+ 0000061D  EB 06	   *	    jmp    @C0061
+ 0000061F		   *@C005F:
+ 0000061F  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 0000069B		   *@C0061:
- 0000069B		   *@C005E:
- 0000069B		   *@C005C:
- 0000069B  66| 6A 00	   *	    pushw  000h
- 0000069E  A0 00000233 R   *	    mov    al, score
- 000006A3  66| 0F B6 C0	   *	    movzx  ax, al
- 000006A7  66| 50	   *	    push   ax
- 000006A9  68 00000234 R   *	    push   OFFSET scoreFormat
- 000006AE  68 00000227 R   *	    push   OFFSET scoreText
- 000006B3  E8 00000000 E   *	    call   wsprintfA
- 000006B8  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 000006BB  68 00000227 R   *	    push   OFFSET scoreText
- 000006C0  FF 35 00000237 R *	    push   hscore
- 000006C6  E8 00000000 E   *	    call   SetWindowTextA
+				               INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 00000625		   *@C0061:
+ 00000625		   *@C005E:
+ 00000625		   *@C005C:
+ 00000625  6A 00	   *	    push   +000000000h
+ 00000627  68 00000000 R   *	    push   OFFSET scoreRect
+ 0000062C  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000062F  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole6, SW_HIDE
- 000006CB  6A 00	   *	    push   +000000000h
- 000006CD  FF 35 000001C3 R *	    push   hHole6
- 000006D3  E8 00000000 E   *	    call   ShowWindow
+ 00000634  6A 00	   *	    push   +000000000h
+ 00000636  FF 35 000001C3 R *	    push   hHole6
+ 0000063C  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 6
- 000006D8  6A 06	   *	    push   +000000006h
- 000006DA  E8 00000662	   *	    call   RandomPicture
+ 00000641  6A 06	   *	    push   +000000006h
+ 00000643  E8 000005D7	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
- 000006DF  6A 10	   *	    push   +000000010h
- 000006E1  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000006E4  E8 00000000 E   *	    call   KillTimer
+ 00000648  6A 10	   *	    push   +000000010h
+ 0000064A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000064D  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
- 000006E9  6A 00	   *	    push   +000000000h
- 000006EB  68 00000BB8	   *	    push   +000000BB8h
- 000006F0  6A 06	   *	    push   +000000006h
- 000006F2  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000006F5  E8 00000000 E   *	    call   SetTimer
+ 00000652  6A 00	   *	    push   +000000000h
+ 00000654  68 00000BB8	   *	    push   +000000BB8h
+ 00000659  6A 06	   *	    push   +000000006h
+ 0000065B  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000065E  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 7
- 000006FA  E9 000001D8	   *	    jmp    @C0062
- 000006FF		   *@C0058:
- 000006FF  83 F8 07	   *	    cmp    eax, 007h
- 00000702  0F 85 00000096  *	    jne    @C0063
+ 00000663  E9 00000166	   *	    jmp    @C0062
+ 00000668		   *@C0058:
+ 00000668  83 F8 07	   *	    cmp    eax, 007h
+ 0000066B  75 75	   *	    jne    @C0063
 				                .IF hole7Type == TYPE_EVIL
- 00000708  83 3D 0000020F R
+ 0000066D  83 3D 0000020F R
 	   01		   *	    cmp    hole7Type, TYPE_EVIL
- 0000070F  75 11	   *	    jne    @C0065
+ 00000674  75 11	   *	    jne    @C0065
 				                    .IF score > 0
- 00000711  80 3D 00000233 R
+ 00000676  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 00000718  76 20	   *	    jbe    @C0067
- 0000071A  FE 0D 00000233 R	                        dec score
+ 0000067D  76 20	   *	    jbe    @C0067
+ 0000067F  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole7Type == TYPE_GOOD
- 00000720  EB 18	   *	    jmp    @C0069
- 00000722		   *@C0065:
- 00000722  83 3D 0000020F R
+ 00000685  EB 18	   *	    jmp    @C0069
+ 00000687		   *@C0065:
+ 00000687  83 3D 0000020F R
 	   02		   *	    cmp    hole7Type, TYPE_GOOD
- 00000729  75 09	   *	    jne    @C006A
- 0000072B  80 05 00000233 R	                    add score, 10
+ 0000068E  75 09	   *	    jne    @C006A
+ 00000690  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000732  EB 06	   *	    jmp    @C006C
- 00000734		   *@C006A:
- 00000734  FE 05 00000233 R	                    inc score
+ 00000697  EB 06	   *	    jmp    @C006C
+ 00000699		   *@C006A:
+ 00000699  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 0000073A		   *@C006C:
- 0000073A		   *@C0069:
- 0000073A		   *@C0067:
- 0000073A  66| 6A 00	   *	    pushw  000h
- 0000073D  A0 00000233 R   *	    mov    al, score
- 00000742  66| 0F B6 C0	   *	    movzx  ax, al
- 00000746  66| 50	   *	    push   ax
- 00000748  68 00000234 R   *	    push   OFFSET scoreFormat
- 0000074D  68 00000227 R   *	    push   OFFSET scoreText
- 00000752  E8 00000000 E   *	    call   wsprintfA
- 00000757  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 0000075A  68 00000227 R   *	    push   OFFSET scoreText
- 0000075F  FF 35 00000237 R *	    push   hscore
- 00000765  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 0000069F		   *@C006C:
+ 0000069F		   *@C0069:
+ 0000069F		   *@C0067:
+ 0000069F  6A 00	   *	    push   +000000000h
+ 000006A1  68 00000000 R   *	    push   OFFSET scoreRect
+ 000006A6  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000006A9  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole7, SW_HIDE
- 0000076A  6A 00	   *	    push   +000000000h
- 0000076C  FF 35 000001C7 R *	    push   hHole7
- 00000772  E8 00000000 E   *	    call   ShowWindow
+ 000006AE  6A 00	   *	    push   +000000000h
+ 000006B0  FF 35 000001C7 R *	    push   hHole7
+ 000006B6  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 7
- 00000777  6A 07	   *	    push   +000000007h
- 00000779  E8 000005C3	   *	    call   RandomPicture
+ 000006BB  6A 07	   *	    push   +000000007h
+ 000006BD  E8 0000055D	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
- 0000077E  6A 11	   *	    push   +000000011h
- 00000780  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000783  E8 00000000 E   *	    call   KillTimer
+ 000006C2  6A 11	   *	    push   +000000011h
+ 000006C4  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000006C7  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
- 00000788  6A 00	   *	    push   +000000000h
- 0000078A  68 00000BB8	   *	    push   +000000BB8h
- 0000078F  6A 07	   *	    push   +000000007h
- 00000791  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000794  E8 00000000 E   *	    call   SetTimer
+ 000006CC  6A 00	   *	    push   +000000000h
+ 000006CE  68 00000BB8	   *	    push   +000000BB8h
+ 000006D3  6A 07	   *	    push   +000000007h
+ 000006D5  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000006D8  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 8
- 00000799  E9 00000139	   *	    jmp    @C006D
- 0000079E		   *@C0063:
- 0000079E  83 F8 08	   *	    cmp    eax, 008h
- 000007A1  0F 85 00000096  *	    jne    @C006E
+ 000006DD  E9 000000EC	   *	    jmp    @C006D
+ 000006E2		   *@C0063:
+ 000006E2  83 F8 08	   *	    cmp    eax, 008h
+ 000006E5  75 72	   *	    jne    @C006E
 				                .IF hole8Type == TYPE_EVIL
- 000007A7  83 3D 00000213 R
+ 000006E7  83 3D 00000213 R
 	   01		   *	    cmp    hole8Type, TYPE_EVIL
- 000007AE  75 11	   *	    jne    @C0070
+ 000006EE  75 11	   *	    jne    @C0070
 				                    .IF score > 0
- 000007B0  80 3D 00000233 R
+ 000006F0  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 000007B7  76 20	   *	    jbe    @C0072
- 000007B9  FE 0D 00000233 R	                        dec score
+ 000006F7  76 20	   *	    jbe    @C0072
+ 000006F9  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole8Type == TYPE_GOOD
- 000007BF  EB 18	   *	    jmp    @C0074
- 000007C1		   *@C0070:
- 000007C1  83 3D 00000213 R
+ 000006FF  EB 18	   *	    jmp    @C0074
+ 00000701		   *@C0070:
+ 00000701  83 3D 00000213 R
 	   02		   *	    cmp    hole8Type, TYPE_GOOD
- 000007C8  75 09	   *	    jne    @C0075
- 000007CA  80 05 00000233 R	                    add score, 10
+ 00000708  75 09	   *	    jne    @C0075
+ 0000070A  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 000007D1  EB 06	   *	    jmp    @C0077
- 000007D3		   *@C0075:
- 000007D3  FE 05 00000233 R	                    inc score
+ 00000711  EB 06	   *	    jmp    @C0077
+ 00000713		   *@C0075:
+ 00000713  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 000007D9		   *@C0077:
- 000007D9		   *@C0074:
- 000007D9		   *@C0072:
- 000007D9  66| 6A 00	   *	    pushw  000h
- 000007DC  A0 00000233 R   *	    mov    al, score
- 000007E1  66| 0F B6 C0	   *	    movzx  ax, al
- 000007E5  66| 50	   *	    push   ax
- 000007E7  68 00000234 R   *	    push   OFFSET scoreFormat
- 000007EC  68 00000227 R   *	    push   OFFSET scoreText
- 000007F1  E8 00000000 E   *	    call   wsprintfA
- 000007F6  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 000007F9  68 00000227 R   *	    push   OFFSET scoreText
- 000007FE  FF 35 00000237 R *	    push   hscore
- 00000804  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 00000719		   *@C0077:
+ 00000719		   *@C0074:
+ 00000719		   *@C0072:
+ 00000719  6A 00	   *	    push   +000000000h
+ 0000071B  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000720  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000723  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole8, SW_HIDE
- 00000809  6A 00	   *	    push   +000000000h
- 0000080B  FF 35 000001CB R *	    push   hHole8
- 00000811  E8 00000000 E   *	    call   ShowWindow
+ 00000728  6A 00	   *	    push   +000000000h
+ 0000072A  FF 35 000001CB R *	    push   hHole8
+ 00000730  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 8
- 00000816  6A 08	   *	    push   +000000008h
- 00000818  E8 00000524	   *	    call   RandomPicture
+ 00000735  6A 08	   *	    push   +000000008h
+ 00000737  E8 000004E3	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
- 0000081D  6A 12	   *	    push   +000000012h
- 0000081F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000822  E8 00000000 E   *	    call   KillTimer
+ 0000073C  6A 12	   *	    push   +000000012h
+ 0000073E  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000741  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
- 00000827  6A 00	   *	    push   +000000000h
- 00000829  68 00000BB8	   *	    push   +000000BB8h
- 0000082E  6A 08	   *	    push   +000000008h
- 00000830  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000833  E8 00000000 E   *	    call   SetTimer
+ 00000746  6A 00	   *	    push   +000000000h
+ 00000748  68 00000BB8	   *	    push   +000000BB8h
+ 0000074D  6A 08	   *	    push   +000000008h
+ 0000074F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000752  E8 00000000 E   *	    call   SetTimer
 				            .ELSEIF eax == 9
- 00000838  E9 0000009A	   *	    jmp    @C0078
- 0000083D		   *@C006E:
- 0000083D  83 F8 09	   *	    cmp    eax, 009h
- 00000840  0F 85 00000091  *	    jne    @C0079
+ 00000757  EB 75	   *	    jmp    @C0078
+ 00000759		   *@C006E:
+ 00000759  83 F8 09	   *	    cmp    eax, 009h
+ 0000075C  75 70	   *	    jne    @C0079
 				                .IF hole9Type == TYPE_EVIL
- 00000846  83 3D 00000217 R
+ 0000075E  83 3D 00000217 R
 	   01		   *	    cmp    hole9Type, TYPE_EVIL
- 0000084D  75 11	   *	    jne    @C007B
+ 00000765  75 11	   *	    jne    @C007B
 				                    .IF score > 0
- 0000084F  80 3D 00000233 R
+ 00000767  80 3D 00000233 R
 	   00		   *	    cmp    score, 000h
- 00000856  76 20	   *	    jbe    @C007D
- 00000858  FE 0D 00000233 R	                        dec score
+ 0000076E  76 20	   *	    jbe    @C007D
+ 00000770  FE 0D 00000233 R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole9Type == TYPE_GOOD
- 0000085E  EB 18	   *	    jmp    @C007F
- 00000860		   *@C007B:
- 00000860  83 3D 00000217 R
+ 00000776  EB 18	   *	    jmp    @C007F
+ 00000778		   *@C007B:
+ 00000778  83 3D 00000217 R
 	   02		   *	    cmp    hole9Type, TYPE_GOOD
- 00000867  75 09	   *	    jne    @C0080
- 00000869  80 05 00000233 R	                    add score, 10
+ 0000077F  75 09	   *	    jne    @C0080
+ 00000781  80 05 00000233 R	                    add score, 10
 	   0A
 				                .ELSE
- 00000870  EB 06	   *	    jmp    @C0082
- 00000872		   *@C0080:
- 00000872  FE 05 00000233 R	                    inc score
+ 00000788  EB 06	   *	    jmp    @C0082
+ 0000078A		   *@C0080:
+ 0000078A  FE 05 00000233 R	                    inc score
 				                .ENDIF
-				                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
- 00000878		   *@C0082:
- 00000878		   *@C007F:
- 00000878		   *@C007D:
- 00000878  66| 6A 00	   *	    pushw  000h
- 0000087B  A0 00000233 R   *	    mov    al, score
- 00000880  66| 0F B6 C0	   *	    movzx  ax, al
- 00000884  66| 50	   *	    push   ax
- 00000886  68 00000234 R   *	    push   OFFSET scoreFormat
- 0000088B  68 00000227 R   *	    push   OFFSET scoreText
- 00000890  E8 00000000 E   *	    call   wsprintfA
- 00000895  83 C4 0C	   *	    add    esp, 00000000Ch
-				                INVOKE SetWindowTextA, hScore, ADDR scoreText
- 00000898  68 00000227 R   *	    push   OFFSET scoreText
- 0000089D  FF 35 00000237 R *	    push   hscore
- 000008A3  E8 00000000 E   *	    call   SetWindowTextA
+				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+ 00000790		   *@C0082:
+ 00000790		   *@C007F:
+ 00000790		   *@C007D:
+ 00000790  6A 00	   *	    push   +000000000h
+ 00000792  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000797  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000079A  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole9, SW_HIDE
- 000008A8  6A 00	   *	    push   +000000000h
- 000008AA  FF 35 000001CF R *	    push   hHole9
- 000008B0  E8 00000000 E   *	    call   ShowWindow
+ 0000079F  6A 00	   *	    push   +000000000h
+ 000007A1  FF 35 000001CF R *	    push   hHole9
+ 000007A7  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 9
- 000008B5  6A 09	   *	    push   +000000009h
- 000008B7  E8 00000485	   *	    call   RandomPicture
+ 000007AC  6A 09	   *	    push   +000000009h
+ 000007AE  E8 0000046C	   *	    call   RandomPicture
 				                INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
- 000008BC  6A 13	   *	    push   +000000013h
- 000008BE  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000008C1  E8 00000000 E   *	    call   KillTimer
+ 000007B3  6A 13	   *	    push   +000000013h
+ 000007B5  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000007B8  E8 00000000 E   *	    call   KillTimer
 				                INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
- 000008C6  6A 00	   *	    push   +000000000h
- 000008C8  68 00000BB8	   *	    push   +000000BB8h
- 000008CD  6A 09	   *	    push   +000000009h
- 000008CF  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000008D2  E8 00000000 E   *	    call   SetTimer
+ 000007BD  6A 00	   *	    push   +000000000h
+ 000007BF  68 00000BB8	   *	    push   +000000BB8h
+ 000007C4  6A 09	   *	    push   +000000009h
+ 000007C6  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000007C9  E8 00000000 E   *	    call   SetTimer
 				            .ENDIF
- 000008D7		   *@C0079:
- 000008D7		   *@C0078:
- 000008D7		   *@C006D:
- 000008D7		   *@C0062:
- 000008D7		   *@C0057:
- 000008D7		   *@C004C:
- 000008D7		   *@C0041:
- 000008D7		   *@C0036:
- 000008D7		   *@C002B:
- 000008D7		   *@C0020:
- 000008D7  33 C0		            xor eax, eax
+ 000007CE		   *@C0079:
+ 000007CE		   *@C0078:
+ 000007CE		   *@C006D:
+ 000007CE		   *@C0062:
+ 000007CE		   *@C0057:
+ 000007CE		   *@C004C:
+ 000007CE		   *@C0041:
+ 000007CE		   *@C0036:
+ 000007CE		   *@C002B:
+ 000007CE		   *@C0020:
+ 000007CE  33 C0		            xor eax, eax
 				        .ENDIF
 				    .ELSEIF uMsg == WM_TIMER
- 000008D9  E9 0000045F	   *	    jmp    @C0083
- 000008DE		   *@C001A:
- 000008DE  81 7D 0C
+ 000007D0  E9 00000446	   *	    jmp    @C0083
+ 000007D5		   *@C001A:
+ 000007D5  81 7D 0C
 	   00000113	   *	    cmp    uMsg, WM_TIMER
- 000008E5  0F 85 00000441  *	    jne    @C0084
+ 000007DC  0F 85 00000428  *	    jne    @C0084
 				        .IF wParam == TIMER_HOLE1RETURN
- 000008EB  83 7D 10 01	   *	    cmp    wParam, TIMER_HOLE1RETURN
- 000008EF  75 2D	   *	    jne    @C0086
+ 000007E2  83 7D 10 01	   *	    cmp    wParam, TIMER_HOLE1RETURN
+ 000007E6  75 2D	   *	    jne    @C0086
 				            INVOKE ShowWindow, hHole1, SW_SHOW
- 000008F1  6A 05	   *	    push   +000000005h
- 000008F3  FF 35 000001AF R *	    push   hHole1
- 000008F9  E8 00000000 E   *	    call   ShowWindow
+ 000007E8  6A 05	   *	    push   +000000005h
+ 000007EA  FF 35 000001AF R *	    push   hHole1
+ 000007F0  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
- 000008FE  6A 01	   *	    push   +000000001h
- 00000900  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000903  E8 00000000 E   *	    call   KillTimer
+ 000007F5  6A 01	   *	    push   +000000001h
+ 000007F7  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000007FA  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE1LEAVE, 1000, NULL
- 00000908  6A 00	   *	    push   +000000000h
- 0000090A  68 000003E8	   *	    push   +0000003E8h
- 0000090F  6A 0B	   *	    push   +00000000Bh
- 00000911  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000914  E8 00000000 E   *	    call   SetTimer
+ 000007FF  6A 00	   *	    push   +000000000h
+ 00000801  68 000003E8	   *	    push   +0000003E8h
+ 00000806  6A 0B	   *	    push   +00000000Bh
+ 00000808  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000080B  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE2RETURN
- 00000919  E9 0000040A	   *	    jmp    @C0088
- 0000091E		   *@C0086:
- 0000091E  83 7D 10 02	   *	    cmp    wParam, TIMER_HOLE2RETURN
- 00000922  75 2D	   *	    jne    @C0089
+ 00000810  E9 000003F1	   *	    jmp    @C0088
+ 00000815		   *@C0086:
+ 00000815  83 7D 10 02	   *	    cmp    wParam, TIMER_HOLE2RETURN
+ 00000819  75 2D	   *	    jne    @C0089
 				            INVOKE ShowWindow, hHole2, SW_SHOW
- 00000924  6A 05	   *	    push   +000000005h
- 00000926  FF 35 000001B3 R *	    push   hHole2
- 0000092C  E8 00000000 E   *	    call   ShowWindow
+ 0000081B  6A 05	   *	    push   +000000005h
+ 0000081D  FF 35 000001B3 R *	    push   hHole2
+ 00000823  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE2RETURN
- 00000931  6A 02	   *	    push   +000000002h
- 00000933  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000936  E8 00000000 E   *	    call   KillTimer
+ 00000828  6A 02	   *	    push   +000000002h
+ 0000082A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000082D  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE2LEAVE, 1000, NULL
- 0000093B  6A 00	   *	    push   +000000000h
- 0000093D  68 000003E8	   *	    push   +0000003E8h
- 00000942  6A 0C	   *	    push   +00000000Ch
- 00000944  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000947  E8 00000000 E   *	    call   SetTimer
+ 00000832  6A 00	   *	    push   +000000000h
+ 00000834  68 000003E8	   *	    push   +0000003E8h
+ 00000839  6A 0C	   *	    push   +00000000Ch
+ 0000083B  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000083E  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE3RETURN
- 0000094C  E9 000003D7	   *	    jmp    @C008B
- 00000951		   *@C0089:
- 00000951  83 7D 10 03	   *	    cmp    wParam, TIMER_HOLE3RETURN
- 00000955  75 2D	   *	    jne    @C008C
+ 00000843  E9 000003BE	   *	    jmp    @C008B
+ 00000848		   *@C0089:
+ 00000848  83 7D 10 03	   *	    cmp    wParam, TIMER_HOLE3RETURN
+ 0000084C  75 2D	   *	    jne    @C008C
 				            INVOKE ShowWindow, hHole3, SW_SHOW
- 00000957  6A 05	   *	    push   +000000005h
- 00000959  FF 35 000001B7 R *	    push   hHole3
- 0000095F  E8 00000000 E   *	    call   ShowWindow
+ 0000084E  6A 05	   *	    push   +000000005h
+ 00000850  FF 35 000001B7 R *	    push   hHole3
+ 00000856  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE3RETURN
- 00000964  6A 03	   *	    push   +000000003h
- 00000966  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000969  E8 00000000 E   *	    call   KillTimer
+ 0000085B  6A 03	   *	    push   +000000003h
+ 0000085D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000860  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE3LEAVE, 1000, NULL
- 0000096E  6A 00	   *	    push   +000000000h
- 00000970  68 000003E8	   *	    push   +0000003E8h
- 00000975  6A 0D	   *	    push   +00000000Dh
- 00000977  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 0000097A  E8 00000000 E   *	    call   SetTimer
+ 00000865  6A 00	   *	    push   +000000000h
+ 00000867  68 000003E8	   *	    push   +0000003E8h
+ 0000086C  6A 0D	   *	    push   +00000000Dh
+ 0000086E  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000871  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE4RETURN
- 0000097F  E9 000003A4	   *	    jmp    @C008E
- 00000984		   *@C008C:
- 00000984  83 7D 10 04	   *	    cmp    wParam, TIMER_HOLE4RETURN
- 00000988  75 2D	   *	    jne    @C008F
+ 00000876  E9 0000038B	   *	    jmp    @C008E
+ 0000087B		   *@C008C:
+ 0000087B  83 7D 10 04	   *	    cmp    wParam, TIMER_HOLE4RETURN
+ 0000087F  75 2D	   *	    jne    @C008F
 				            INVOKE ShowWindow, hHole4, SW_SHOW
- 0000098A  6A 05	   *	    push   +000000005h
- 0000098C  FF 35 000001BB R *	    push   hHole4
- 00000992  E8 00000000 E   *	    call   ShowWindow
+ 00000881  6A 05	   *	    push   +000000005h
+ 00000883  FF 35 000001BB R *	    push   hHole4
+ 00000889  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE4RETURN
- 00000997  6A 04	   *	    push   +000000004h
- 00000999  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 0000099C  E8 00000000 E   *	    call   KillTimer
+ 0000088E  6A 04	   *	    push   +000000004h
+ 00000890  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000893  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE4LEAVE, 1000, NULL
- 000009A1  6A 00	   *	    push   +000000000h
- 000009A3  68 000003E8	   *	    push   +0000003E8h
- 000009A8  6A 0E	   *	    push   +00000000Eh
- 000009AA  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000009AD  E8 00000000 E   *	    call   SetTimer
+ 00000898  6A 00	   *	    push   +000000000h
+ 0000089A  68 000003E8	   *	    push   +0000003E8h
+ 0000089F  6A 0E	   *	    push   +00000000Eh
+ 000008A1  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000008A4  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE5RETURN
- 000009B2  E9 00000371	   *	    jmp    @C0091
- 000009B7		   *@C008F:
- 000009B7  83 7D 10 05	   *	    cmp    wParam, TIMER_HOLE5RETURN
- 000009BB  75 2D	   *	    jne    @C0092
+ 000008A9  E9 00000358	   *	    jmp    @C0091
+ 000008AE		   *@C008F:
+ 000008AE  83 7D 10 05	   *	    cmp    wParam, TIMER_HOLE5RETURN
+ 000008B2  75 2D	   *	    jne    @C0092
 				            INVOKE ShowWindow, hHole5, SW_SHOW
- 000009BD  6A 05	   *	    push   +000000005h
- 000009BF  FF 35 000001BF R *	    push   hHole5
- 000009C5  E8 00000000 E   *	    call   ShowWindow
+ 000008B4  6A 05	   *	    push   +000000005h
+ 000008B6  FF 35 000001BF R *	    push   hHole5
+ 000008BC  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE5RETURN
- 000009CA  6A 05	   *	    push   +000000005h
- 000009CC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000009CF  E8 00000000 E   *	    call   KillTimer
+ 000008C1  6A 05	   *	    push   +000000005h
+ 000008C3  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000008C6  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE5LEAVE, 1000, NULL
- 000009D4  6A 00	   *	    push   +000000000h
- 000009D6  68 000003E8	   *	    push   +0000003E8h
- 000009DB  6A 0F	   *	    push   +00000000Fh
- 000009DD  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 000009E0  E8 00000000 E   *	    call   SetTimer
+ 000008CB  6A 00	   *	    push   +000000000h
+ 000008CD  68 000003E8	   *	    push   +0000003E8h
+ 000008D2  6A 0F	   *	    push   +00000000Fh
+ 000008D4  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000008D7  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE6RETURN
- 000009E5  E9 0000033E	   *	    jmp    @C0094
- 000009EA		   *@C0092:
- 000009EA  83 7D 10 06	   *	    cmp    wParam, TIMER_HOLE6RETURN
- 000009EE  75 2D	   *	    jne    @C0095
+ 000008DC  E9 00000325	   *	    jmp    @C0094
+ 000008E1		   *@C0092:
+ 000008E1  83 7D 10 06	   *	    cmp    wParam, TIMER_HOLE6RETURN
+ 000008E5  75 2D	   *	    jne    @C0095
 				            INVOKE ShowWindow, hHole6, SW_SHOW
- 000009F0  6A 05	   *	    push   +000000005h
- 000009F2  FF 35 000001C3 R *	    push   hHole6
- 000009F8  E8 00000000 E   *	    call   ShowWindow
+ 000008E7  6A 05	   *	    push   +000000005h
+ 000008E9  FF 35 000001C3 R *	    push   hHole6
+ 000008EF  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE6RETURN
- 000009FD  6A 06	   *	    push   +000000006h
- 000009FF  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A02  E8 00000000 E   *	    call   KillTimer
+ 000008F4  6A 06	   *	    push   +000000006h
+ 000008F6  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000008F9  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE6LEAVE, 1000, NULL
- 00000A07  6A 00	   *	    push   +000000000h
- 00000A09  68 000003E8	   *	    push   +0000003E8h
- 00000A0E  6A 10	   *	    push   +000000010h
- 00000A10  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A13  E8 00000000 E   *	    call   SetTimer
+ 000008FE  6A 00	   *	    push   +000000000h
+ 00000900  68 000003E8	   *	    push   +0000003E8h
+ 00000905  6A 10	   *	    push   +000000010h
+ 00000907  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000090A  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE7RETURN
- 00000A18  E9 0000030B	   *	    jmp    @C0097
- 00000A1D		   *@C0095:
- 00000A1D  83 7D 10 07	   *	    cmp    wParam, TIMER_HOLE7RETURN
- 00000A21  75 2D	   *	    jne    @C0098
+ 0000090F  E9 000002F2	   *	    jmp    @C0097
+ 00000914		   *@C0095:
+ 00000914  83 7D 10 07	   *	    cmp    wParam, TIMER_HOLE7RETURN
+ 00000918  75 2D	   *	    jne    @C0098
 				            INVOKE ShowWindow, hHole7, SW_SHOW
- 00000A23  6A 05	   *	    push   +000000005h
- 00000A25  FF 35 000001C7 R *	    push   hHole7
- 00000A2B  E8 00000000 E   *	    call   ShowWindow
+ 0000091A  6A 05	   *	    push   +000000005h
+ 0000091C  FF 35 000001C7 R *	    push   hHole7
+ 00000922  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE7RETURN
- 00000A30  6A 07	   *	    push   +000000007h
- 00000A32  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A35  E8 00000000 E   *	    call   KillTimer
+ 00000927  6A 07	   *	    push   +000000007h
+ 00000929  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000092C  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE7LEAVE, 1000, NULL
- 00000A3A  6A 00	   *	    push   +000000000h
- 00000A3C  68 000003E8	   *	    push   +0000003E8h
- 00000A41  6A 11	   *	    push   +000000011h
- 00000A43  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A46  E8 00000000 E   *	    call   SetTimer
+ 00000931  6A 00	   *	    push   +000000000h
+ 00000933  68 000003E8	   *	    push   +0000003E8h
+ 00000938  6A 11	   *	    push   +000000011h
+ 0000093A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000093D  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE8RETURN
- 00000A4B  E9 000002D8	   *	    jmp    @C009A
- 00000A50		   *@C0098:
- 00000A50  83 7D 10 08	   *	    cmp    wParam, TIMER_HOLE8RETURN
- 00000A54  75 2D	   *	    jne    @C009B
+ 00000942  E9 000002BF	   *	    jmp    @C009A
+ 00000947		   *@C0098:
+ 00000947  83 7D 10 08	   *	    cmp    wParam, TIMER_HOLE8RETURN
+ 0000094B  75 2D	   *	    jne    @C009B
 				            INVOKE ShowWindow, hHole8, SW_SHOW
- 00000A56  6A 05	   *	    push   +000000005h
- 00000A58  FF 35 000001CB R *	    push   hHole8
- 00000A5E  E8 00000000 E   *	    call   ShowWindow
+ 0000094D  6A 05	   *	    push   +000000005h
+ 0000094F  FF 35 000001CB R *	    push   hHole8
+ 00000955  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE8RETURN
- 00000A63  6A 08	   *	    push   +000000008h
- 00000A65  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A68  E8 00000000 E   *	    call   KillTimer
+ 0000095A  6A 08	   *	    push   +000000008h
+ 0000095C  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 0000095F  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE8LEAVE, 1000, NULL
- 00000A6D  6A 00	   *	    push   +000000000h
- 00000A6F  68 000003E8	   *	    push   +0000003E8h
- 00000A74  6A 12	   *	    push   +000000012h
- 00000A76  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A79  E8 00000000 E   *	    call   SetTimer
+ 00000964  6A 00	   *	    push   +000000000h
+ 00000966  68 000003E8	   *	    push   +0000003E8h
+ 0000096B  6A 12	   *	    push   +000000012h
+ 0000096D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000970  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE9RETURN
- 00000A7E  E9 000002A5	   *	    jmp    @C009D
- 00000A83		   *@C009B:
- 00000A83  83 7D 10 09	   *	    cmp    wParam, TIMER_HOLE9RETURN
- 00000A87  75 2D	   *	    jne    @C009E
+ 00000975  E9 0000028C	   *	    jmp    @C009D
+ 0000097A		   *@C009B:
+ 0000097A  83 7D 10 09	   *	    cmp    wParam, TIMER_HOLE9RETURN
+ 0000097E  75 2D	   *	    jne    @C009E
 				            INVOKE ShowWindow, hHole9, SW_SHOW
- 00000A89  6A 05	   *	    push   +000000005h
- 00000A8B  FF 35 000001CF R *	    push   hHole9
- 00000A91  E8 00000000 E   *	    call   ShowWindow
+ 00000980  6A 05	   *	    push   +000000005h
+ 00000982  FF 35 000001CF R *	    push   hHole9
+ 00000988  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
- 00000A96  6A 09	   *	    push   +000000009h
- 00000A98  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000A9B  E8 00000000 E   *	    call   KillTimer
+ 0000098D  6A 09	   *	    push   +000000009h
+ 0000098F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000992  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_HOLE9LEAVE, 1000, NULL
- 00000AA0  6A 00	   *	    push   +000000000h
- 00000AA2  68 000003E8	   *	    push   +0000003E8h
- 00000AA7  6A 13	   *	    push   +000000013h
- 00000AA9  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000AAC  E8 00000000 E   *	    call   SetTimer
+ 00000997  6A 00	   *	    push   +000000000h
+ 00000999  68 000003E8	   *	    push   +0000003E8h
+ 0000099E  6A 13	   *	    push   +000000013h
+ 000009A0  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000009A3  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE1LEAVE
- 00000AB1  E9 00000272	   *	    jmp    @C00A0
- 00000AB6		   *@C009E:
- 00000AB6  83 7D 10 0B	   *	    cmp    wParam, TIMER_HOLE1LEAVE
- 00000ABA  75 35	   *	    jne    @C00A1
+ 000009A8  E9 00000259	   *	    jmp    @C00A0
+ 000009AD		   *@C009E:
+ 000009AD  83 7D 10 0B	   *	    cmp    wParam, TIMER_HOLE1LEAVE
+ 000009B1  75 35	   *	    jne    @C00A1
 				            INVOKE ShowWindow, hHole1, SW_HIDE
- 00000ABC  6A 00	   *	    push   +000000000h
- 00000ABE  FF 35 000001AF R *	    push   hHole1
- 00000AC4  E8 00000000 E   *	    call   ShowWindow
+ 000009B3  6A 00	   *	    push   +000000000h
+ 000009B5  FF 35 000001AF R *	    push   hHole1
+ 000009BB  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
- 00000AC9  6A 0B	   *	    push   +00000000Bh
- 00000ACB  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000ACE  E8 00000000 E   *	    call   KillTimer
- 00000AD3  E8 0000075A		            call RandomTimer
+ 000009C0  6A 0B	   *	    push   +00000000Bh
+ 000009C2  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000009C5  E8 00000000 E   *	    call   KillTimer
+ 000009CA  E8 00000741		            call RandomTimer
 				            INVOKE RandomPicture, 1
- 00000AD8  6A 01	   *	    push   +000000001h
- 00000ADA  E8 00000262	   *	    call   RandomPicture
+ 000009CF  6A 01	   *	    push   +000000001h
+ 000009D1  E8 00000249	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, eax, NULL
- 00000ADF  6A 00	   *	    push   +000000000h
- 00000AE1  50		   *	    push   eax
- 00000AE2  6A 01	   *	    push   +000000001h
- 00000AE4  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000AE7  E8 00000000 E   *	    call   SetTimer
+ 000009D6  6A 00	   *	    push   +000000000h
+ 000009D8  50		   *	    push   eax
+ 000009D9  6A 01	   *	    push   +000000001h
+ 000009DB  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 000009DE  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE2LEAVE
- 00000AEC  E9 00000237	   *	    jmp    @C00A3
- 00000AF1		   *@C00A1:
- 00000AF1  83 7D 10 0C	   *	    cmp    wParam, TIMER_HOLE2LEAVE
- 00000AF5  75 35	   *	    jne    @C00A4
+ 000009E3  E9 0000021E	   *	    jmp    @C00A3
+ 000009E8		   *@C00A1:
+ 000009E8  83 7D 10 0C	   *	    cmp    wParam, TIMER_HOLE2LEAVE
+ 000009EC  75 35	   *	    jne    @C00A4
 				            INVOKE ShowWindow, hHole2, SW_HIDE
- 00000AF7  6A 00	   *	    push   +000000000h
- 00000AF9  FF 35 000001B3 R *	    push   hHole2
- 00000AFF  E8 00000000 E   *	    call   ShowWindow
+ 000009EE  6A 00	   *	    push   +000000000h
+ 000009F0  FF 35 000001B3 R *	    push   hHole2
+ 000009F6  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
- 00000B04  6A 0C	   *	    push   +00000000Ch
- 00000B06  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B09  E8 00000000 E   *	    call   KillTimer
- 00000B0E  E8 0000071F		            call RandomTimer
+ 000009FB  6A 0C	   *	    push   +00000000Ch
+ 000009FD  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A00  E8 00000000 E   *	    call   KillTimer
+ 00000A05  E8 00000706		            call RandomTimer
 				            INVOKE RandomPicture, 2
- 00000B13  6A 02	   *	    push   +000000002h
- 00000B15  E8 00000227	   *	    call   RandomPicture
+ 00000A0A  6A 02	   *	    push   +000000002h
+ 00000A0C  E8 0000020E	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, eax, NULL
- 00000B1A  6A 00	   *	    push   +000000000h
- 00000B1C  50		   *	    push   eax
- 00000B1D  6A 02	   *	    push   +000000002h
- 00000B1F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B22  E8 00000000 E   *	    call   SetTimer
+ 00000A11  6A 00	   *	    push   +000000000h
+ 00000A13  50		   *	    push   eax
+ 00000A14  6A 02	   *	    push   +000000002h
+ 00000A16  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A19  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE3LEAVE
- 00000B27  E9 000001FC	   *	    jmp    @C00A6
- 00000B2C		   *@C00A4:
- 00000B2C  83 7D 10 0D	   *	    cmp    wParam, TIMER_HOLE3LEAVE
- 00000B30  75 35	   *	    jne    @C00A7
+ 00000A1E  E9 000001E3	   *	    jmp    @C00A6
+ 00000A23		   *@C00A4:
+ 00000A23  83 7D 10 0D	   *	    cmp    wParam, TIMER_HOLE3LEAVE
+ 00000A27  75 35	   *	    jne    @C00A7
 				            INVOKE ShowWindow, hHole3, SW_HIDE
- 00000B32  6A 00	   *	    push   +000000000h
- 00000B34  FF 35 000001B7 R *	    push   hHole3
- 00000B3A  E8 00000000 E   *	    call   ShowWindow
+ 00000A29  6A 00	   *	    push   +000000000h
+ 00000A2B  FF 35 000001B7 R *	    push   hHole3
+ 00000A31  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
- 00000B3F  6A 0D	   *	    push   +00000000Dh
- 00000B41  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B44  E8 00000000 E   *	    call   KillTimer
- 00000B49  E8 000006E4		            call RandomTimer
+ 00000A36  6A 0D	   *	    push   +00000000Dh
+ 00000A38  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A3B  E8 00000000 E   *	    call   KillTimer
+ 00000A40  E8 000006CB		            call RandomTimer
 				            INVOKE RandomPicture, 3
- 00000B4E  6A 03	   *	    push   +000000003h
- 00000B50  E8 000001EC	   *	    call   RandomPicture
+ 00000A45  6A 03	   *	    push   +000000003h
+ 00000A47  E8 000001D3	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, eax, NULL
- 00000B55  6A 00	   *	    push   +000000000h
- 00000B57  50		   *	    push   eax
- 00000B58  6A 03	   *	    push   +000000003h
- 00000B5A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B5D  E8 00000000 E   *	    call   SetTimer
+ 00000A4C  6A 00	   *	    push   +000000000h
+ 00000A4E  50		   *	    push   eax
+ 00000A4F  6A 03	   *	    push   +000000003h
+ 00000A51  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A54  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE4LEAVE
- 00000B62  E9 000001C1	   *	    jmp    @C00A9
- 00000B67		   *@C00A7:
- 00000B67  83 7D 10 0E	   *	    cmp    wParam, TIMER_HOLE4LEAVE
- 00000B6B  75 35	   *	    jne    @C00AA
+ 00000A59  E9 000001A8	   *	    jmp    @C00A9
+ 00000A5E		   *@C00A7:
+ 00000A5E  83 7D 10 0E	   *	    cmp    wParam, TIMER_HOLE4LEAVE
+ 00000A62  75 35	   *	    jne    @C00AA
 				            INVOKE ShowWindow, hHole4, SW_HIDE
- 00000B6D  6A 00	   *	    push   +000000000h
- 00000B6F  FF 35 000001BB R *	    push   hHole4
- 00000B75  E8 00000000 E   *	    call   ShowWindow
+ 00000A64  6A 00	   *	    push   +000000000h
+ 00000A66  FF 35 000001BB R *	    push   hHole4
+ 00000A6C  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
- 00000B7A  6A 0E	   *	    push   +00000000Eh
- 00000B7C  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B7F  E8 00000000 E   *	    call   KillTimer
- 00000B84  E8 000006A9		            call RandomTimer
+ 00000A71  6A 0E	   *	    push   +00000000Eh
+ 00000A73  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A76  E8 00000000 E   *	    call   KillTimer
+ 00000A7B  E8 00000690		            call RandomTimer
 				            INVOKE RandomPicture, 4
- 00000B89  6A 04	   *	    push   +000000004h
- 00000B8B  E8 000001B1	   *	    call   RandomPicture
+ 00000A80  6A 04	   *	    push   +000000004h
+ 00000A82  E8 00000198	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, eax, NULL
- 00000B90  6A 00	   *	    push   +000000000h
- 00000B92  50		   *	    push   eax
- 00000B93  6A 04	   *	    push   +000000004h
- 00000B95  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000B98  E8 00000000 E   *	    call   SetTimer
+ 00000A87  6A 00	   *	    push   +000000000h
+ 00000A89  50		   *	    push   eax
+ 00000A8A  6A 04	   *	    push   +000000004h
+ 00000A8C  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000A8F  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE5LEAVE
- 00000B9D  E9 00000186	   *	    jmp    @C00AC
- 00000BA2		   *@C00AA:
- 00000BA2  83 7D 10 0F	   *	    cmp    wParam, TIMER_HOLE5LEAVE
- 00000BA6  75 35	   *	    jne    @C00AD
+ 00000A94  E9 0000016D	   *	    jmp    @C00AC
+ 00000A99		   *@C00AA:
+ 00000A99  83 7D 10 0F	   *	    cmp    wParam, TIMER_HOLE5LEAVE
+ 00000A9D  75 35	   *	    jne    @C00AD
 				            INVOKE ShowWindow, hHole5, SW_HIDE
- 00000BA8  6A 00	   *	    push   +000000000h
- 00000BAA  FF 35 000001BF R *	    push   hHole5
- 00000BB0  E8 00000000 E   *	    call   ShowWindow
+ 00000A9F  6A 00	   *	    push   +000000000h
+ 00000AA1  FF 35 000001BF R *	    push   hHole5
+ 00000AA7  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
- 00000BB5  6A 0F	   *	    push   +00000000Fh
- 00000BB7  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000BBA  E8 00000000 E   *	    call   KillTimer
- 00000BBF  E8 0000066E		            Call RandomTimer
+ 00000AAC  6A 0F	   *	    push   +00000000Fh
+ 00000AAE  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000AB1  E8 00000000 E   *	    call   KillTimer
+ 00000AB6  E8 00000655		            Call RandomTimer
 				            INVOKE RandomPicture, 5
- 00000BC4  6A 05	   *	    push   +000000005h
- 00000BC6  E8 00000176	   *	    call   RandomPicture
+ 00000ABB  6A 05	   *	    push   +000000005h
+ 00000ABD  E8 0000015D	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, eax, NULL
- 00000BCB  6A 00	   *	    push   +000000000h
- 00000BCD  50		   *	    push   eax
- 00000BCE  6A 05	   *	    push   +000000005h
- 00000BD0  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000BD3  E8 00000000 E   *	    call   SetTimer
+ 00000AC2  6A 00	   *	    push   +000000000h
+ 00000AC4  50		   *	    push   eax
+ 00000AC5  6A 05	   *	    push   +000000005h
+ 00000AC7  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000ACA  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE6LEAVE
- 00000BD8  E9 0000014B	   *	    jmp    @C00AF
- 00000BDD		   *@C00AD:
- 00000BDD  83 7D 10 10	   *	    cmp    wParam, TIMER_HOLE6LEAVE
- 00000BE1  75 35	   *	    jne    @C00B0
+ 00000ACF  E9 00000132	   *	    jmp    @C00AF
+ 00000AD4		   *@C00AD:
+ 00000AD4  83 7D 10 10	   *	    cmp    wParam, TIMER_HOLE6LEAVE
+ 00000AD8  75 35	   *	    jne    @C00B0
 				            INVOKE ShowWindow, hHole6, SW_HIDE
- 00000BE3  6A 00	   *	    push   +000000000h
- 00000BE5  FF 35 000001C3 R *	    push   hHole6
- 00000BEB  E8 00000000 E   *	    call   ShowWindow
+ 00000ADA  6A 00	   *	    push   +000000000h
+ 00000ADC  FF 35 000001C3 R *	    push   hHole6
+ 00000AE2  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
- 00000BF0  6A 10	   *	    push   +000000010h
- 00000BF2  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000BF5  E8 00000000 E   *	    call   KillTimer
- 00000BFA  E8 00000633		            call RandomTimer
+ 00000AE7  6A 10	   *	    push   +000000010h
+ 00000AE9  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000AEC  E8 00000000 E   *	    call   KillTimer
+ 00000AF1  E8 0000061A		            call RandomTimer
 				            INVOKE RandomPicture, 6
- 00000BFF  6A 06	   *	    push   +000000006h
- 00000C01  E8 0000013B	   *	    call   RandomPicture
+ 00000AF6  6A 06	   *	    push   +000000006h
+ 00000AF8  E8 00000122	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, eax, NULL
- 00000C06  6A 00	   *	    push   +000000000h
- 00000C08  50		   *	    push   eax
- 00000C09  6A 06	   *	    push   +000000006h
- 00000C0B  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000C0E  E8 00000000 E   *	    call   SetTimer
+ 00000AFD  6A 00	   *	    push   +000000000h
+ 00000AFF  50		   *	    push   eax
+ 00000B00  6A 06	   *	    push   +000000006h
+ 00000B02  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B05  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE7LEAVE
- 00000C13  E9 00000110	   *	    jmp    @C00B2
- 00000C18		   *@C00B0:
- 00000C18  83 7D 10 11	   *	    cmp    wParam, TIMER_HOLE7LEAVE
- 00000C1C  75 35	   *	    jne    @C00B3
+ 00000B0A  E9 000000F7	   *	    jmp    @C00B2
+ 00000B0F		   *@C00B0:
+ 00000B0F  83 7D 10 11	   *	    cmp    wParam, TIMER_HOLE7LEAVE
+ 00000B13  75 35	   *	    jne    @C00B3
 				            INVOKE ShowWindow, hHole7, SW_HIDE
- 00000C1E  6A 00	   *	    push   +000000000h
- 00000C20  FF 35 000001C7 R *	    push   hHole7
- 00000C26  E8 00000000 E   *	    call   ShowWindow
+ 00000B15  6A 00	   *	    push   +000000000h
+ 00000B17  FF 35 000001C7 R *	    push   hHole7
+ 00000B1D  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
- 00000C2B  6A 11	   *	    push   +000000011h
- 00000C2D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000C30  E8 00000000 E   *	    call   KillTimer
- 00000C35  E8 000005F8		            call RandomTimer
+ 00000B22  6A 11	   *	    push   +000000011h
+ 00000B24  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B27  E8 00000000 E   *	    call   KillTimer
+ 00000B2C  E8 000005DF		            call RandomTimer
 				            INVOKE RandomPicture, 7
- 00000C3A  6A 07	   *	    push   +000000007h
- 00000C3C  E8 00000100	   *	    call   RandomPicture
+ 00000B31  6A 07	   *	    push   +000000007h
+ 00000B33  E8 000000E7	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, eax, NULL
- 00000C41  6A 00	   *	    push   +000000000h
- 00000C43  50		   *	    push   eax
- 00000C44  6A 07	   *	    push   +000000007h
- 00000C46  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000C49  E8 00000000 E   *	    call   SetTimer
+ 00000B38  6A 00	   *	    push   +000000000h
+ 00000B3A  50		   *	    push   eax
+ 00000B3B  6A 07	   *	    push   +000000007h
+ 00000B3D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B40  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE8LEAVE
- 00000C4E  E9 000000D5	   *	    jmp    @C00B5
- 00000C53		   *@C00B3:
- 00000C53  83 7D 10 12	   *	    cmp    wParam, TIMER_HOLE8LEAVE
- 00000C57  75 35	   *	    jne    @C00B6
+ 00000B45  E9 000000BC	   *	    jmp    @C00B5
+ 00000B4A		   *@C00B3:
+ 00000B4A  83 7D 10 12	   *	    cmp    wParam, TIMER_HOLE8LEAVE
+ 00000B4E  75 35	   *	    jne    @C00B6
 				            INVOKE ShowWindow, hHole8, SW_HIDE
- 00000C59  6A 00	   *	    push   +000000000h
- 00000C5B  FF 35 000001CB R *	    push   hHole8
- 00000C61  E8 00000000 E   *	    call   ShowWindow
+ 00000B50  6A 00	   *	    push   +000000000h
+ 00000B52  FF 35 000001CB R *	    push   hHole8
+ 00000B58  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
- 00000C66  6A 12	   *	    push   +000000012h
- 00000C68  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000C6B  E8 00000000 E   *	    call   KillTimer
- 00000C70  E8 000005BD		            call RandomTimer
+ 00000B5D  6A 12	   *	    push   +000000012h
+ 00000B5F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B62  E8 00000000 E   *	    call   KillTimer
+ 00000B67  E8 000005A4		            call RandomTimer
 				            INVOKE RandomPicture, 8
- 00000C75  6A 08	   *	    push   +000000008h
- 00000C77  E8 000000C5	   *	    call   RandomPicture
+ 00000B6C  6A 08	   *	    push   +000000008h
+ 00000B6E  E8 000000AC	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, eax, NULL
- 00000C7C  6A 00	   *	    push   +000000000h
- 00000C7E  50		   *	    push   eax
- 00000C7F  6A 08	   *	    push   +000000008h
- 00000C81  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000C84  E8 00000000 E   *	    call   SetTimer
+ 00000B73  6A 00	   *	    push   +000000000h
+ 00000B75  50		   *	    push   eax
+ 00000B76  6A 08	   *	    push   +000000008h
+ 00000B78  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B7B  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_HOLE9LEAVE
- 00000C89  E9 0000009A	   *	    jmp    @C00B8
- 00000C8E		   *@C00B6:
- 00000C8E  83 7D 10 13	   *	    cmp    wParam, TIMER_HOLE9LEAVE
- 00000C92  75 32	   *	    jne    @C00B9
+ 00000B80  E9 00000081	   *	    jmp    @C00B8
+ 00000B85		   *@C00B6:
+ 00000B85  83 7D 10 13	   *	    cmp    wParam, TIMER_HOLE9LEAVE
+ 00000B89  75 32	   *	    jne    @C00B9
 				            INVOKE ShowWindow, hHole9, SW_HIDE
- 00000C94  6A 00	   *	    push   +000000000h
- 00000C96  FF 35 000001CF R *	    push   hHole9
- 00000C9C  E8 00000000 E   *	    call   ShowWindow
+ 00000B8B  6A 00	   *	    push   +000000000h
+ 00000B8D  FF 35 000001CF R *	    push   hHole9
+ 00000B93  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
- 00000CA1  6A 13	   *	    push   +000000013h
- 00000CA3  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000CA6  E8 00000000 E   *	    call   KillTimer
- 00000CAB  E8 00000582		            call RandomTimer
+ 00000B98  6A 13	   *	    push   +000000013h
+ 00000B9A  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000B9D  E8 00000000 E   *	    call   KillTimer
+ 00000BA2  E8 00000569		            call RandomTimer
 				            INVOKE RandomPicture, 9
- 00000CB0  6A 09	   *	    push   +000000009h
- 00000CB2  E8 0000008A	   *	    call   RandomPicture
+ 00000BA7  6A 09	   *	    push   +000000009h
+ 00000BA9  E8 00000071	   *	    call   RandomPicture
 				            INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
- 00000CB7  6A 00	   *	    push   +000000000h
- 00000CB9  50		   *	    push   eax
- 00000CBA  6A 09	   *	    push   +000000009h
- 00000CBC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000CBF  E8 00000000 E   *	    call   SetTimer
+ 00000BAE  6A 00	   *	    push   +000000000h
+ 00000BB0  50		   *	    push   eax
+ 00000BB1  6A 09	   *	    push   +000000009h
+ 00000BB3  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000BB6  E8 00000000 E   *	    call   SetTimer
 				        .ELSEIF wParam == TIMER_GAME
- 00000CC4  EB 62	   *	    jmp    @C00BB
- 00000CC6		   *@C00B9:
- 00000CC6  83 7D 10 0A	   *	    cmp    wParam, TIMER_GAME
- 00000CCA  75 5C	   *	    jne    @C00BC
- 00000CCC  FF 0D 000001D3 R	            dec TIMER_GAME_COUNT
-				            INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
- 00000CD2  FF 35 000001D3 R *	    push   TIMER_GAME_COUNT
- 00000CD8  68 00000234 R   *	    push   OFFSET scoreFormat
- 00000CDD  68 000001EB R   *	    push   OFFSET TIMER_GAME_COUNT_TEXT
- 00000CE2  E8 00000000 E   *	    call   wsprintfA
- 00000CE7  83 C4 0C	   *	    add    esp, 00000000Ch
-				            INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
- 00000CEA  68 000001EB R   *	    push   OFFSET TIMER_GAME_COUNT_TEXT
- 00000CEF  FF 35 000001D7 R *	    push   hTIMER_GAME_COUNT
- 00000CF5  E8 00000000 E   *	    call   SetWindowTextA
+ 00000BBB  EB 49	   *	    jmp    @C00BB
+ 00000BBD		   *@C00B9:
+ 00000BBD  83 7D 10 0A	   *	    cmp    wParam, TIMER_GAME
+ 00000BC1  75 43	   *	    jne    @C00BC
+ 00000BC3  FF 0D 000001D3 R	            dec TIMER_GAME_COUNT
+				            INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
+ 00000BC9  6A 00	   *	    push   +000000000h
+ 00000BCB  68 0000003E R   *	    push   OFFSET timerRect
+ 00000BD0  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000BD3  E8 00000000 E   *	    call   InvalidateRect
 				            INVOKE KillTimer, hWnd, TIMER_GAME
- 00000CFA  6A 0A	   *	    push   +00000000Ah
- 00000CFC  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000CFF  E8 00000000 E   *	    call   KillTimer
+ 00000BD8  6A 0A	   *	    push   +00000000Ah
+ 00000BDA  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000BDD  E8 00000000 E   *	    call   KillTimer
 				            INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
- 00000D04  6A 00	   *	    push   +000000000h
- 00000D06  68 000003E8	   *	    push   +0000003E8h
- 00000D0B  6A 0A	   *	    push   +00000000Ah
- 00000D0D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000D10  E8 00000000 E   *	    call   SetTimer
+ 00000BE2  6A 00	   *	    push   +000000000h
+ 00000BE4  68 000003E8	   *	    push   +0000003E8h
+ 00000BE9  6A 0A	   *	    push   +00000000Ah
+ 00000BEB  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000BEE  E8 00000000 E   *	    call   SetTimer
 				            .IF TIMER_GAME_COUNT <= 0
- 00000D15  83 3D 000001D3 R
+ 00000BF3  83 3D 000001D3 R
 	   00		   *	    cmp    TIMER_GAME_COUNT, 000h
- 00000D1C  77 0A	   *	    ja	@C00BE
- 00000D1E  E8 00000B0A		                Call EndGame
- 00000D23  E8 00000CEA		                Call CreateStartMenu
+ 00000BFA  77 0A	   *	    ja	@C00BE
+ 00000BFC  E8 00000AF5		                Call EndGame
+ 00000C01  E8 00000CB0		                Call CreateStartMenu
 				            .ENDIF
 				        .ENDIF
- 00000D28		   *@C00BE:
- 00000D28		   *@C00BC:
- 00000D28		   *@C00BB:
- 00000D28		   *@C00B8:
- 00000D28		   *@C00B5:
- 00000D28		   *@C00B2:
- 00000D28		   *@C00AF:
- 00000D28		   *@C00AC:
- 00000D28		   *@C00A9:
- 00000D28		   *@C00A6:
- 00000D28		   *@C00A3:
- 00000D28		   *@C00A0:
- 00000D28		   *@C009D:
- 00000D28		   *@C009A:
- 00000D28		   *@C0097:
- 00000D28		   *@C0094:
- 00000D28		   *@C0091:
- 00000D28		   *@C008E:
- 00000D28		   *@C008B:
- 00000D28		   *@C0088:
- 00000D28  33 C0		    xor eax, eax
+ 00000C06		   *@C00BE:
+ 00000C06		   *@C00BC:
+ 00000C06		   *@C00BB:
+ 00000C06		   *@C00B8:
+ 00000C06		   *@C00B5:
+ 00000C06		   *@C00B2:
+ 00000C06		   *@C00AF:
+ 00000C06		   *@C00AC:
+ 00000C06		   *@C00A9:
+ 00000C06		   *@C00A6:
+ 00000C06		   *@C00A3:
+ 00000C06		   *@C00A0:
+ 00000C06		   *@C009D:
+ 00000C06		   *@C009A:
+ 00000C06		   *@C0097:
+ 00000C06		   *@C0094:
+ 00000C06		   *@C0091:
+ 00000C06		   *@C008E:
+ 00000C06		   *@C008B:
+ 00000C06		   *@C0088:
+ 00000C06  33 C0		    xor eax, eax
 				    .ELSE
- 00000D2A  EB 11	   *	    jmp    @C00C0
- 00000D2C		   *@C0084:
+ 00000C08  EB 11	   *	    jmp    @C00C0
+ 00000C0A		   *@C0084:
 				        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
- 00000D2C  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
- 00000D2F  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
- 00000D32  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
- 00000D35  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
- 00000D38  E8 00000000 E   *	    call   DefWindowProcA
+ 00000C0A  FF 75 14	   *	    push   dword  ptr ss:[ebp]+000000014h
+ 00000C0D  FF 75 10	   *	    push   dword  ptr ss:[ebp]+000000010h
+ 00000C10  FF 75 0C	   *	    push   dword  ptr ss:[ebp]+00000000Ch
+ 00000C13  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
+ 00000C16  E8 00000000 E   *	    call   DefWindowProcA
 				    .ENDIF
- 00000D3D		   *@C00C0:
- 00000D3D		   *@C0083:
- 00000D3D		   *@C0019:
- 00000D3D		   *@C0014:
- 00000D3D		   *@C0007:
- 00000D3D		   *@C0017:
- 00000D3D		   *@C001C:
+ 00000C1B		   *@C00C0:
+ 00000C1B		   *@C0083:
+ 00000C1B		   *@C0019:
+ 00000C1B		   *@C0014:
+ 00000C1B		   *@C0007:
+ 00000C1B		   *@C0017:
+ 00000C1B		   *@C001C:
 				    ret
- 00000D3D  C9		   *	    leave  
- 00000D3E  C2 0010	   *	    ret    00010h
- 00000D41			WinProc ENDP
- 00000D41			RandomPicture PROC, holeNumber:DWORD 
- 00000D41  55		   *	    push   ebp
- 00000D42  8B EC	   *	    mov    ebp, esp
- 00000D44  50			    push EAX
- 00000D45  B8 0000000A		    mov eax, 10
- 00000D4A  E8 00000000 E	    call RandomRange
- 00000D4F  40			    inc eax
+ 00000C1B  C9		   *	    leave  
+ 00000C1C  C2 0010	   *	    ret    00010h
+ 00000C1F			WinProc ENDP
+ 00000C1F			RandomPicture PROC, holeNumber:DWORD 
+ 00000C1F  55		   *	    push   ebp
+ 00000C20  8B EC	   *	    mov    ebp, esp
+ 00000C22  50			    push EAX
+ 00000C23  B8 0000000A		    mov eax, 10
+ 00000C28  E8 00000000 E	    call RandomRange
+ 00000C2D  40			    inc eax
 				    .IF eax <= 6
- 00000D50  83 F8 06	   *	    cmp    eax, 006h
- 00000D53  0F 87 00000199  *	    ja	@C00C1
+ 00000C2E  83 F8 06	   *	    cmp    eax, 006h
+ 00000C31  0F 87 00000199  *	    ja	@C00C1
 				        .IF holeNumber == 1
- 00000D59  83 7D 08 01	   *	    cmp    holeNumber, 001h
- 00000D5D  75 27	   *	    jne    @C00C3
+ 00000C37  83 7D 08 01	   *	    cmp    holeNumber, 001h
+ 00000C3B  75 27	   *	    jne    @C00C3
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000D5F  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000D65  6A 00	   *	    push   +000000000h
- 00000D67  68 00000172	   *	    push   +000000172h
- 00000D6C  FF 35 000001AF R *	    push   hHole1
- 00000D72  E8 00000000 E   *	    call   SendMessageA
- 00000D77  C7 05 000001F7 R	            mov hole1Type, TYPE_NORMAL
+ 00000C3D  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000C43  6A 00	   *	    push   +000000000h
+ 00000C45  68 00000172	   *	    push   +000000172h
+ 00000C4A  FF 35 000001AF R *	    push   hHole1
+ 00000C50  E8 00000000 E   *	    call   SendMessageA
+ 00000C55  C7 05 000001F7 R	            mov hole1Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 2
- 00000D81  E9 000004A7	   *	    jmp    @C00C5
- 00000D86		   *@C00C3:
- 00000D86  83 7D 08 02	   *	    cmp    holeNumber, 002h
- 00000D8A  75 27	   *	    jne    @C00C6
+ 00000C5F  E9 000004A7	   *	    jmp    @C00C5
+ 00000C64		   *@C00C3:
+ 00000C64  83 7D 08 02	   *	    cmp    holeNumber, 002h
+ 00000C68  75 27	   *	    jne    @C00C6
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000D8C  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000D92  6A 00	   *	    push   +000000000h
- 00000D94  68 00000172	   *	    push   +000000172h
- 00000D99  FF 35 000001B3 R *	    push   hHole2
- 00000D9F  E8 00000000 E   *	    call   SendMessageA
- 00000DA4  C7 05 000001FB R	            mov hole2Type, TYPE_NORMAL
+ 00000C6A  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000C70  6A 00	   *	    push   +000000000h
+ 00000C72  68 00000172	   *	    push   +000000172h
+ 00000C77  FF 35 000001B3 R *	    push   hHole2
+ 00000C7D  E8 00000000 E   *	    call   SendMessageA
+ 00000C82  C7 05 000001FB R	            mov hole2Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 3
- 00000DAE  E9 0000047A	   *	    jmp    @C00C8
- 00000DB3		   *@C00C6:
- 00000DB3  83 7D 08 03	   *	    cmp    holeNumber, 003h
- 00000DB7  75 27	   *	    jne    @C00C9
+ 00000C8C  E9 0000047A	   *	    jmp    @C00C8
+ 00000C91		   *@C00C6:
+ 00000C91  83 7D 08 03	   *	    cmp    holeNumber, 003h
+ 00000C95  75 27	   *	    jne    @C00C9
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000DB9  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000DBF  6A 00	   *	    push   +000000000h
- 00000DC1  68 00000172	   *	    push   +000000172h
- 00000DC6  FF 35 000001B7 R *	    push   hHole3
- 00000DCC  E8 00000000 E   *	    call   SendMessageA
- 00000DD1  C7 05 000001FF R	            mov hole3Type, TYPE_NORMAL
+ 00000C97  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000C9D  6A 00	   *	    push   +000000000h
+ 00000C9F  68 00000172	   *	    push   +000000172h
+ 00000CA4  FF 35 000001B7 R *	    push   hHole3
+ 00000CAA  E8 00000000 E   *	    call   SendMessageA
+ 00000CAF  C7 05 000001FF R	            mov hole3Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 4
- 00000DDB  E9 0000044D	   *	    jmp    @C00CB
- 00000DE0		   *@C00C9:
- 00000DE0  83 7D 08 04	   *	    cmp    holeNumber, 004h
- 00000DE4  75 27	   *	    jne    @C00CC
+ 00000CB9  E9 0000044D	   *	    jmp    @C00CB
+ 00000CBE		   *@C00C9:
+ 00000CBE  83 7D 08 04	   *	    cmp    holeNumber, 004h
+ 00000CC2  75 27	   *	    jne    @C00CC
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000DE6  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000DEC  6A 00	   *	    push   +000000000h
- 00000DEE  68 00000172	   *	    push   +000000172h
- 00000DF3  FF 35 000001BB R *	    push   hHole4
- 00000DF9  E8 00000000 E   *	    call   SendMessageA
- 00000DFE  C7 05 00000203 R	            mov hole4Type, TYPE_NORMAL
+ 00000CC4  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000CCA  6A 00	   *	    push   +000000000h
+ 00000CCC  68 00000172	   *	    push   +000000172h
+ 00000CD1  FF 35 000001BB R *	    push   hHole4
+ 00000CD7  E8 00000000 E   *	    call   SendMessageA
+ 00000CDC  C7 05 00000203 R	            mov hole4Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 5
- 00000E08  E9 00000420	   *	    jmp    @C00CE
- 00000E0D		   *@C00CC:
- 00000E0D  83 7D 08 05	   *	    cmp    holeNumber, 005h
- 00000E11  75 27	   *	    jne    @C00CF
+ 00000CE6  E9 00000420	   *	    jmp    @C00CE
+ 00000CEB		   *@C00CC:
+ 00000CEB  83 7D 08 05	   *	    cmp    holeNumber, 005h
+ 00000CEF  75 27	   *	    jne    @C00CF
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000E13  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000E19  6A 00	   *	    push   +000000000h
- 00000E1B  68 00000172	   *	    push   +000000172h
- 00000E20  FF 35 000001BF R *	    push   hHole5
- 00000E26  E8 00000000 E   *	    call   SendMessageA
- 00000E2B  C7 05 00000207 R	            mov hole5Type, TYPE_NORMAL
+ 00000CF1  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000CF7  6A 00	   *	    push   +000000000h
+ 00000CF9  68 00000172	   *	    push   +000000172h
+ 00000CFE  FF 35 000001BF R *	    push   hHole5
+ 00000D04  E8 00000000 E   *	    call   SendMessageA
+ 00000D09  C7 05 00000207 R	            mov hole5Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 6
- 00000E35  E9 000003F3	   *	    jmp    @C00D1
- 00000E3A		   *@C00CF:
- 00000E3A  83 7D 08 06	   *	    cmp    holeNumber, 006h
- 00000E3E  75 27	   *	    jne    @C00D2
+ 00000D13  E9 000003F3	   *	    jmp    @C00D1
+ 00000D18		   *@C00CF:
+ 00000D18  83 7D 08 06	   *	    cmp    holeNumber, 006h
+ 00000D1C  75 27	   *	    jne    @C00D2
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000E40  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000E46  6A 00	   *	    push   +000000000h
- 00000E48  68 00000172	   *	    push   +000000172h
- 00000E4D  FF 35 000001C3 R *	    push   hHole6
- 00000E53  E8 00000000 E   *	    call   SendMessageA
- 00000E58  C7 05 0000020B R	            mov hole6Type, TYPE_NORMAL
+ 00000D1E  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000D24  6A 00	   *	    push   +000000000h
+ 00000D26  68 00000172	   *	    push   +000000172h
+ 00000D2B  FF 35 000001C3 R *	    push   hHole6
+ 00000D31  E8 00000000 E   *	    call   SendMessageA
+ 00000D36  C7 05 0000020B R	            mov hole6Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 7
- 00000E62  E9 000003C6	   *	    jmp    @C00D4
- 00000E67		   *@C00D2:
- 00000E67  83 7D 08 07	   *	    cmp    holeNumber, 007h
- 00000E6B  75 27	   *	    jne    @C00D5
+ 00000D40  E9 000003C6	   *	    jmp    @C00D4
+ 00000D45		   *@C00D2:
+ 00000D45  83 7D 08 07	   *	    cmp    holeNumber, 007h
+ 00000D49  75 27	   *	    jne    @C00D5
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000E6D  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000E73  6A 00	   *	    push   +000000000h
- 00000E75  68 00000172	   *	    push   +000000172h
- 00000E7A  FF 35 000001C7 R *	    push   hHole7
- 00000E80  E8 00000000 E   *	    call   SendMessageA
- 00000E85  C7 05 0000020F R	            mov hole7Type, TYPE_NORMAL
+ 00000D4B  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000D51  6A 00	   *	    push   +000000000h
+ 00000D53  68 00000172	   *	    push   +000000172h
+ 00000D58  FF 35 000001C7 R *	    push   hHole7
+ 00000D5E  E8 00000000 E   *	    call   SendMessageA
+ 00000D63  C7 05 0000020F R	            mov hole7Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 8
- 00000E8F  E9 00000399	   *	    jmp    @C00D7
- 00000E94		   *@C00D5:
- 00000E94  83 7D 08 08	   *	    cmp    holeNumber, 008h
- 00000E98  75 27	   *	    jne    @C00D8
+ 00000D6D  E9 00000399	   *	    jmp    @C00D7
+ 00000D72		   *@C00D5:
+ 00000D72  83 7D 08 08	   *	    cmp    holeNumber, 008h
+ 00000D76  75 27	   *	    jne    @C00D8
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000E9A  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000EA0  6A 00	   *	    push   +000000000h
- 00000EA2  68 00000172	   *	    push   +000000172h
- 00000EA7  FF 35 000001CB R *	    push   hHole8
- 00000EAD  E8 00000000 E   *	    call   SendMessageA
- 00000EB2  C7 05 00000213 R	            mov hole8Type, TYPE_NORMAL
+ 00000D78  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000D7E  6A 00	   *	    push   +000000000h
+ 00000D80  68 00000172	   *	    push   +000000172h
+ 00000D85  FF 35 000001CB R *	    push   hHole8
+ 00000D8B  E8 00000000 E   *	    call   SendMessageA
+ 00000D90  C7 05 00000213 R	            mov hole8Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 9
- 00000EBC  E9 0000036C	   *	    jmp    @C00DA
- 00000EC1		   *@C00D8:
- 00000EC1  83 7D 08 09	   *	    cmp    holeNumber, 009h
- 00000EC5  0F 85 00000362  *	    jne    @C00DB
+ 00000D9A  E9 0000036C	   *	    jmp    @C00DA
+ 00000D9F		   *@C00D8:
+ 00000D9F  83 7D 08 09	   *	    cmp    holeNumber, 009h
+ 00000DA3  0F 85 00000362  *	    jne    @C00DB
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00000ECB  FF 35 00000223 R *	    push   hNormalSilaghi
- 00000ED1  6A 00	   *	    push   +000000000h
- 00000ED3  68 00000172	   *	    push   +000000172h
- 00000ED8  FF 35 000001CF R *	    push   hHole9
- 00000EDE  E8 00000000 E   *	    call   SendMessageA
- 00000EE3  C7 05 00000217 R	            mov hole9Type, TYPE_NORMAL
+ 00000DA9  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00000DAF  6A 00	   *	    push   +000000000h
+ 00000DB1  68 00000172	   *	    push   +000000172h
+ 00000DB6  FF 35 000001CF R *	    push   hHole9
+ 00000DBC  E8 00000000 E   *	    call   SendMessageA
+ 00000DC1  C7 05 00000217 R	            mov hole9Type, TYPE_NORMAL
 	   00000000
 				        .ENDIF
 				    .ELSEIF eax <= 9 && eax > 6
- 00000EED  E9 0000033B	   *	    jmp    @C00DD
- 00000EF2		   *@C00C1:
- 00000EF2  83 F8 09	   *	    cmp    eax, 009h
- 00000EF5  0F 87 000001A2  *	    ja	@C00DE
- 00000EFB  83 F8 06	   *	    cmp    eax, 006h
- 00000EFE  0F 86 00000199  *	    jbe    @C00DE
+ 00000DCB  E9 0000033B	   *	    jmp    @C00DD
+ 00000DD0		   *@C00C1:
+ 00000DD0  83 F8 09	   *	    cmp    eax, 009h
+ 00000DD3  0F 87 000001A2  *	    ja	@C00DE
+ 00000DD9  83 F8 06	   *	    cmp    eax, 006h
+ 00000DDC  0F 86 00000199  *	    jbe    @C00DE
 				        .IF holeNumber == 1
- 00000F04  83 7D 08 01	   *	    cmp    holeNumber, 001h
- 00000F08  75 27	   *	    jne    @C00E1
+ 00000DE2  83 7D 08 01	   *	    cmp    holeNumber, 001h
+ 00000DE6  75 27	   *	    jne    @C00E1
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000F0A  FF 35 0000021F R *	    push   hBadSilaghi
- 00000F10  6A 00	   *	    push   +000000000h
- 00000F12  68 00000172	   *	    push   +000000172h
- 00000F17  FF 35 000001AF R *	    push   hHole1
- 00000F1D  E8 00000000 E   *	    call   SendMessageA
- 00000F22  C7 05 000001F7 R	            mov hole1Type, TYPE_EVIL
+ 00000DE8  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000DEE  6A 00	   *	    push   +000000000h
+ 00000DF0  68 00000172	   *	    push   +000000172h
+ 00000DF5  FF 35 000001AF R *	    push   hHole1
+ 00000DFB  E8 00000000 E   *	    call   SendMessageA
+ 00000E00  C7 05 000001F7 R	            mov hole1Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 2
- 00000F2C  E9 000002FC	   *	    jmp    @C00E3
- 00000F31		   *@C00E1:
- 00000F31  83 7D 08 02	   *	    cmp    holeNumber, 002h
- 00000F35  75 27	   *	    jne    @C00E4
+ 00000E0A  E9 000002FC	   *	    jmp    @C00E3
+ 00000E0F		   *@C00E1:
+ 00000E0F  83 7D 08 02	   *	    cmp    holeNumber, 002h
+ 00000E13  75 27	   *	    jne    @C00E4
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000F37  FF 35 0000021F R *	    push   hBadSilaghi
- 00000F3D  6A 00	   *	    push   +000000000h
- 00000F3F  68 00000172	   *	    push   +000000172h
- 00000F44  FF 35 000001B3 R *	    push   hHole2
- 00000F4A  E8 00000000 E   *	    call   SendMessageA
- 00000F4F  C7 05 000001FB R	            mov hole2Type, TYPE_EVIL
+ 00000E15  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000E1B  6A 00	   *	    push   +000000000h
+ 00000E1D  68 00000172	   *	    push   +000000172h
+ 00000E22  FF 35 000001B3 R *	    push   hHole2
+ 00000E28  E8 00000000 E   *	    call   SendMessageA
+ 00000E2D  C7 05 000001FB R	            mov hole2Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 3
- 00000F59  E9 000002CF	   *	    jmp    @C00E6
- 00000F5E		   *@C00E4:
- 00000F5E  83 7D 08 03	   *	    cmp    holeNumber, 003h
- 00000F62  75 27	   *	    jne    @C00E7
+ 00000E37  E9 000002CF	   *	    jmp    @C00E6
+ 00000E3C		   *@C00E4:
+ 00000E3C  83 7D 08 03	   *	    cmp    holeNumber, 003h
+ 00000E40  75 27	   *	    jne    @C00E7
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000F64  FF 35 0000021F R *	    push   hBadSilaghi
- 00000F6A  6A 00	   *	    push   +000000000h
- 00000F6C  68 00000172	   *	    push   +000000172h
- 00000F71  FF 35 000001B7 R *	    push   hHole3
- 00000F77  E8 00000000 E   *	    call   SendMessageA
- 00000F7C  C7 05 000001FF R	            mov hole3Type, TYPE_EVIL
+ 00000E42  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000E48  6A 00	   *	    push   +000000000h
+ 00000E4A  68 00000172	   *	    push   +000000172h
+ 00000E4F  FF 35 000001B7 R *	    push   hHole3
+ 00000E55  E8 00000000 E   *	    call   SendMessageA
+ 00000E5A  C7 05 000001FF R	            mov hole3Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 4
- 00000F86  E9 000002A2	   *	    jmp    @C00E9
- 00000F8B		   *@C00E7:
- 00000F8B  83 7D 08 04	   *	    cmp    holeNumber, 004h
- 00000F8F  75 27	   *	    jne    @C00EA
+ 00000E64  E9 000002A2	   *	    jmp    @C00E9
+ 00000E69		   *@C00E7:
+ 00000E69  83 7D 08 04	   *	    cmp    holeNumber, 004h
+ 00000E6D  75 27	   *	    jne    @C00EA
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000F91  FF 35 0000021F R *	    push   hBadSilaghi
- 00000F97  6A 00	   *	    push   +000000000h
- 00000F99  68 00000172	   *	    push   +000000172h
- 00000F9E  FF 35 000001BB R *	    push   hHole4
- 00000FA4  E8 00000000 E   *	    call   SendMessageA
- 00000FA9  C7 05 00000203 R	            mov hole4Type, TYPE_EVIL
+ 00000E6F  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000E75  6A 00	   *	    push   +000000000h
+ 00000E77  68 00000172	   *	    push   +000000172h
+ 00000E7C  FF 35 000001BB R *	    push   hHole4
+ 00000E82  E8 00000000 E   *	    call   SendMessageA
+ 00000E87  C7 05 00000203 R	            mov hole4Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 5
- 00000FB3  E9 00000275	   *	    jmp    @C00EC
- 00000FB8		   *@C00EA:
- 00000FB8  83 7D 08 05	   *	    cmp    holeNumber, 005h
- 00000FBC  75 27	   *	    jne    @C00ED
+ 00000E91  E9 00000275	   *	    jmp    @C00EC
+ 00000E96		   *@C00EA:
+ 00000E96  83 7D 08 05	   *	    cmp    holeNumber, 005h
+ 00000E9A  75 27	   *	    jne    @C00ED
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000FBE  FF 35 0000021F R *	    push   hBadSilaghi
- 00000FC4  6A 00	   *	    push   +000000000h
- 00000FC6  68 00000172	   *	    push   +000000172h
- 00000FCB  FF 35 000001BF R *	    push   hHole5
- 00000FD1  E8 00000000 E   *	    call   SendMessageA
- 00000FD6  C7 05 00000207 R	            mov hole5Type, TYPE_EVIL
+ 00000E9C  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000EA2  6A 00	   *	    push   +000000000h
+ 00000EA4  68 00000172	   *	    push   +000000172h
+ 00000EA9  FF 35 000001BF R *	    push   hHole5
+ 00000EAF  E8 00000000 E   *	    call   SendMessageA
+ 00000EB4  C7 05 00000207 R	            mov hole5Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 6
- 00000FE0  E9 00000248	   *	    jmp    @C00EF
- 00000FE5		   *@C00ED:
- 00000FE5  83 7D 08 06	   *	    cmp    holeNumber, 006h
- 00000FE9  75 27	   *	    jne    @C00F0
+ 00000EBE  E9 00000248	   *	    jmp    @C00EF
+ 00000EC3		   *@C00ED:
+ 00000EC3  83 7D 08 06	   *	    cmp    holeNumber, 006h
+ 00000EC7  75 27	   *	    jne    @C00F0
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00000FEB  FF 35 0000021F R *	    push   hBadSilaghi
- 00000FF1  6A 00	   *	    push   +000000000h
- 00000FF3  68 00000172	   *	    push   +000000172h
- 00000FF8  FF 35 000001C3 R *	    push   hHole6
- 00000FFE  E8 00000000 E   *	    call   SendMessageA
- 00001003  C7 05 0000020B R	            mov hole6Type, TYPE_EVIL
+ 00000EC9  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000ECF  6A 00	   *	    push   +000000000h
+ 00000ED1  68 00000172	   *	    push   +000000172h
+ 00000ED6  FF 35 000001C3 R *	    push   hHole6
+ 00000EDC  E8 00000000 E   *	    call   SendMessageA
+ 00000EE1  C7 05 0000020B R	            mov hole6Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 7
- 0000100D  E9 0000021B	   *	    jmp    @C00F2
- 00001012		   *@C00F0:
- 00001012  83 7D 08 07	   *	    cmp    holeNumber, 007h
- 00001016  75 27	   *	    jne    @C00F3
+ 00000EEB  E9 0000021B	   *	    jmp    @C00F2
+ 00000EF0		   *@C00F0:
+ 00000EF0  83 7D 08 07	   *	    cmp    holeNumber, 007h
+ 00000EF4  75 27	   *	    jne    @C00F3
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001018  FF 35 0000021F R *	    push   hBadSilaghi
- 0000101E  6A 00	   *	    push   +000000000h
- 00001020  68 00000172	   *	    push   +000000172h
- 00001025  FF 35 000001C7 R *	    push   hHole7
- 0000102B  E8 00000000 E   *	    call   SendMessageA
- 00001030  C7 05 0000020F R	            mov hole7Type, TYPE_EVIL
+ 00000EF6  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000EFC  6A 00	   *	    push   +000000000h
+ 00000EFE  68 00000172	   *	    push   +000000172h
+ 00000F03  FF 35 000001C7 R *	    push   hHole7
+ 00000F09  E8 00000000 E   *	    call   SendMessageA
+ 00000F0E  C7 05 0000020F R	            mov hole7Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 8
- 0000103A  E9 000001EE	   *	    jmp    @C00F5
- 0000103F		   *@C00F3:
- 0000103F  83 7D 08 08	   *	    cmp    holeNumber, 008h
- 00001043  75 27	   *	    jne    @C00F6
+ 00000F18  E9 000001EE	   *	    jmp    @C00F5
+ 00000F1D		   *@C00F3:
+ 00000F1D  83 7D 08 08	   *	    cmp    holeNumber, 008h
+ 00000F21  75 27	   *	    jne    @C00F6
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001045  FF 35 0000021F R *	    push   hBadSilaghi
- 0000104B  6A 00	   *	    push   +000000000h
- 0000104D  68 00000172	   *	    push   +000000172h
- 00001052  FF 35 000001CB R *	    push   hHole8
- 00001058  E8 00000000 E   *	    call   SendMessageA
- 0000105D  C7 05 00000213 R	            mov hole8Type, TYPE_EVIL
+ 00000F23  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000F29  6A 00	   *	    push   +000000000h
+ 00000F2B  68 00000172	   *	    push   +000000172h
+ 00000F30  FF 35 000001CB R *	    push   hHole8
+ 00000F36  E8 00000000 E   *	    call   SendMessageA
+ 00000F3B  C7 05 00000213 R	            mov hole8Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 9
- 00001067  E9 000001C1	   *	    jmp    @C00F8
- 0000106C		   *@C00F6:
- 0000106C  83 7D 08 09	   *	    cmp    holeNumber, 009h
- 00001070  0F 85 000001B7  *	    jne    @C00F9
+ 00000F45  E9 000001C1	   *	    jmp    @C00F8
+ 00000F4A		   *@C00F6:
+ 00000F4A  83 7D 08 09	   *	    cmp    holeNumber, 009h
+ 00000F4E  0F 85 000001B7  *	    jne    @C00F9
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001076  FF 35 0000021F R *	    push   hBadSilaghi
- 0000107C  6A 00	   *	    push   +000000000h
- 0000107E  68 00000172	   *	    push   +000000172h
- 00001083  FF 35 000001CF R *	    push   hHole9
- 00001089  E8 00000000 E   *	    call   SendMessageA
- 0000108E  C7 05 00000217 R	            mov hole9Type, TYPE_EVIL
+ 00000F54  FF 35 0000021F R *	    push   hBadSilaghi
+ 00000F5A  6A 00	   *	    push   +000000000h
+ 00000F5C  68 00000172	   *	    push   +000000172h
+ 00000F61  FF 35 000001CF R *	    push   hHole9
+ 00000F67  E8 00000000 E   *	    call   SendMessageA
+ 00000F6C  C7 05 00000217 R	            mov hole9Type, TYPE_EVIL
 	   00000001
 				        .ENDIF
 				    .ELSEIF eax == 10
- 00001098  E9 00000190	   *	    jmp    @C00FB
- 0000109D		   *@C00DE:
- 0000109D  83 F8 0A	   *	    cmp    eax, 00Ah
- 000010A0  0F 85 00000187  *	    jne    @C00FC
+ 00000F76  E9 00000190	   *	    jmp    @C00FB
+ 00000F7B		   *@C00DE:
+ 00000F7B  83 F8 0A	   *	    cmp    eax, 00Ah
+ 00000F7E  0F 85 00000187  *	    jne    @C00FC
 				        .IF holeNumber == 1
- 000010A6  83 7D 08 01	   *	    cmp    holeNumber, 001h
- 000010AA  75 27	   *	    jne    @C00FE
+ 00000F84  83 7D 08 01	   *	    cmp    holeNumber, 001h
+ 00000F88  75 27	   *	    jne    @C00FE
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000010AC  FF 35 0000021B R *	    push   hGoodSilaghi
- 000010B2  6A 00	   *	    push   +000000000h
- 000010B4  68 00000172	   *	    push   +000000172h
- 000010B9  FF 35 000001AF R *	    push   hHole1
- 000010BF  E8 00000000 E   *	    call   SendMessageA
- 000010C4  C7 05 000001F7 R	            mov hole1Type, TYPE_GOOD
+ 00000F8A  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00000F90  6A 00	   *	    push   +000000000h
+ 00000F92  68 00000172	   *	    push   +000000172h
+ 00000F97  FF 35 000001AF R *	    push   hHole1
+ 00000F9D  E8 00000000 E   *	    call   SendMessageA
+ 00000FA2  C7 05 000001F7 R	            mov hole1Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 2
- 000010CE  E9 0000015A	   *	    jmp    @C0100
- 000010D3		   *@C00FE:
- 000010D3  83 7D 08 02	   *	    cmp    holeNumber, 002h
- 000010D7  75 27	   *	    jne    @C0101
+ 00000FAC  E9 0000015A	   *	    jmp    @C0100
+ 00000FB1		   *@C00FE:
+ 00000FB1  83 7D 08 02	   *	    cmp    holeNumber, 002h
+ 00000FB5  75 27	   *	    jne    @C0101
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000010D9  FF 35 0000021B R *	    push   hGoodSilaghi
- 000010DF  6A 00	   *	    push   +000000000h
- 000010E1  68 00000172	   *	    push   +000000172h
- 000010E6  FF 35 000001B3 R *	    push   hHole2
- 000010EC  E8 00000000 E   *	    call   SendMessageA
- 000010F1  C7 05 000001FB R	            mov hole2Type, TYPE_GOOD
+ 00000FB7  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00000FBD  6A 00	   *	    push   +000000000h
+ 00000FBF  68 00000172	   *	    push   +000000172h
+ 00000FC4  FF 35 000001B3 R *	    push   hHole2
+ 00000FCA  E8 00000000 E   *	    call   SendMessageA
+ 00000FCF  C7 05 000001FB R	            mov hole2Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 3
- 000010FB  E9 0000012D	   *	    jmp    @C0103
- 00001100		   *@C0101:
- 00001100  83 7D 08 03	   *	    cmp    holeNumber, 003h
- 00001104  75 27	   *	    jne    @C0104
+ 00000FD9  E9 0000012D	   *	    jmp    @C0103
+ 00000FDE		   *@C0101:
+ 00000FDE  83 7D 08 03	   *	    cmp    holeNumber, 003h
+ 00000FE2  75 27	   *	    jne    @C0104
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001106  FF 35 0000021B R *	    push   hGoodSilaghi
- 0000110C  6A 00	   *	    push   +000000000h
- 0000110E  68 00000172	   *	    push   +000000172h
- 00001113  FF 35 000001B7 R *	    push   hHole3
- 00001119  E8 00000000 E   *	    call   SendMessageA
- 0000111E  C7 05 000001FF R	            mov hole3Type, TYPE_GOOD
+ 00000FE4  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00000FEA  6A 00	   *	    push   +000000000h
+ 00000FEC  68 00000172	   *	    push   +000000172h
+ 00000FF1  FF 35 000001B7 R *	    push   hHole3
+ 00000FF7  E8 00000000 E   *	    call   SendMessageA
+ 00000FFC  C7 05 000001FF R	            mov hole3Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 4
- 00001128  E9 00000100	   *	    jmp    @C0106
- 0000112D		   *@C0104:
- 0000112D  83 7D 08 04	   *	    cmp    holeNumber, 004h
- 00001131  75 27	   *	    jne    @C0107
+ 00001006  E9 00000100	   *	    jmp    @C0106
+ 0000100B		   *@C0104:
+ 0000100B  83 7D 08 04	   *	    cmp    holeNumber, 004h
+ 0000100F  75 27	   *	    jne    @C0107
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001133  FF 35 0000021B R *	    push   hGoodSilaghi
- 00001139  6A 00	   *	    push   +000000000h
- 0000113B  68 00000172	   *	    push   +000000172h
- 00001140  FF 35 000001BB R *	    push   hHole4
- 00001146  E8 00000000 E   *	    call   SendMessageA
- 0000114B  C7 05 00000203 R	            mov hole4Type, TYPE_GOOD
+ 00001011  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00001017  6A 00	   *	    push   +000000000h
+ 00001019  68 00000172	   *	    push   +000000172h
+ 0000101E  FF 35 000001BB R *	    push   hHole4
+ 00001024  E8 00000000 E   *	    call   SendMessageA
+ 00001029  C7 05 00000203 R	            mov hole4Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 5
- 00001155  E9 000000D3	   *	    jmp    @C0109
- 0000115A		   *@C0107:
- 0000115A  83 7D 08 05	   *	    cmp    holeNumber, 005h
- 0000115E  75 27	   *	    jne    @C010A
+ 00001033  E9 000000D3	   *	    jmp    @C0109
+ 00001038		   *@C0107:
+ 00001038  83 7D 08 05	   *	    cmp    holeNumber, 005h
+ 0000103C  75 27	   *	    jne    @C010A
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001160  FF 35 0000021B R *	    push   hGoodSilaghi
- 00001166  6A 00	   *	    push   +000000000h
- 00001168  68 00000172	   *	    push   +000000172h
- 0000116D  FF 35 000001BF R *	    push   hHole5
- 00001173  E8 00000000 E   *	    call   SendMessageA
- 00001178  C7 05 00000207 R	            mov hole5Type, TYPE_GOOD
+ 0000103E  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00001044  6A 00	   *	    push   +000000000h
+ 00001046  68 00000172	   *	    push   +000000172h
+ 0000104B  FF 35 000001BF R *	    push   hHole5
+ 00001051  E8 00000000 E   *	    call   SendMessageA
+ 00001056  C7 05 00000207 R	            mov hole5Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 6
- 00001182  E9 000000A6	   *	    jmp    @C010C
- 00001187		   *@C010A:
- 00001187  83 7D 08 06	   *	    cmp    holeNumber, 006h
- 0000118B  75 24	   *	    jne    @C010D
+ 00001060  E9 000000A6	   *	    jmp    @C010C
+ 00001065		   *@C010A:
+ 00001065  83 7D 08 06	   *	    cmp    holeNumber, 006h
+ 00001069  75 24	   *	    jne    @C010D
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 0000118D  FF 35 0000021B R *	    push   hGoodSilaghi
- 00001193  6A 00	   *	    push   +000000000h
- 00001195  68 00000172	   *	    push   +000000172h
- 0000119A  FF 35 000001C3 R *	    push   hHole6
- 000011A0  E8 00000000 E   *	    call   SendMessageA
- 000011A5  C7 05 0000020B R	            mov hole6Type, TYPE_GOOD
+ 0000106B  FF 35 0000021B R *	    push   hGoodSilaghi
+ 00001071  6A 00	   *	    push   +000000000h
+ 00001073  68 00000172	   *	    push   +000000172h
+ 00001078  FF 35 000001C3 R *	    push   hHole6
+ 0000107E  E8 00000000 E   *	    call   SendMessageA
+ 00001083  C7 05 0000020B R	            mov hole6Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 7
- 000011AF  EB 7C	   *	    jmp    @C010F
- 000011B1		   *@C010D:
- 000011B1  83 7D 08 07	   *	    cmp    holeNumber, 007h
- 000011B5  75 24	   *	    jne    @C0110
+ 0000108D  EB 7C	   *	    jmp    @C010F
+ 0000108F		   *@C010D:
+ 0000108F  83 7D 08 07	   *	    cmp    holeNumber, 007h
+ 00001093  75 24	   *	    jne    @C0110
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000011B7  FF 35 0000021B R *	    push   hGoodSilaghi
- 000011BD  6A 00	   *	    push   +000000000h
- 000011BF  68 00000172	   *	    push   +000000172h
- 000011C4  FF 35 000001C7 R *	    push   hHole7
- 000011CA  E8 00000000 E   *	    call   SendMessageA
- 000011CF  C7 05 0000020F R	            mov hole7Type, TYPE_GOOD
+ 00001095  FF 35 0000021B R *	    push   hGoodSilaghi
+ 0000109B  6A 00	   *	    push   +000000000h
+ 0000109D  68 00000172	   *	    push   +000000172h
+ 000010A2  FF 35 000001C7 R *	    push   hHole7
+ 000010A8  E8 00000000 E   *	    call   SendMessageA
+ 000010AD  C7 05 0000020F R	            mov hole7Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 8
- 000011D9  EB 52	   *	    jmp    @C0112
- 000011DB		   *@C0110:
- 000011DB  83 7D 08 08	   *	    cmp    holeNumber, 008h
- 000011DF  75 24	   *	    jne    @C0113
+ 000010B7  EB 52	   *	    jmp    @C0112
+ 000010B9		   *@C0110:
+ 000010B9  83 7D 08 08	   *	    cmp    holeNumber, 008h
+ 000010BD  75 24	   *	    jne    @C0113
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000011E1  FF 35 0000021B R *	    push   hGoodSilaghi
- 000011E7  6A 00	   *	    push   +000000000h
- 000011E9  68 00000172	   *	    push   +000000172h
- 000011EE  FF 35 000001CB R *	    push   hHole8
- 000011F4  E8 00000000 E   *	    call   SendMessageA
- 000011F9  C7 05 00000213 R	            mov hole8Type, TYPE_GOOD
+ 000010BF  FF 35 0000021B R *	    push   hGoodSilaghi
+ 000010C5  6A 00	   *	    push   +000000000h
+ 000010C7  68 00000172	   *	    push   +000000172h
+ 000010CC  FF 35 000001CB R *	    push   hHole8
+ 000010D2  E8 00000000 E   *	    call   SendMessageA
+ 000010D7  C7 05 00000213 R	            mov hole8Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 9
- 00001203  EB 28	   *	    jmp    @C0115
- 00001205		   *@C0113:
- 00001205  83 7D 08 09	   *	    cmp    holeNumber, 009h
- 00001209  75 22	   *	    jne    @C0116
+ 000010E1  EB 28	   *	    jmp    @C0115
+ 000010E3		   *@C0113:
+ 000010E3  83 7D 08 09	   *	    cmp    holeNumber, 009h
+ 000010E7  75 22	   *	    jne    @C0116
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 0000120B  FF 35 0000021B R *	    push   hGoodSilaghi
- 00001211  6A 00	   *	    push   +000000000h
- 00001213  68 00000172	   *	    push   +000000172h
- 00001218  FF 35 000001CF R *	    push   hHole9
- 0000121E  E8 00000000 E   *	    call   SendMessageA
- 00001223  C7 05 00000217 R	            mov hole9Type, TYPE_GOOD
+ 000010E9  FF 35 0000021B R *	    push   hGoodSilaghi
+ 000010EF  6A 00	   *	    push   +000000000h
+ 000010F1  68 00000172	   *	    push   +000000172h
+ 000010F6  FF 35 000001CF R *	    push   hHole9
+ 000010FC  E8 00000000 E   *	    call   SendMessageA
+ 00001101  C7 05 00000217 R	            mov hole9Type, TYPE_GOOD
 	   00000002
 				        .ENDIF
 				    .ENDIF
- 0000122D		   *@C0116:
- 0000122D		   *@C0115:
- 0000122D		   *@C0112:
- 0000122D		   *@C010F:
- 0000122D		   *@C010C:
- 0000122D		   *@C0109:
- 0000122D		   *@C0106:
- 0000122D		   *@C0103:
- 0000122D		   *@C0100:
- 0000122D		   *@C00FC:
- 0000122D		   *@C00FB:
- 0000122D		   *@C00DD:
- 0000122D		   *@C00DB:
- 0000122D		   *@C00DA:
- 0000122D		   *@C00D7:
- 0000122D		   *@C00D4:
- 0000122D		   *@C00D1:
- 0000122D		   *@C00CE:
- 0000122D		   *@C00CB:
- 0000122D		   *@C00C8:
- 0000122D		   *@C00C5:
- 0000122D		   *@C00F9:
- 0000122D		   *@C00F8:
- 0000122D		   *@C00F5:
- 0000122D		   *@C00F2:
- 0000122D		   *@C00EF:
- 0000122D		   *@C00EC:
- 0000122D		   *@C00E9:
- 0000122D		   *@C00E6:
- 0000122D		   *@C00E3:
- 0000122D  58			pop EAX
+ 0000110B		   *@C0116:
+ 0000110B		   *@C0115:
+ 0000110B		   *@C0112:
+ 0000110B		   *@C010F:
+ 0000110B		   *@C010C:
+ 0000110B		   *@C0109:
+ 0000110B		   *@C0106:
+ 0000110B		   *@C0103:
+ 0000110B		   *@C0100:
+ 0000110B		   *@C00FC:
+ 0000110B		   *@C00FB:
+ 0000110B		   *@C00DD:
+ 0000110B		   *@C00DB:
+ 0000110B		   *@C00DA:
+ 0000110B		   *@C00D7:
+ 0000110B		   *@C00D4:
+ 0000110B		   *@C00D1:
+ 0000110B		   *@C00CE:
+ 0000110B		   *@C00CB:
+ 0000110B		   *@C00C8:
+ 0000110B		   *@C00C5:
+ 0000110B		   *@C00F9:
+ 0000110B		   *@C00F8:
+ 0000110B		   *@C00F5:
+ 0000110B		   *@C00F2:
+ 0000110B		   *@C00EF:
+ 0000110B		   *@C00EC:
+ 0000110B		   *@C00E9:
+ 0000110B		   *@C00E6:
+ 0000110B		   *@C00E3:
+ 0000110B  58			pop EAX
 				ret
- 0000122E  C9		   *	    leave  
- 0000122F  C2 0004	   *	    ret    00004h
- 00001232			RandomPicture ENDP
- 00001232			RandomTimer PROC
- 00001232  B8 00000BB8		    mov eax, 3000
- 00001237  2D 000001F4		    sub eax, 500
- 0000123C  40			    inc eax
- 0000123D  E8 00000000 E	    call RandomRange
- 00001242  05 000001F4		    add eax, 500
- 00001247  C3			    ret
- 00001248			RandomTimer ENDP
- 00001248			StartGame PROC
- 00001248  C7 05 0000003A R	    mov showScore, 1
+ 0000110C  C9		   *	    leave  
+ 0000110D  C2 0004	   *	    ret    00004h
+ 00001110			RandomPicture ENDP
+ 00001110			RandomTimer PROC
+ 00001110  B8 00000BB8		    mov eax, 3000
+ 00001115  2D 000001F4		    sub eax, 500
+ 0000111A  40			    inc eax
+ 0000111B  E8 00000000 E	    call RandomRange
+ 00001120  05 000001F4		    add eax, 500
+ 00001125  C3			    ret
+ 00001126			RandomTimer ENDP
+ 00001126			StartGame PROC
+ 00001126  C7 05 0000003A R	    mov showScore, 1
 	   00000001
-				    INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
- 00001252  6A 00	   *	    push   +000000000h
- 00001254  68 00000000 R   *	    push   OFFSET scoreRect
- 00001259  FF 35 000001A7 R *	    push   hMainWnd
- 0000125F  E8 00000000 E   *	    call   InvalidateRect
- 00001264  C7 05 00000078 R	    mov showTimer, 1
+ 00001130  C7 05 00000078 R	    mov showTimer, 1
 	   00000001
-				    INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
- 0000126E  6A 00	   *	    push   +000000000h
- 00001270  68 0000003E R   *	    push   OFFSET timerRect
- 00001275  FF 35 000001A7 R *	    push   hMainWnd
- 0000127B  E8 00000000 E   *	    call   InvalidateRect
+				    INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+ 0000113A  6A 00	   *	    push   +000000000h
+ 0000113C  6A 00	   *	    push   +000000000h
+ 0000113E  FF 35 000001A7 R *	    push   hMainWnd
+ 00001144  E8 00000000 E   *	    call   InvalidateRect
 				    INVOKE ShowWindow, htempPlayButton, SW_HIDE
- 00001280  6A 00	   *	    push   +000000000h
- 00001282  FF 35 00000090 R *	    push   htempPlayButton
- 00001288  E8 00000000 E   *	    call   ShowWindow
+ 00001149  6A 00	   *	    push   +000000000h
+ 0000114B  FF 35 00000090 R *	    push   htempPlayButton
+ 00001151  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, htempGameTitle, SW_HIDE
- 0000128D  6A 00	   *	    push   +000000000h
- 0000128F  FF 35 00000279 R *	    push   htempGameTitle
- 00001295  E8 00000000 E   *	    call   ShowWindow
+ 00001156  6A 00	   *	    push   +000000000h
+ 00001158  FF 35 00000279 R *	    push   htempGameTitle
+ 0000115E  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hhighScore, SW_HIDE
- 0000129A  6A 00	   *	    push   +000000000h
- 0000129C  FF 35 00000297 R *	    push   hhighScore
- 000012A2  E8 00000000 E   *	    call   ShowWindow
+ 00001163  6A 00	   *	    push   +000000000h
+ 00001165  FF 35 00000297 R *	    push   hhighScore
+ 0000116B  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hhighScoreMessage, SW_HIDE
- 000012A7  6A 00	   *	    push   +000000000h
- 000012A9  FF 35 0000029B R *	    push   hhighScoreMessage
- 000012AF  E8 00000000 E   *	    call   ShowWindow
+ 00001170  6A 00	   *	    push   +000000000h
+ 00001172  FF 35 0000029B R *	    push   hhighScoreMessage
+ 00001178  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole1, SW_HIDE
- 000012B4  6A 00	   *	    push   +000000000h
- 000012B6  FF 35 000001AF R *	    push   hHole1
- 000012BC  E8 00000000 E   *	    call   ShowWindow
+ 0000117D  6A 00	   *	    push   +000000000h
+ 0000117F  FF 35 000001AF R *	    push   hHole1
+ 00001185  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole2, SW_HIDE
- 000012C1  6A 00	   *	    push   +000000000h
- 000012C3  FF 35 000001B3 R *	    push   hHole2
- 000012C9  E8 00000000 E   *	    call   ShowWindow
+ 0000118A  6A 00	   *	    push   +000000000h
+ 0000118C  FF 35 000001B3 R *	    push   hHole2
+ 00001192  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole3, SW_HIDE
- 000012CE  6A 00	   *	    push   +000000000h
- 000012D0  FF 35 000001B7 R *	    push   hHole3
- 000012D6  E8 00000000 E   *	    call   ShowWindow
+ 00001197  6A 00	   *	    push   +000000000h
+ 00001199  FF 35 000001B7 R *	    push   hHole3
+ 0000119F  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole4, SW_HIDE
- 000012DB  6A 00	   *	    push   +000000000h
- 000012DD  FF 35 000001BB R *	    push   hHole4
- 000012E3  E8 00000000 E   *	    call   ShowWindow
+ 000011A4  6A 00	   *	    push   +000000000h
+ 000011A6  FF 35 000001BB R *	    push   hHole4
+ 000011AC  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole5, SW_HIDE
- 000012E8  6A 00	   *	    push   +000000000h
- 000012EA  FF 35 000001BF R *	    push   hHole5
- 000012F0  E8 00000000 E   *	    call   ShowWindow
+ 000011B1  6A 00	   *	    push   +000000000h
+ 000011B3  FF 35 000001BF R *	    push   hHole5
+ 000011B9  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole6, SW_HIDE
- 000012F5  6A 00	   *	    push   +000000000h
- 000012F7  FF 35 000001C3 R *	    push   hHole6
- 000012FD  E8 00000000 E   *	    call   ShowWindow
+ 000011BE  6A 00	   *	    push   +000000000h
+ 000011C0  FF 35 000001C3 R *	    push   hHole6
+ 000011C6  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole7, SW_HIDE
- 00001302  6A 00	   *	    push   +000000000h
- 00001304  FF 35 000001C7 R *	    push   hHole7
- 0000130A  E8 00000000 E   *	    call   ShowWindow
+ 000011CB  6A 00	   *	    push   +000000000h
+ 000011CD  FF 35 000001C7 R *	    push   hHole7
+ 000011D3  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole8, SW_HIDE
- 0000130F  6A 00	   *	    push   +000000000h
- 00001311  FF 35 000001CB R *	    push   hHole8
- 00001317  E8 00000000 E   *	    call   ShowWindow
+ 000011D8  6A 00	   *	    push   +000000000h
+ 000011DA  FF 35 000001CB R *	    push   hHole8
+ 000011E0  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole9, SW_HIDE
- 0000131C  6A 00	   *	    push   +000000000h
- 0000131E  FF 35 000001CF R *	    push   hHole9
- 00001324  E8 00000000 E   *	    call   ShowWindow
- 00001329  C7 05 000001F7 R	    mov hole1Type, TYPE_NORMAL
+ 000011E5  6A 00	   *	    push   +000000000h
+ 000011E7  FF 35 000001CF R *	    push   hHole9
+ 000011ED  E8 00000000 E   *	    call   ShowWindow
+ 000011F2  C7 05 000001F7 R	    mov hole1Type, TYPE_NORMAL
 	   00000000
- 00001333  C7 05 000001FB R	    mov hole2Type, TYPE_NORMAL
+ 000011FC  C7 05 000001FB R	    mov hole2Type, TYPE_NORMAL
 	   00000000
- 0000133D  C7 05 000001FF R	    mov hole3Type, TYPE_NORMAL
+ 00001206  C7 05 000001FF R	    mov hole3Type, TYPE_NORMAL
 	   00000000
- 00001347  C7 05 00000203 R	    mov hole4Type, TYPE_NORMAL
+ 00001210  C7 05 00000203 R	    mov hole4Type, TYPE_NORMAL
 	   00000000
- 00001351  C7 05 00000207 R	    mov hole5Type, TYPE_NORMAL
+ 0000121A  C7 05 00000207 R	    mov hole5Type, TYPE_NORMAL
 	   00000000
- 0000135B  C7 05 0000020B R	    mov hole6Type, TYPE_NORMAL
+ 00001224  C7 05 0000020B R	    mov hole6Type, TYPE_NORMAL
 	   00000000
- 00001365  C7 05 0000020F R	    mov hole7Type, TYPE_NORMAL
+ 0000122E  C7 05 0000020F R	    mov hole7Type, TYPE_NORMAL
 	   00000000
- 0000136F  C7 05 00000213 R	    mov hole8Type, TYPE_NORMAL
+ 00001238  C7 05 00000213 R	    mov hole8Type, TYPE_NORMAL
 	   00000000
- 00001379  C7 05 00000217 R	    mov hole9Type, TYPE_NORMAL
+ 00001242  C7 05 00000217 R	    mov hole9Type, TYPE_NORMAL
 	   00000000
- 00001383  E8 FFFFFEAA		    call RandomTimer
+ 0000124C  E8 FFFFFEBF		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
- 00001388  6A 00	   *	    push   +000000000h
- 0000138A  50		   *	    push   eax
- 0000138B  6A 01	   *	    push   +000000001h
- 0000138D  FF 35 000001A7 R *	    push   hMainWnd
- 00001393  E8 00000000 E   *	    call   SetTimer
- 00001398  E8 FFFFFE95		    call RandomTimer
+ 00001251  6A 00	   *	    push   +000000000h
+ 00001253  50		   *	    push   eax
+ 00001254  6A 01	   *	    push   +000000001h
+ 00001256  FF 35 000001A7 R *	    push   hMainWnd
+ 0000125C  E8 00000000 E   *	    call   SetTimer
+ 00001261  E8 FFFFFEAA		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE2RETURN, eax, NULL
- 0000139D  6A 00	   *	    push   +000000000h
- 0000139F  50		   *	    push   eax
- 000013A0  6A 02	   *	    push   +000000002h
- 000013A2  FF 35 000001A7 R *	    push   hMainWnd
- 000013A8  E8 00000000 E   *	    call   SetTimer
- 000013AD  E8 FFFFFE80		    call RandomTimer
+ 00001266  6A 00	   *	    push   +000000000h
+ 00001268  50		   *	    push   eax
+ 00001269  6A 02	   *	    push   +000000002h
+ 0000126B  FF 35 000001A7 R *	    push   hMainWnd
+ 00001271  E8 00000000 E   *	    call   SetTimer
+ 00001276  E8 FFFFFE95		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE3RETURN, eax, NULL
- 000013B2  6A 00	   *	    push   +000000000h
- 000013B4  50		   *	    push   eax
- 000013B5  6A 03	   *	    push   +000000003h
- 000013B7  FF 35 000001A7 R *	    push   hMainWnd
- 000013BD  E8 00000000 E   *	    call   SetTimer
- 000013C2  E8 FFFFFE6B		    call RandomTimer
+ 0000127B  6A 00	   *	    push   +000000000h
+ 0000127D  50		   *	    push   eax
+ 0000127E  6A 03	   *	    push   +000000003h
+ 00001280  FF 35 000001A7 R *	    push   hMainWnd
+ 00001286  E8 00000000 E   *	    call   SetTimer
+ 0000128B  E8 FFFFFE80		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE4RETURN, eax, NULL
- 000013C7  6A 00	   *	    push   +000000000h
- 000013C9  50		   *	    push   eax
- 000013CA  6A 04	   *	    push   +000000004h
- 000013CC  FF 35 000001A7 R *	    push   hMainWnd
- 000013D2  E8 00000000 E   *	    call   SetTimer
- 000013D7  E8 FFFFFE56		    call RandomTimer
+ 00001290  6A 00	   *	    push   +000000000h
+ 00001292  50		   *	    push   eax
+ 00001293  6A 04	   *	    push   +000000004h
+ 00001295  FF 35 000001A7 R *	    push   hMainWnd
+ 0000129B  E8 00000000 E   *	    call   SetTimer
+ 000012A0  E8 FFFFFE6B		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE5RETURN, eax, NULL
- 000013DC  6A 00	   *	    push   +000000000h
- 000013DE  50		   *	    push   eax
- 000013DF  6A 05	   *	    push   +000000005h
- 000013E1  FF 35 000001A7 R *	    push   hMainWnd
- 000013E7  E8 00000000 E   *	    call   SetTimer
- 000013EC  E8 FFFFFE41		    call RandomTimer
+ 000012A5  6A 00	   *	    push   +000000000h
+ 000012A7  50		   *	    push   eax
+ 000012A8  6A 05	   *	    push   +000000005h
+ 000012AA  FF 35 000001A7 R *	    push   hMainWnd
+ 000012B0  E8 00000000 E   *	    call   SetTimer
+ 000012B5  E8 FFFFFE56		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE6RETURN, eax, NULL
- 000013F1  6A 00	   *	    push   +000000000h
- 000013F3  50		   *	    push   eax
- 000013F4  6A 06	   *	    push   +000000006h
- 000013F6  FF 35 000001A7 R *	    push   hMainWnd
- 000013FC  E8 00000000 E   *	    call   SetTimer
- 00001401  E8 FFFFFE2C		    call RandomTimer
+ 000012BA  6A 00	   *	    push   +000000000h
+ 000012BC  50		   *	    push   eax
+ 000012BD  6A 06	   *	    push   +000000006h
+ 000012BF  FF 35 000001A7 R *	    push   hMainWnd
+ 000012C5  E8 00000000 E   *	    call   SetTimer
+ 000012CA  E8 FFFFFE41		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE7RETURN, eax, NULL
- 00001406  6A 00	   *	    push   +000000000h
- 00001408  50		   *	    push   eax
- 00001409  6A 07	   *	    push   +000000007h
- 0000140B  FF 35 000001A7 R *	    push   hMainWnd
- 00001411  E8 00000000 E   *	    call   SetTimer
- 00001416  E8 FFFFFE17		    call RandomTimer
+ 000012CF  6A 00	   *	    push   +000000000h
+ 000012D1  50		   *	    push   eax
+ 000012D2  6A 07	   *	    push   +000000007h
+ 000012D4  FF 35 000001A7 R *	    push   hMainWnd
+ 000012DA  E8 00000000 E   *	    call   SetTimer
+ 000012DF  E8 FFFFFE2C		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE8RETURN, eax, NULL
- 0000141B  6A 00	   *	    push   +000000000h
- 0000141D  50		   *	    push   eax
- 0000141E  6A 08	   *	    push   +000000008h
- 00001420  FF 35 000001A7 R *	    push   hMainWnd
- 00001426  E8 00000000 E   *	    call   SetTimer
- 0000142B  E8 FFFFFE02		    call RandomTimer
+ 000012E4  6A 00	   *	    push   +000000000h
+ 000012E6  50		   *	    push   eax
+ 000012E7  6A 08	   *	    push   +000000008h
+ 000012E9  FF 35 000001A7 R *	    push   hMainWnd
+ 000012EF  E8 00000000 E   *	    call   SetTimer
+ 000012F4  E8 FFFFFE17		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE9RETURN, eax, NULL
- 00001430  6A 00	   *	    push   +000000000h
- 00001432  50		   *	    push   eax
- 00001433  6A 09	   *	    push   +000000009h
- 00001435  FF 35 000001A7 R *	    push   hMainWnd
- 0000143B  E8 00000000 E   *	    call   SetTimer
+ 000012F9  6A 00	   *	    push   +000000000h
+ 000012FB  50		   *	    push   eax
+ 000012FC  6A 09	   *	    push   +000000009h
+ 000012FE  FF 35 000001A7 R *	    push   hMainWnd
+ 00001304  E8 00000000 E   *	    call   SetTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
- 00001440  6A 00	   *	    push   +000000000h
- 00001442  68 000003E8	   *	    push   +0000003E8h
- 00001447  6A 0A	   *	    push   +00000000Ah
- 00001449  FF 35 000001A7 R *	    push   hMainWnd
- 0000144F  E8 00000000 E   *	    call   SetTimer
- 00001454  C3			    ret
- 00001455			StartGame ENDP
- 00001455			CreateGame PROC uses eax 
- 00001455  50		   *	    push   eax
+ 00001309  6A 00	   *	    push   +000000000h
+ 0000130B  68 000003E8	   *	    push   +0000003E8h
+ 00001310  6A 0A	   *	    push   +00000000Ah
+ 00001312  FF 35 000001A7 R *	    push   hMainWnd
+ 00001318  E8 00000000 E   *	    call   SetTimer
+ 0000131D  C3			    ret
+ 0000131E			StartGame ENDP
+ 0000131E			CreateGame PROC uses eax 
+ 0000131E  50		   *	    push   eax
 				invoke GetClientRect, hMainWnd, addr rc
- 00001456  68 00000247 R   *	    push   OFFSET rc
- 0000145B  FF 35 000001A7 R *	    push   hMainWnd
- 00001461  E8 00000000 E   *	    call   GetClientRect
- 00001466  A1 0000024F R	mov eax, rc.right
- 0000146B  D1 E8		shr eax, 1
- 0000146D  83 E8 32		sub eax, 50
- 00001470  A3 00000257 R	mov winWidth, eax
- 00001475  A1 00000253 R	mov eax, rc.bottom
- 0000147A  D1 E8		shr eax, 1
- 0000147C  83 E8 32		sub eax, 50
- 0000147F  A3 0000025B R	mov winHeight, eax
+ 0000131F  68 00000247 R   *	    push   OFFSET rc
+ 00001324  FF 35 000001A7 R *	    push   hMainWnd
+ 0000132A  E8 00000000 E   *	    call   GetClientRect
+ 0000132F  A1 0000024F R	mov eax, rc.right
+ 00001334  D1 E8		shr eax, 1
+ 00001336  83 E8 32		sub eax, 50
+ 00001339  A3 00000257 R	mov winWidth, eax
+ 0000133E  A1 00000253 R	mov eax, rc.bottom
+ 00001343  D1 E8		shr eax, 1
+ 00001345  83 E8 32		sub eax, 50
+ 00001348  A3 0000025B R	mov winHeight, eax
 				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
- 00001484  6A 10	   *	    push   +000000010h
- 00001486  6A 64	   *	    push   +000000064h
- 00001488  6A 64	   *	    push   +000000064h
- 0000148A  6A 00	   *	    push   +000000000h
- 0000148C  68 00000094 R   *	    push   OFFSET silaghiImage
- 00001491  6A 00	   *	    push   +000000000h
- 00001493  E8 00000000 E   *	    call   LoadImageA
- 00001498  A3 00000223 R	mov hNormalSilaghi, eax
+ 0000134D  6A 10	   *	    push   +000000010h
+ 0000134F  6A 64	   *	    push   +000000064h
+ 00001351  6A 64	   *	    push   +000000064h
+ 00001353  6A 00	   *	    push   +000000000h
+ 00001355  68 00000094 R   *	    push   OFFSET silaghiImage
+ 0000135A  6A 00	   *	    push   +000000000h
+ 0000135C  E8 00000000 E   *	    call   LoadImageA
+ 00001361  A3 00000223 R	mov hNormalSilaghi, eax
 				INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
- 0000149D  6A 10	   *	    push   +000000010h
- 0000149F  6A 64	   *	    push   +000000064h
- 000014A1  6A 64	   *	    push   +000000064h
- 000014A3  6A 00	   *	    push   +000000000h
- 000014A5  68 000000D8 R   *	    push   OFFSET goodSilaghiImage
- 000014AA  6A 00	   *	    push   +000000000h
- 000014AC  E8 00000000 E   *	    call   LoadImageA
- 000014B1  A3 0000021B R	mov hGoodSilaghi, eax
+ 00001366  6A 10	   *	    push   +000000010h
+ 00001368  6A 64	   *	    push   +000000064h
+ 0000136A  6A 64	   *	    push   +000000064h
+ 0000136C  6A 00	   *	    push   +000000000h
+ 0000136E  68 000000D8 R   *	    push   OFFSET goodSilaghiImage
+ 00001373  6A 00	   *	    push   +000000000h
+ 00001375  E8 00000000 E   *	    call   LoadImageA
+ 0000137A  A3 0000021B R	mov hGoodSilaghi, eax
 				INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
- 000014B6  6A 10	   *	    push   +000000010h
- 000014B8  6A 64	   *	    push   +000000064h
- 000014BA  6A 64	   *	    push   +000000064h
- 000014BC  6A 00	   *	    push   +000000000h
- 000014BE  68 000000C1 R   *	    push   OFFSET evilSilaghiImage
- 000014C3  6A 00	   *	    push   +000000000h
- 000014C5  E8 00000000 E   *	    call   LoadImageA
- 000014CA  A3 0000021F R	mov hBadSilaghi, eax
+ 0000137F  6A 10	   *	    push   +000000010h
+ 00001381  6A 64	   *	    push   +000000064h
+ 00001383  6A 64	   *	    push   +000000064h
+ 00001385  6A 00	   *	    push   +000000000h
+ 00001387  68 000000C1 R   *	    push   OFFSET evilSilaghiImage
+ 0000138C  6A 00	   *	    push   +000000000h
+ 0000138E  E8 00000000 E   *	    call   LoadImageA
+ 00001393  A3 0000021F R	mov hBadSilaghi, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
- 000014CF  6A 00	   *	    push   +000000000h
- 000014D1  FF 35 000001AB R *	    push   hInstance
- 000014D7  6A 05	   *	    push   +000000005h
- 000014D9  FF 35 000001A7 R *	    push   hMainWnd
- 000014DF  6A 64	   *	    push   +000000064h
- 000014E1  6A 64	   *	    push   +000000064h
- 000014E3  FF 35 0000025B R *	    push   winHeight
- 000014E9  FF 35 00000257 R *	    push   winWidth
- 000014EF  68 5000010E	   *	    push   +05000010Eh
- 000014F4  6A 00	   *	    push   +000000000h
- 000014F6  68 00000131 R   *	    push   OFFSET staticClass
- 000014FB  6A 00	   *	    push   +000000000h
- 000014FD  E8 00000000 E   *	    call   CreateWindowExA
- 00001502  A3 000001BF R	mov hHole5, eax
- 00001507  81 2D 0000025B R	sub winHeight, 200
+ 00001398  6A 00	   *	    push   +000000000h
+ 0000139A  FF 35 000001AB R *	    push   hInstance
+ 000013A0  6A 05	   *	    push   +000000005h
+ 000013A2  FF 35 000001A7 R *	    push   hMainWnd
+ 000013A8  6A 64	   *	    push   +000000064h
+ 000013AA  6A 64	   *	    push   +000000064h
+ 000013AC  FF 35 0000025B R *	    push   winHeight
+ 000013B2  FF 35 00000257 R *	    push   winWidth
+ 000013B8  68 5000010E	   *	    push   +05000010Eh
+ 000013BD  6A 00	   *	    push   +000000000h
+ 000013BF  68 00000131 R   *	    push   OFFSET staticClass
+ 000013C4  6A 00	   *	    push   +000000000h
+ 000013C6  E8 00000000 E   *	    call   CreateWindowExA
+ 000013CB  A3 000001BF R	mov hHole5, eax
+ 000013D0  81 2D 0000025B R	sub winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
- 00001511  6A 00	   *	    push   +000000000h
- 00001513  FF 35 000001AB R *	    push   hInstance
- 00001519  6A 02	   *	    push   +000000002h
- 0000151B  FF 35 000001A7 R *	    push   hMainWnd
- 00001521  6A 64	   *	    push   +000000064h
- 00001523  6A 64	   *	    push   +000000064h
- 00001525  FF 35 0000025B R *	    push   winHeight
- 0000152B  FF 35 00000257 R *	    push   winWidth
- 00001531  68 5000010E	   *	    push   +05000010Eh
- 00001536  6A 00	   *	    push   +000000000h
- 00001538  68 00000131 R   *	    push   OFFSET staticClass
- 0000153D  6A 00	   *	    push   +000000000h
- 0000153F  E8 00000000 E   *	    call   CreateWindowExA
- 00001544  A3 000001B3 R	mov hHole2, eax
- 00001549  81 2D 00000257 R	sub winWidth, 150
+ 000013DA  6A 00	   *	    push   +000000000h
+ 000013DC  FF 35 000001AB R *	    push   hInstance
+ 000013E2  6A 02	   *	    push   +000000002h
+ 000013E4  FF 35 000001A7 R *	    push   hMainWnd
+ 000013EA  6A 64	   *	    push   +000000064h
+ 000013EC  6A 64	   *	    push   +000000064h
+ 000013EE  FF 35 0000025B R *	    push   winHeight
+ 000013F4  FF 35 00000257 R *	    push   winWidth
+ 000013FA  68 5000010E	   *	    push   +05000010Eh
+ 000013FF  6A 00	   *	    push   +000000000h
+ 00001401  68 00000131 R   *	    push   OFFSET staticClass
+ 00001406  6A 00	   *	    push   +000000000h
+ 00001408  E8 00000000 E   *	    call   CreateWindowExA
+ 0000140D  A3 000001B3 R	mov hHole2, eax
+ 00001412  81 2D 00000257 R	sub winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
- 00001553  6A 00	   *	    push   +000000000h
- 00001555  FF 35 000001AB R *	    push   hInstance
- 0000155B  6A 01	   *	    push   +000000001h
- 0000155D  FF 35 000001A7 R *	    push   hMainWnd
- 00001563  6A 64	   *	    push   +000000064h
- 00001565  6A 64	   *	    push   +000000064h
- 00001567  FF 35 0000025B R *	    push   winHeight
- 0000156D  FF 35 00000257 R *	    push   winWidth
- 00001573  68 5000010E	   *	    push   +05000010Eh
- 00001578  6A 00	   *	    push   +000000000h
- 0000157A  68 00000131 R   *	    push   OFFSET staticClass
- 0000157F  6A 00	   *	    push   +000000000h
- 00001581  E8 00000000 E   *	    call   CreateWindowExA
- 00001586  A3 000001AF R	mov hHole1, eax
- 0000158B  81 05 0000025B R	add winHeight, 200
+ 0000141C  6A 00	   *	    push   +000000000h
+ 0000141E  FF 35 000001AB R *	    push   hInstance
+ 00001424  6A 01	   *	    push   +000000001h
+ 00001426  FF 35 000001A7 R *	    push   hMainWnd
+ 0000142C  6A 64	   *	    push   +000000064h
+ 0000142E  6A 64	   *	    push   +000000064h
+ 00001430  FF 35 0000025B R *	    push   winHeight
+ 00001436  FF 35 00000257 R *	    push   winWidth
+ 0000143C  68 5000010E	   *	    push   +05000010Eh
+ 00001441  6A 00	   *	    push   +000000000h
+ 00001443  68 00000131 R   *	    push   OFFSET staticClass
+ 00001448  6A 00	   *	    push   +000000000h
+ 0000144A  E8 00000000 E   *	    call   CreateWindowExA
+ 0000144F  A3 000001AF R	mov hHole1, eax
+ 00001454  81 05 0000025B R	add winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
- 00001595  6A 00	   *	    push   +000000000h
- 00001597  FF 35 000001AB R *	    push   hInstance
- 0000159D  6A 04	   *	    push   +000000004h
- 0000159F  FF 35 000001A7 R *	    push   hMainWnd
- 000015A5  6A 64	   *	    push   +000000064h
- 000015A7  6A 64	   *	    push   +000000064h
- 000015A9  FF 35 0000025B R *	    push   winHeight
- 000015AF  FF 35 00000257 R *	    push   winWidth
- 000015B5  68 5000010E	   *	    push   +05000010Eh
- 000015BA  6A 00	   *	    push   +000000000h
- 000015BC  68 00000131 R   *	    push   OFFSET staticClass
- 000015C1  6A 00	   *	    push   +000000000h
- 000015C3  E8 00000000 E   *	    call   CreateWindowExA
- 000015C8  A3 000001BB R	mov hHole4, eax
- 000015CD  81 05 0000025B R	add winHeight, 200
+ 0000145E  6A 00	   *	    push   +000000000h
+ 00001460  FF 35 000001AB R *	    push   hInstance
+ 00001466  6A 04	   *	    push   +000000004h
+ 00001468  FF 35 000001A7 R *	    push   hMainWnd
+ 0000146E  6A 64	   *	    push   +000000064h
+ 00001470  6A 64	   *	    push   +000000064h
+ 00001472  FF 35 0000025B R *	    push   winHeight
+ 00001478  FF 35 00000257 R *	    push   winWidth
+ 0000147E  68 5000010E	   *	    push   +05000010Eh
+ 00001483  6A 00	   *	    push   +000000000h
+ 00001485  68 00000131 R   *	    push   OFFSET staticClass
+ 0000148A  6A 00	   *	    push   +000000000h
+ 0000148C  E8 00000000 E   *	    call   CreateWindowExA
+ 00001491  A3 000001BB R	mov hHole4, eax
+ 00001496  81 05 0000025B R	add winHeight, 200
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
- 000015D7  6A 00	   *	    push   +000000000h
- 000015D9  FF 35 000001AB R *	    push   hInstance
- 000015DF  6A 07	   *	    push   +000000007h
- 000015E1  FF 35 000001A7 R *	    push   hMainWnd
- 000015E7  6A 64	   *	    push   +000000064h
- 000015E9  6A 64	   *	    push   +000000064h
- 000015EB  FF 35 0000025B R *	    push   winHeight
- 000015F1  FF 35 00000257 R *	    push   winWidth
- 000015F7  68 5000010E	   *	    push   +05000010Eh
- 000015FC  6A 00	   *	    push   +000000000h
- 000015FE  68 00000131 R   *	    push   OFFSET staticClass
- 00001603  6A 00	   *	    push   +000000000h
- 00001605  E8 00000000 E   *	    call   CreateWindowExA
- 0000160A  A3 000001C7 R	mov hHole7, eax
- 0000160F  81 05 00000257 R	add winWidth, 150
+ 000014A0  6A 00	   *	    push   +000000000h
+ 000014A2  FF 35 000001AB R *	    push   hInstance
+ 000014A8  6A 07	   *	    push   +000000007h
+ 000014AA  FF 35 000001A7 R *	    push   hMainWnd
+ 000014B0  6A 64	   *	    push   +000000064h
+ 000014B2  6A 64	   *	    push   +000000064h
+ 000014B4  FF 35 0000025B R *	    push   winHeight
+ 000014BA  FF 35 00000257 R *	    push   winWidth
+ 000014C0  68 5000010E	   *	    push   +05000010Eh
+ 000014C5  6A 00	   *	    push   +000000000h
+ 000014C7  68 00000131 R   *	    push   OFFSET staticClass
+ 000014CC  6A 00	   *	    push   +000000000h
+ 000014CE  E8 00000000 E   *	    call   CreateWindowExA
+ 000014D3  A3 000001C7 R	mov hHole7, eax
+ 000014D8  81 05 00000257 R	add winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
- 00001619  6A 00	   *	    push   +000000000h
- 0000161B  FF 35 000001AB R *	    push   hInstance
- 00001621  6A 08	   *	    push   +000000008h
- 00001623  FF 35 000001A7 R *	    push   hMainWnd
- 00001629  6A 64	   *	    push   +000000064h
- 0000162B  6A 64	   *	    push   +000000064h
- 0000162D  FF 35 0000025B R *	    push   winHeight
- 00001633  FF 35 00000257 R *	    push   winWidth
- 00001639  68 5000010E	   *	    push   +05000010Eh
- 0000163E  6A 00	   *	    push   +000000000h
- 00001640  68 00000131 R   *	    push   OFFSET staticClass
- 00001645  6A 00	   *	    push   +000000000h
- 00001647  E8 00000000 E   *	    call   CreateWindowExA
- 0000164C  A3 000001CB R	mov hHole8, eax
- 00001651  81 05 00000257 R	add winWidth, 150
+ 000014E2  6A 00	   *	    push   +000000000h
+ 000014E4  FF 35 000001AB R *	    push   hInstance
+ 000014EA  6A 08	   *	    push   +000000008h
+ 000014EC  FF 35 000001A7 R *	    push   hMainWnd
+ 000014F2  6A 64	   *	    push   +000000064h
+ 000014F4  6A 64	   *	    push   +000000064h
+ 000014F6  FF 35 0000025B R *	    push   winHeight
+ 000014FC  FF 35 00000257 R *	    push   winWidth
+ 00001502  68 5000010E	   *	    push   +05000010Eh
+ 00001507  6A 00	   *	    push   +000000000h
+ 00001509  68 00000131 R   *	    push   OFFSET staticClass
+ 0000150E  6A 00	   *	    push   +000000000h
+ 00001510  E8 00000000 E   *	    call   CreateWindowExA
+ 00001515  A3 000001CB R	mov hHole8, eax
+ 0000151A  81 05 00000257 R	add winWidth, 150
 	   00000096
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
- 0000165B  6A 00	   *	    push   +000000000h
- 0000165D  FF 35 000001AB R *	    push   hInstance
- 00001663  6A 09	   *	    push   +000000009h
- 00001665  FF 35 000001A7 R *	    push   hMainWnd
- 0000166B  6A 64	   *	    push   +000000064h
- 0000166D  6A 64	   *	    push   +000000064h
- 0000166F  FF 35 0000025B R *	    push   winHeight
- 00001675  FF 35 00000257 R *	    push   winWidth
- 0000167B  68 5000010E	   *	    push   +05000010Eh
- 00001680  6A 00	   *	    push   +000000000h
- 00001682  68 00000131 R   *	    push   OFFSET staticClass
- 00001687  6A 00	   *	    push   +000000000h
- 00001689  E8 00000000 E   *	    call   CreateWindowExA
- 0000168E  A3 000001CF R	mov hHole9, eax
- 00001693  81 2D 0000025B R	sub winHeight, 200 
+ 00001524  6A 00	   *	    push   +000000000h
+ 00001526  FF 35 000001AB R *	    push   hInstance
+ 0000152C  6A 09	   *	    push   +000000009h
+ 0000152E  FF 35 000001A7 R *	    push   hMainWnd
+ 00001534  6A 64	   *	    push   +000000064h
+ 00001536  6A 64	   *	    push   +000000064h
+ 00001538  FF 35 0000025B R *	    push   winHeight
+ 0000153E  FF 35 00000257 R *	    push   winWidth
+ 00001544  68 5000010E	   *	    push   +05000010Eh
+ 00001549  6A 00	   *	    push   +000000000h
+ 0000154B  68 00000131 R   *	    push   OFFSET staticClass
+ 00001550  6A 00	   *	    push   +000000000h
+ 00001552  E8 00000000 E   *	    call   CreateWindowExA
+ 00001557  A3 000001CF R	mov hHole9, eax
+ 0000155C  81 2D 0000025B R	sub winHeight, 200 
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
- 0000169D  6A 00	   *	    push   +000000000h
- 0000169F  FF 35 000001AB R *	    push   hInstance
- 000016A5  6A 06	   *	    push   +000000006h
- 000016A7  FF 35 000001A7 R *	    push   hMainWnd
- 000016AD  6A 64	   *	    push   +000000064h
- 000016AF  6A 64	   *	    push   +000000064h
- 000016B1  FF 35 0000025B R *	    push   winHeight
- 000016B7  FF 35 00000257 R *	    push   winWidth
- 000016BD  68 5000010E	   *	    push   +05000010Eh
- 000016C2  6A 00	   *	    push   +000000000h
- 000016C4  68 00000131 R   *	    push   OFFSET staticClass
- 000016C9  6A 00	   *	    push   +000000000h
- 000016CB  E8 00000000 E   *	    call   CreateWindowExA
- 000016D0  A3 000001C3 R	mov hHole6, eax
- 000016D5  81 2D 0000025B R	sub winHeight, 200 
+ 00001566  6A 00	   *	    push   +000000000h
+ 00001568  FF 35 000001AB R *	    push   hInstance
+ 0000156E  6A 06	   *	    push   +000000006h
+ 00001570  FF 35 000001A7 R *	    push   hMainWnd
+ 00001576  6A 64	   *	    push   +000000064h
+ 00001578  6A 64	   *	    push   +000000064h
+ 0000157A  FF 35 0000025B R *	    push   winHeight
+ 00001580  FF 35 00000257 R *	    push   winWidth
+ 00001586  68 5000010E	   *	    push   +05000010Eh
+ 0000158B  6A 00	   *	    push   +000000000h
+ 0000158D  68 00000131 R   *	    push   OFFSET staticClass
+ 00001592  6A 00	   *	    push   +000000000h
+ 00001594  E8 00000000 E   *	    call   CreateWindowExA
+ 00001599  A3 000001C3 R	mov hHole6, eax
+ 0000159E  81 2D 0000025B R	sub winHeight, 200 
 	   000000C8
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
- 000016DF  6A 00	   *	    push   +000000000h
- 000016E1  FF 35 000001AB R *	    push   hInstance
- 000016E7  6A 03	   *	    push   +000000003h
- 000016E9  FF 35 000001A7 R *	    push   hMainWnd
- 000016EF  6A 64	   *	    push   +000000064h
- 000016F1  6A 64	   *	    push   +000000064h
- 000016F3  FF 35 0000025B R *	    push   winHeight
- 000016F9  FF 35 00000257 R *	    push   winWidth
- 000016FF  68 5000010E	   *	    push   +05000010Eh
- 00001704  6A 00	   *	    push   +000000000h
- 00001706  68 00000131 R   *	    push   OFFSET staticClass
- 0000170B  6A 00	   *	    push   +000000000h
- 0000170D  E8 00000000 E   *	    call   CreateWindowExA
- 00001712  A3 000001B7 R	mov hHole3, eax
+ 000015A8  6A 00	   *	    push   +000000000h
+ 000015AA  FF 35 000001AB R *	    push   hInstance
+ 000015B0  6A 03	   *	    push   +000000003h
+ 000015B2  FF 35 000001A7 R *	    push   hMainWnd
+ 000015B8  6A 64	   *	    push   +000000064h
+ 000015BA  6A 64	   *	    push   +000000064h
+ 000015BC  FF 35 0000025B R *	    push   winHeight
+ 000015C2  FF 35 00000257 R *	    push   winWidth
+ 000015C8  68 5000010E	   *	    push   +05000010Eh
+ 000015CD  6A 00	   *	    push   +000000000h
+ 000015CF  68 00000131 R   *	    push   OFFSET staticClass
+ 000015D4  6A 00	   *	    push   +000000000h
+ 000015D6  E8 00000000 E   *	    call   CreateWindowExA
+ 000015DB  A3 000001B7 R	mov hHole3, eax
 				INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001717  FF 35 00000223 R *	    push   hNormalSilaghi
- 0000171D  6A 00	   *	    push   +000000000h
- 0000171F  68 00000172	   *	    push   +000000172h
- 00001724  FF 35 000001AF R *	    push   hHole1
- 0000172A  E8 00000000 E   *	    call   SendMessageA
+ 000015E0  FF 35 00000223 R *	    push   hNormalSilaghi
+ 000015E6  6A 00	   *	    push   +000000000h
+ 000015E8  68 00000172	   *	    push   +000000172h
+ 000015ED  FF 35 000001AF R *	    push   hHole1
+ 000015F3  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 0000172F  FF 35 00000223 R *	    push   hNormalSilaghi
- 00001735  6A 00	   *	    push   +000000000h
- 00001737  68 00000172	   *	    push   +000000172h
- 0000173C  FF 35 000001B3 R *	    push   hHole2
- 00001742  E8 00000000 E   *	    call   SendMessageA
+ 000015F8  FF 35 00000223 R *	    push   hNormalSilaghi
+ 000015FE  6A 00	   *	    push   +000000000h
+ 00001600  68 00000172	   *	    push   +000000172h
+ 00001605  FF 35 000001B3 R *	    push   hHole2
+ 0000160B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001747  FF 35 00000223 R *	    push   hNormalSilaghi
- 0000174D  6A 00	   *	    push   +000000000h
- 0000174F  68 00000172	   *	    push   +000000172h
- 00001754  FF 35 000001B7 R *	    push   hHole3
- 0000175A  E8 00000000 E   *	    call   SendMessageA
+ 00001610  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00001616  6A 00	   *	    push   +000000000h
+ 00001618  68 00000172	   *	    push   +000000172h
+ 0000161D  FF 35 000001B7 R *	    push   hHole3
+ 00001623  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 0000175F  FF 35 00000223 R *	    push   hNormalSilaghi
- 00001765  6A 00	   *	    push   +000000000h
- 00001767  68 00000172	   *	    push   +000000172h
- 0000176C  FF 35 000001BB R *	    push   hHole4
- 00001772  E8 00000000 E   *	    call   SendMessageA
+ 00001628  FF 35 00000223 R *	    push   hNormalSilaghi
+ 0000162E  6A 00	   *	    push   +000000000h
+ 00001630  68 00000172	   *	    push   +000000172h
+ 00001635  FF 35 000001BB R *	    push   hHole4
+ 0000163B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001777  FF 35 00000223 R *	    push   hNormalSilaghi
- 0000177D  6A 00	   *	    push   +000000000h
- 0000177F  68 00000172	   *	    push   +000000172h
- 00001784  FF 35 000001BF R *	    push   hHole5
- 0000178A  E8 00000000 E   *	    call   SendMessageA
+ 00001640  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00001646  6A 00	   *	    push   +000000000h
+ 00001648  68 00000172	   *	    push   +000000172h
+ 0000164D  FF 35 000001BF R *	    push   hHole5
+ 00001653  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 0000178F  FF 35 00000223 R *	    push   hNormalSilaghi
- 00001795  6A 00	   *	    push   +000000000h
- 00001797  68 00000172	   *	    push   +000000172h
- 0000179C  FF 35 000001C3 R *	    push   hHole6
- 000017A2  E8 00000000 E   *	    call   SendMessageA
+ 00001658  FF 35 00000223 R *	    push   hNormalSilaghi
+ 0000165E  6A 00	   *	    push   +000000000h
+ 00001660  68 00000172	   *	    push   +000000172h
+ 00001665  FF 35 000001C3 R *	    push   hHole6
+ 0000166B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 000017A7  FF 35 00000223 R *	    push   hNormalSilaghi
- 000017AD  6A 00	   *	    push   +000000000h
- 000017AF  68 00000172	   *	    push   +000000172h
- 000017B4  FF 35 000001C7 R *	    push   hHole7
- 000017BA  E8 00000000 E   *	    call   SendMessageA
+ 00001670  FF 35 00000223 R *	    push   hNormalSilaghi
+ 00001676  6A 00	   *	    push   +000000000h
+ 00001678  68 00000172	   *	    push   +000000172h
+ 0000167D  FF 35 000001C7 R *	    push   hHole7
+ 00001683  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 000017BF  FF 35 00000223 R *	    push   hNormalSilaghi
- 000017C5  6A 00	   *	    push   +000000000h
- 000017C7  68 00000172	   *	    push   +000000172h
- 000017CC  FF 35 000001CB R *	    push   hHole8
- 000017D2  E8 00000000 E   *	    call   SendMessageA
+ 00001688  FF 35 00000223 R *	    push   hNormalSilaghi
+ 0000168E  6A 00	   *	    push   +000000000h
+ 00001690  68 00000172	   *	    push   +000000172h
+ 00001695  FF 35 000001CB R *	    push   hHole8
+ 0000169B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 000017D7  FF 35 00000223 R *	    push   hNormalSilaghi
- 000017DD  6A 00	   *	    push   +000000000h
- 000017DF  68 00000172	   *	    push   +000000172h
- 000017E4  FF 35 000001CF R *	    push   hHole9
- 000017EA  E8 00000000 E   *	    call   SendMessageA
+ 000016A0  FF 35 00000223 R *	    push   hNormalSilaghi
+ 000016A6  6A 00	   *	    push   +000000000h
+ 000016A8  68 00000172	   *	    push   +000000172h
+ 000016AD  FF 35 000001CF R *	    push   hHole9
+ 000016B3  E8 00000000 E   *	    call   SendMessageA
 				INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
- 000017EF  6A 00	   *	    push   +000000000h
- 000017F1  68 00000000 R   *	    push   OFFSET scoreRect
- 000017F6  FF 35 000001A7 R *	    push   hMainWnd
- 000017FC  E8 00000000 E   *	    call   InvalidateRect
+ 000016B8  6A 00	   *	    push   +000000000h
+ 000016BA  68 00000000 R   *	    push   OFFSET scoreRect
+ 000016BF  FF 35 000001A7 R *	    push   hMainWnd
+ 000016C5  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
- 00001801  6A 00	   *	    push   +000000000h
- 00001803  68 0000003E R   *	    push   OFFSET timerRect
- 00001808  FF 35 000001A7 R *	    push   hMainWnd
- 0000180E  E8 00000000 E   *	    call   InvalidateRect
+ 000016CA  6A 00	   *	    push   +000000000h
+ 000016CC  68 0000003E R   *	    push   OFFSET timerRect
+ 000016D1  FF 35 000001A7 R *	    push   hMainWnd
+ 000016D7  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00001813  6A 05	   *	    push   +000000005h
- 00001815  FF 35 000001A7 R *	    push   hMainWnd
- 0000181B  E8 00000000 E   *	    call   ShowWindow
+ 000016DC  6A 05	   *	    push   +000000005h
+ 000016DE  FF 35 000001A7 R *	    push   hMainWnd
+ 000016E4  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 00001820  FF 35 000001A7 R *	    push   hMainWnd
- 00001826  E8 00000000 E   *	    call   UpdateWindow
+ 000016E9  FF 35 000001A7 R *	    push   hMainWnd
+ 000016EF  E8 00000000 E   *	    call   UpdateWindow
 				ret
- 0000182B  58		   *	    pop    eax
- 0000182C  C3		   *	    ret    00000h
- 0000182D			CreateGame ENDP
- 0000182D			EndGame PROC
- 0000182D  C7 05 0000003A R	mov showScore, 0
+ 000016F4  58		   *	    pop    eax
+ 000016F5  C3		   *	    ret    00000h
+ 000016F6			CreateGame ENDP
+ 000016F6			EndGame PROC
+ 000016F6  C7 05 00000078 R	mov showTimer, 0
 	   00000000
-				INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
- 00001837  6A 00	   *	    push   +000000000h
- 00001839  68 00000000 R   *	    push   OFFSET scoreRect
- 0000183E  FF 35 000001A7 R *	    push   hMainWnd
- 00001844  E8 00000000 E   *	    call   InvalidateRect
-				INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
- 00001849  6A 00	   *	    push   +000000000h
- 0000184B  68 0000003E R   *	    push   OFFSET timerRect
- 00001850  FF 35 000001A7 R *	    push   hMainWnd
- 00001856  E8 00000000 E   *	    call   InvalidateRect
+ 00001700  C7 05 0000003A R	mov showScore, 0
+	   00000000
+				INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+ 0000170A  6A 00	   *	    push   +000000000h
+ 0000170C  6A 00	   *	    push   +000000000h
+ 0000170E  FF 35 000001A7 R *	    push   hMainWnd
+ 00001714  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE ShowWindow, hHole1, SW_HIDE
- 0000185B  6A 00	   *	    push   +000000000h
- 0000185D  FF 35 000001AF R *	    push   hHole1
- 00001863  E8 00000000 E   *	    call   ShowWindow
+ 00001719  6A 00	   *	    push   +000000000h
+ 0000171B  FF 35 000001AF R *	    push   hHole1
+ 00001721  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole2, SW_HIDE
- 00001868  6A 00	   *	    push   +000000000h
- 0000186A  FF 35 000001B3 R *	    push   hHole2
- 00001870  E8 00000000 E   *	    call   ShowWindow
+ 00001726  6A 00	   *	    push   +000000000h
+ 00001728  FF 35 000001B3 R *	    push   hHole2
+ 0000172E  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole3, SW_HIDE
- 00001875  6A 00	   *	    push   +000000000h
- 00001877  FF 35 000001B7 R *	    push   hHole3
- 0000187D  E8 00000000 E   *	    call   ShowWindow
+ 00001733  6A 00	   *	    push   +000000000h
+ 00001735  FF 35 000001B7 R *	    push   hHole3
+ 0000173B  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole4, SW_HIDE
- 00001882  6A 00	   *	    push   +000000000h
- 00001884  FF 35 000001BB R *	    push   hHole4
- 0000188A  E8 00000000 E   *	    call   ShowWindow
+ 00001740  6A 00	   *	    push   +000000000h
+ 00001742  FF 35 000001BB R *	    push   hHole4
+ 00001748  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole5, SW_HIDE
- 0000188F  6A 00	   *	    push   +000000000h
- 00001891  FF 35 000001BF R *	    push   hHole5
- 00001897  E8 00000000 E   *	    call   ShowWindow
+ 0000174D  6A 00	   *	    push   +000000000h
+ 0000174F  FF 35 000001BF R *	    push   hHole5
+ 00001755  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole6, SW_HIDE
- 0000189C  6A 00	   *	    push   +000000000h
- 0000189E  FF 35 000001C3 R *	    push   hHole6
- 000018A4  E8 00000000 E   *	    call   ShowWindow
+ 0000175A  6A 00	   *	    push   +000000000h
+ 0000175C  FF 35 000001C3 R *	    push   hHole6
+ 00001762  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole7, SW_HIDE
- 000018A9  6A 00	   *	    push   +000000000h
- 000018AB  FF 35 000001C7 R *	    push   hHole7
- 000018B1  E8 00000000 E   *	    call   ShowWindow
+ 00001767  6A 00	   *	    push   +000000000h
+ 00001769  FF 35 000001C7 R *	    push   hHole7
+ 0000176F  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole8, SW_HIDE
- 000018B6  6A 00	   *	    push   +000000000h
- 000018B8  FF 35 000001CB R *	    push   hHole8
- 000018BE  E8 00000000 E   *	    call   ShowWindow
+ 00001774  6A 00	   *	    push   +000000000h
+ 00001776  FF 35 000001CB R *	    push   hHole8
+ 0000177C  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole9, SW_HIDE
- 000018C3  6A 00	   *	    push   +000000000h
- 000018C5  FF 35 000001CF R *	    push   hHole9
- 000018CB  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hTIMER_GAME_COUNT, SW_HIDE
- 000018D0  6A 00	   *	    push   +000000000h
- 000018D2  FF 35 000001D7 R *	    push   hTIMER_GAME_COUNT
- 000018D8  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hTIMER_GAME_MESSAGE, SW_HIDE
- 000018DD  6A 00	   *	    push   +000000000h
- 000018DF  FF 35 000001E7 R *	    push   hTIMER_GAME_MESSAGE
- 000018E5  E8 00000000 E   *	    call   ShowWindow
+ 00001781  6A 00	   *	    push   +000000000h
+ 00001783  FF 35 000001CF R *	    push   hHole9
+ 00001789  E8 00000000 E   *	    call   ShowWindow
 				INVOKE KillTimer, hMainWnd, TIMER_GAME
- 000018EA  6A 0A	   *	    push   +00000000Ah
- 000018EC  FF 35 000001A7 R *	    push   hMainWnd
- 000018F2  E8 00000000 E   *	    call   KillTimer
+ 0000178E  6A 0A	   *	    push   +00000000Ah
+ 00001790  FF 35 000001A7 R *	    push   hMainWnd
+ 00001796  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 000018F7  6A 01	   *	    push   +000000001h
- 000018F9  FF 35 000001A7 R *	    push   hMainWnd
- 000018FF  E8 00000000 E   *	    call   KillTimer
+ 0000179B  6A 01	   *	    push   +000000001h
+ 0000179D  FF 35 000001A7 R *	    push   hMainWnd
+ 000017A3  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 00001904  6A 01	   *	    push   +000000001h
- 00001906  FF 35 000001A7 R *	    push   hMainWnd
- 0000190C  E8 00000000 E   *	    call   KillTimer
+ 000017A8  6A 01	   *	    push   +000000001h
+ 000017AA  FF 35 000001A7 R *	    push   hMainWnd
+ 000017B0  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2RETURN
- 00001911  6A 02	   *	    push   +000000002h
- 00001913  FF 35 000001A7 R *	    push   hMainWnd
- 00001919  E8 00000000 E   *	    call   KillTimer
+ 000017B5  6A 02	   *	    push   +000000002h
+ 000017B7  FF 35 000001A7 R *	    push   hMainWnd
+ 000017BD  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3RETURN
- 0000191E  6A 03	   *	    push   +000000003h
- 00001920  FF 35 000001A7 R *	    push   hMainWnd
- 00001926  E8 00000000 E   *	    call   KillTimer
+ 000017C2  6A 03	   *	    push   +000000003h
+ 000017C4  FF 35 000001A7 R *	    push   hMainWnd
+ 000017CA  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4RETURN
- 0000192B  6A 04	   *	    push   +000000004h
- 0000192D  FF 35 000001A7 R *	    push   hMainWnd
- 00001933  E8 00000000 E   *	    call   KillTimer
+ 000017CF  6A 04	   *	    push   +000000004h
+ 000017D1  FF 35 000001A7 R *	    push   hMainWnd
+ 000017D7  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5RETURN
- 00001938  6A 05	   *	    push   +000000005h
- 0000193A  FF 35 000001A7 R *	    push   hMainWnd
- 00001940  E8 00000000 E   *	    call   KillTimer
+ 000017DC  6A 05	   *	    push   +000000005h
+ 000017DE  FF 35 000001A7 R *	    push   hMainWnd
+ 000017E4  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6RETURN
- 00001945  6A 06	   *	    push   +000000006h
- 00001947  FF 35 000001A7 R *	    push   hMainWnd
- 0000194D  E8 00000000 E   *	    call   KillTimer
+ 000017E9  6A 06	   *	    push   +000000006h
+ 000017EB  FF 35 000001A7 R *	    push   hMainWnd
+ 000017F1  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7RETURN
- 00001952  6A 07	   *	    push   +000000007h
- 00001954  FF 35 000001A7 R *	    push   hMainWnd
- 0000195A  E8 00000000 E   *	    call   KillTimer
+ 000017F6  6A 07	   *	    push   +000000007h
+ 000017F8  FF 35 000001A7 R *	    push   hMainWnd
+ 000017FE  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8RETURN
- 0000195F  6A 08	   *	    push   +000000008h
- 00001961  FF 35 000001A7 R *	    push   hMainWnd
- 00001967  E8 00000000 E   *	    call   KillTimer
+ 00001803  6A 08	   *	    push   +000000008h
+ 00001805  FF 35 000001A7 R *	    push   hMainWnd
+ 0000180B  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9RETURN
- 0000196C  6A 09	   *	    push   +000000009h
- 0000196E  FF 35 000001A7 R *	    push   hMainWnd
- 00001974  E8 00000000 E   *	    call   KillTimer
+ 00001810  6A 09	   *	    push   +000000009h
+ 00001812  FF 35 000001A7 R *	    push   hMainWnd
+ 00001818  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1LEAVE
- 00001979  6A 0B	   *	    push   +00000000Bh
- 0000197B  FF 35 000001A7 R *	    push   hMainWnd
- 00001981  E8 00000000 E   *	    call   KillTimer
+ 0000181D  6A 0B	   *	    push   +00000000Bh
+ 0000181F  FF 35 000001A7 R *	    push   hMainWnd
+ 00001825  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2LEAVE
- 00001986  6A 0C	   *	    push   +00000000Ch
- 00001988  FF 35 000001A7 R *	    push   hMainWnd
- 0000198E  E8 00000000 E   *	    call   KillTimer
+ 0000182A  6A 0C	   *	    push   +00000000Ch
+ 0000182C  FF 35 000001A7 R *	    push   hMainWnd
+ 00001832  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3LEAVE
- 00001993  6A 0D	   *	    push   +00000000Dh
- 00001995  FF 35 000001A7 R *	    push   hMainWnd
- 0000199B  E8 00000000 E   *	    call   KillTimer
+ 00001837  6A 0D	   *	    push   +00000000Dh
+ 00001839  FF 35 000001A7 R *	    push   hMainWnd
+ 0000183F  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4LEAVE
- 000019A0  6A 0E	   *	    push   +00000000Eh
- 000019A2  FF 35 000001A7 R *	    push   hMainWnd
- 000019A8  E8 00000000 E   *	    call   KillTimer
+ 00001844  6A 0E	   *	    push   +00000000Eh
+ 00001846  FF 35 000001A7 R *	    push   hMainWnd
+ 0000184C  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5LEAVE
- 000019AD  6A 0F	   *	    push   +00000000Fh
- 000019AF  FF 35 000001A7 R *	    push   hMainWnd
- 000019B5  E8 00000000 E   *	    call   KillTimer
+ 00001851  6A 0F	   *	    push   +00000000Fh
+ 00001853  FF 35 000001A7 R *	    push   hMainWnd
+ 00001859  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
- 000019BA  6A 10	   *	    push   +000000010h
- 000019BC  FF 35 000001A7 R *	    push   hMainWnd
- 000019C2  E8 00000000 E   *	    call   KillTimer
+ 0000185E  6A 10	   *	    push   +000000010h
+ 00001860  FF 35 000001A7 R *	    push   hMainWnd
+ 00001866  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
- 000019C7  6A 11	   *	    push   +000000011h
- 000019C9  FF 35 000001A7 R *	    push   hMainWnd
- 000019CF  E8 00000000 E   *	    call   KillTimer
+ 0000186B  6A 11	   *	    push   +000000011h
+ 0000186D  FF 35 000001A7 R *	    push   hMainWnd
+ 00001873  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
- 000019D4  6A 12	   *	    push   +000000012h
- 000019D6  FF 35 000001A7 R *	    push   hMainWnd
- 000019DC  E8 00000000 E   *	    call   KillTimer
+ 00001878  6A 12	   *	    push   +000000012h
+ 0000187A  FF 35 000001A7 R *	    push   hMainWnd
+ 00001880  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
- 000019E1  6A 13	   *	    push   +000000013h
- 000019E3  FF 35 000001A7 R *	    push   hMainWnd
- 000019E9  E8 00000000 E   *	    call   KillTimer
- 000019EE  A0 00000233 R	mov al, score
+ 00001885  6A 13	   *	    push   +000000013h
+ 00001887  FF 35 000001A7 R *	    push   hMainWnd
+ 0000188D  E8 00000000 E   *	    call   KillTimer
+ 00001892  A0 00000233 R	mov al, score
 				.IF al > highScore
- 000019F3  3A 05 0000028A R *	    cmp    al, highScore
- 000019F9  76 05	   *	    jbe    @C0118
- 000019FB  A2 0000028A R	    mov highScore, al
+ 00001897  3A 05 0000028A R *	    cmp    al, highScore
+ 0000189D  76 05	   *	    jbe    @C0118
+ 0000189F  A2 0000028A R	    mov highScore, al
 				.ENDIF
- 00001A00		   *@C0118:
- 00001A00  C6 05 00000233 R	mov score, 0
+ 000018A4		   *@C0118:
+ 000018A4  C6 05 00000233 R	mov score, 0
 	   00
- 00001A07  C7 05 000001D3 R	mov TIMER_GAME_COUNT, 5
+ 000018AB  C7 05 000001D3 R	mov TIMER_GAME_COUNT, 5
 	   00000005
- 00001A11  C3			ret
- 00001A12			EndGame ENDP
- 00001A12			CreateStartMenu PROC
+ 000018B5  C3			ret
+ 000018B6			EndGame ENDP
+ 000018B6			CreateStartMenu PROC
 				invoke GetClientRect, hMainWnd, addr rc
- 00001A12  68 00000247 R   *	    push   OFFSET rc
- 00001A17  FF 35 000001A7 R *	    push   hMainWnd
- 00001A1D  E8 00000000 E   *	    call   GetClientRect
- 00001A22  A1 0000024F R	mov eax, rc.right
- 00001A27  D1 E8		shr eax, 1
- 00001A29  83 E8 32		sub eax, 50
- 00001A2C  A3 00000257 R	mov winWidth, eax
- 00001A31  A1 00000253 R	mov eax, rc.bottom
- 00001A36  D1 E8		shr eax, 1
- 00001A38  83 E8 32		sub eax, 50
- 00001A3B  A3 0000025B R	mov winHeight, eax
+ 000018B6  68 00000247 R   *	    push   OFFSET rc
+ 000018BB  FF 35 000001A7 R *	    push   hMainWnd
+ 000018C1  E8 00000000 E   *	    call   GetClientRect
+ 000018C6  A1 0000024F R	mov eax, rc.right
+ 000018CB  D1 E8		shr eax, 1
+ 000018CD  83 E8 32		sub eax, 50
+ 000018D0  A3 00000257 R	mov winWidth, eax
+ 000018D5  A1 00000253 R	mov eax, rc.bottom
+ 000018DA  D1 E8		shr eax, 1
+ 000018DC  83 E8 32		sub eax, 50
+ 000018DF  A3 0000025B R	mov winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR tempPlayButtonText,WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL
- 00001A40  6A 00	   *	    push   +000000000h
- 00001A42  FF 35 000001AB R *	    push   hInstance
- 00001A48  6A 64	   *	    push   +000000064h
- 00001A4A  FF 35 000001A7 R *	    push   hMainWnd
- 00001A50  6A 28	   *	    push   +000000028h
- 00001A52  6A 78	   *	    push   +000000078h
- 00001A54  FF 35 0000025B R *	    push   winHeight
- 00001A5A  FF 35 00000257 R *	    push   winWidth
- 00001A60  68 50000000	   *	    push   +050000000h
- 00001A65  68 00000084 R   *	    push   OFFSET tempPlayButtonText
- 00001A6A  68 00000089 R   *	    push   OFFSET buttonClass
- 00001A6F  6A 00	   *	    push   +000000000h
- 00001A71  E8 00000000 E   *	    call   CreateWindowExA
- 00001A76  A3 00000090 R	mov htempPlayButton, eax
- 00001A7B  81 2D 0000025B R	sub winHeight, 250
+ 000018E4  6A 00	   *	    push   +000000000h
+ 000018E6  FF 35 000001AB R *	    push   hInstance
+ 000018EC  6A 64	   *	    push   +000000064h
+ 000018EE  FF 35 000001A7 R *	    push   hMainWnd
+ 000018F4  6A 28	   *	    push   +000000028h
+ 000018F6  6A 78	   *	    push   +000000078h
+ 000018F8  FF 35 0000025B R *	    push   winHeight
+ 000018FE  FF 35 00000257 R *	    push   winWidth
+ 00001904  68 50000000	   *	    push   +050000000h
+ 00001909  68 00000084 R   *	    push   OFFSET tempPlayButtonText
+ 0000190E  68 00000089 R   *	    push   OFFSET buttonClass
+ 00001913  6A 00	   *	    push   +000000000h
+ 00001915  E8 00000000 E   *	    call   CreateWindowExA
+ 0000191A  A3 00000090 R	mov htempPlayButton, eax
+ 0000191F  81 2D 0000025B R	sub winHeight, 250
 	   000000FA
- 00001A85  83 2D 00000257 R	sub winWidth, 55
+ 00001929  83 2D 00000257 R	sub winWidth, 55
 	   37
 				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR tempGameTitle, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 45, hMainWnd, 50, hInstance, NULL
- 00001A8C  6A 00	   *	    push   +000000000h
- 00001A8E  FF 35 000001AB R *	    push   hInstance
- 00001A94  6A 32	   *	    push   +000000032h
- 00001A96  FF 35 000001A7 R *	    push   hMainWnd
- 00001A9C  6A 2D	   *	    push   +00000002Dh
- 00001A9E  68 0000012C	   *	    push   +00000012Ch
- 00001AA3  FF 35 0000025B R *	    push   winHeight
- 00001AA9  FF 35 00000257 R *	    push   winWidth
- 00001AAF  68 50000000	   *	    push   +050000000h
- 00001AB4  68 00000269 R   *	    push   OFFSET tempGameTitle
- 00001AB9  68 00000131 R   *	    push   OFFSET staticClass
- 00001ABE  6A 00	   *	    push   +000000000h
- 00001AC0  E8 00000000 E   *	    call   CreateWindowExA
- 00001AC5  A3 00000279 R	mov htempGameTitle, eax
- 00001ACA  83 05 0000025B R	add winHeight, 125
+ 00001930  6A 00	   *	    push   +000000000h
+ 00001932  FF 35 000001AB R *	    push   hInstance
+ 00001938  6A 32	   *	    push   +000000032h
+ 0000193A  FF 35 000001A7 R *	    push   hMainWnd
+ 00001940  6A 2D	   *	    push   +00000002Dh
+ 00001942  68 0000012C	   *	    push   +00000012Ch
+ 00001947  FF 35 0000025B R *	    push   winHeight
+ 0000194D  FF 35 00000257 R *	    push   winWidth
+ 00001953  68 50000000	   *	    push   +050000000h
+ 00001958  68 00000269 R   *	    push   OFFSET tempGameTitle
+ 0000195D  68 00000131 R   *	    push   OFFSET staticClass
+ 00001962  6A 00	   *	    push   +000000000h
+ 00001964  E8 00000000 E   *	    call   CreateWindowExA
+ 00001969  A3 00000279 R	mov htempGameTitle, eax
+ 0000196E  83 05 0000025B R	add winHeight, 125
 	   7D
- 00001AD1  83 05 00000257 R	add winWidth, 4
+ 00001975  83 05 00000257 R	add winWidth, 4
 	   04
 				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 35, hMainWnd, 50, hInstance, NULL
- 00001AD8  6A 00	   *	    push   +000000000h
- 00001ADA  FF 35 000001AB R *	    push   hInstance
- 00001AE0  6A 32	   *	    push   +000000032h
- 00001AE2  FF 35 000001A7 R *	    push   hMainWnd
- 00001AE8  6A 23	   *	    push   +000000023h
- 00001AEA  68 0000012C	   *	    push   +00000012Ch
- 00001AEF  FF 35 0000025B R *	    push   winHeight
- 00001AF5  FF 35 00000257 R *	    push   winWidth
- 00001AFB  68 50000000	   *	    push   +050000000h
- 00001B00  68 0000027D R   *	    push   OFFSET highScoreMessage
- 00001B05  68 00000131 R   *	    push   OFFSET staticClass
- 00001B0A  6A 00	   *	    push   +000000000h
- 00001B0C  E8 00000000 E   *	    call   CreateWindowExA
- 00001B11  A3 0000029B R	mov hhighScoreMessage, eax
- 00001B16  81 05 00000257 R	add winWidth, 170
+ 0000197C  6A 00	   *	    push   +000000000h
+ 0000197E  FF 35 000001AB R *	    push   hInstance
+ 00001984  6A 32	   *	    push   +000000032h
+ 00001986  FF 35 000001A7 R *	    push   hMainWnd
+ 0000198C  6A 23	   *	    push   +000000023h
+ 0000198E  68 0000012C	   *	    push   +00000012Ch
+ 00001993  FF 35 0000025B R *	    push   winHeight
+ 00001999  FF 35 00000257 R *	    push   winWidth
+ 0000199F  68 50000000	   *	    push   +050000000h
+ 000019A4  68 0000027D R   *	    push   OFFSET highScoreMessage
+ 000019A9  68 00000131 R   *	    push   OFFSET staticClass
+ 000019AE  6A 00	   *	    push   +000000000h
+ 000019B0  E8 00000000 E   *	    call   CreateWindowExA
+ 000019B5  A3 0000029B R	mov hhighScoreMessage, eax
+ 000019BA  81 05 00000257 R	add winWidth, 170
 	   000000AA
- 00001B20  83 05 0000025B R	add winHeight, 1
+ 000019C4  83 05 0000025B R	add winHeight, 1
 	   01
 				INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscore, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 88, 30, hMainWnd, 50, hInstance, NULL
- 00001B27  6A 00	   *	    push   +000000000h
- 00001B29  FF 35 000001AB R *	    push   hInstance
- 00001B2F  6A 32	   *	    push   +000000032h
- 00001B31  FF 35 000001A7 R *	    push   hMainWnd
- 00001B37  6A 1E	   *	    push   +00000001Eh
- 00001B39  6A 58	   *	    push   +000000058h
- 00001B3B  FF 35 0000025B R *	    push   winHeight
- 00001B41  FF 35 00000257 R *	    push   winWidth
- 00001B47  68 50000000	   *	    push   +050000000h
- 00001B4C  68 0000028A R   *	    push   OFFSET highScore
- 00001B51  68 00000131 R   *	    push   OFFSET staticClass
- 00001B56  6A 00	   *	    push   +000000000h
- 00001B58  E8 00000000 E   *	    call   CreateWindowExA
- 00001B5D  A3 00000297 R	mov hhighScore, eax
+ 000019CB  6A 00	   *	    push   +000000000h
+ 000019CD  FF 35 000001AB R *	    push   hInstance
+ 000019D3  6A 32	   *	    push   +000000032h
+ 000019D5  FF 35 000001A7 R *	    push   hMainWnd
+ 000019DB  6A 1E	   *	    push   +00000001Eh
+ 000019DD  6A 58	   *	    push   +000000058h
+ 000019DF  FF 35 0000025B R *	    push   winHeight
+ 000019E5  FF 35 00000257 R *	    push   winWidth
+ 000019EB  68 50000000	   *	    push   +050000000h
+ 000019F0  68 0000028A R   *	    push   OFFSET highScore
+ 000019F5  68 00000131 R   *	    push   OFFSET staticClass
+ 000019FA  6A 00	   *	    push   +000000000h
+ 000019FC  E8 00000000 E   *	    call   CreateWindowExA
+ 00001A01  A3 00000297 R	mov hhighScore, eax
 				INVOKE SendMessageA, hhighScore, WM_SETFONT, hFont, 1
- 00001B62  6A 01	   *	    push   +000000001h
- 00001B64  FF 35 00000265 R *	    push   hFont
- 00001B6A  6A 30	   *	    push   +000000030h
- 00001B6C  FF 35 00000297 R *	    push   hhighScore
- 00001B72  E8 00000000 E   *	    call   SendMessageA
+ 00001A06  6A 01	   *	    push   +000000001h
+ 00001A08  FF 35 00000265 R *	    push   hFont
+ 00001A0E  6A 30	   *	    push   +000000030h
+ 00001A10  FF 35 00000297 R *	    push   hhighScore
+ 00001A16  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
- 00001B77  6A 01	   *	    push   +000000001h
- 00001B79  FF 35 00000265 R *	    push   hFont
- 00001B7F  6A 30	   *	    push   +000000030h
- 00001B81  FF 35 00000279 R *	    push   htempGameTitle
- 00001B87  E8 00000000 E   *	    call   SendMessageA
+ 00001A1B  6A 01	   *	    push   +000000001h
+ 00001A1D  FF 35 00000265 R *	    push   hFont
+ 00001A23  6A 30	   *	    push   +000000030h
+ 00001A25  FF 35 00000279 R *	    push   htempGameTitle
+ 00001A2B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hhighScoreMessage, WM_SETFONT, hFont, 1
- 00001B8C  6A 01	   *	    push   +000000001h
- 00001B8E  FF 35 00000265 R *	    push   hFont
- 00001B94  6A 30	   *	    push   +000000030h
- 00001B96  FF 35 0000029B R *	    push   hhighScoreMessage
- 00001B9C  E8 00000000 E   *	    call   SendMessageA
+ 00001A30  6A 01	   *	    push   +000000001h
+ 00001A32  FF 35 00000265 R *	    push   hFont
+ 00001A38  6A 30	   *	    push   +000000030h
+ 00001A3A  FF 35 0000029B R *	    push   hhighScoreMessage
+ 00001A40  E8 00000000 E   *	    call   SendMessageA
 				INVOKE wsprintfA, ADDR highScoreText, ADDR scoreFormat, highScore
- 00001BA1  66| 6A 00	   *	    pushw  000h
- 00001BA4  A0 0000028A R   *	    mov    al, highScore
- 00001BA9  66| 0F B6 C0	   *	    movzx  ax, al
- 00001BAD  66| 50	   *	    push   ax
- 00001BAF  68 00000234 R   *	    push   OFFSET scoreFormat
- 00001BB4  68 0000028B R   *	    push   OFFSET highScoreText
- 00001BB9  E8 00000000 E   *	    call   wsprintfA
- 00001BBE  83 C4 0C	   *	    add    esp, 00000000Ch
+ 00001A45  66| 6A 00	   *	    pushw  000h
+ 00001A48  A0 0000028A R   *	    mov    al, highScore
+ 00001A4D  66| 0F B6 C0	   *	    movzx  ax, al
+ 00001A51  66| 50	   *	    push   ax
+ 00001A53  68 00000234 R   *	    push   OFFSET scoreFormat
+ 00001A58  68 0000028B R   *	    push   OFFSET highScoreText
+ 00001A5D  E8 00000000 E   *	    call   wsprintfA
+ 00001A62  83 C4 0C	   *	    add    esp, 00000000Ch
 				INVOKE SetWindowTextA, hhighScore, ADDR highscoreText
- 00001BC1  68 0000028B R   *	    push   OFFSET highScoreText
- 00001BC6  FF 35 00000297 R *	    push   hhighScore
- 00001BCC  E8 00000000 E   *	    call   SetWindowTextA
+ 00001A65  68 0000028B R   *	    push   OFFSET highScoreText
+ 00001A6A  FF 35 00000297 R *	    push   hhighScore
+ 00001A70  E8 00000000 E   *	    call   SetWindowTextA
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00001BD1  6A 05	   *	    push   +000000005h
- 00001BD3  FF 35 000001A7 R *	    push   hMainWnd
- 00001BD9  E8 00000000 E   *	    call   ShowWindow
+ 00001A75  6A 05	   *	    push   +000000005h
+ 00001A77  FF 35 000001A7 R *	    push   hMainWnd
+ 00001A7D  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 00001BDE  FF 35 000001A7 R *	    push   hMainWnd
- 00001BE4  E8 00000000 E   *	    call   UpdateWindow
- 00001BE9  C3			ret
- 00001BEA			CreateStartMenu ENDP
+ 00001A82  FF 35 000001A7 R *	    push   hMainWnd
+ 00001A88  E8 00000000 E   *	    call   UpdateWindow
+ 00001A8D  C3			ret
+ 00001A8E			CreateStartMenu ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 13:21:09
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 13:36:25
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -2830,7 +2754,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 0000029F DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00001BEA DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00001A8E DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -2845,9 +2769,9 @@ Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CreateCompatibleDC . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-CreateGame . . . . . . . . . . .	P Near	 00001455 _TEXT	Length= 000003D8 Public STDCALL
+CreateGame . . . . . . . . . . .	P Near	 0000131E _TEXT	Length= 000003D8 Public STDCALL
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-CreateStartMenu  . . . . . . . .	P Near	 00001A12 _TEXT	Length= 000001D8 Public STDCALL
+CreateStartMenu  . . . . . . . .	P Near	 000018B6 _TEXT	Length= 000001D8 Public STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DefWindowProcA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -2857,7 +2781,7 @@ DispatchMessageA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 DrawTextA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-EndGame  . . . . . . . . . . . .	P Near	 0000182D _TEXT	Length= 000001E5 Public STDCALL
+EndGame  . . . . . . . . . . . .	P Near	 000016F6 _TEXT	Length= 000001C0 Public STDCALL
 EndPaint . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -2910,10 +2834,10 @@ ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-RandomPicture  . . . . . . . . .	P Near	 00000D41 _TEXT	Length= 000004F1 Public STDCALL
+RandomPicture  . . . . . . . . .	P Near	 00000C1F _TEXT	Length= 000004F1 Public STDCALL
   holeNumber . . . . . . . . . .	DWord	 bp + 00000008
 RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-RandomTimer  . . . . . . . . . .	P Near	 00001232 _TEXT	Length= 00000016 Public STDCALL
+RandomTimer  . . . . . . . . . .	P Near	 00001110 _TEXT	Length= 00000016 Public STDCALL
 Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ReadChar . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ReadConsoleA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -2948,7 +2872,7 @@ SetWindowTextA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ShowWindow . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-StartGame  . . . . . . . . . . .	P Near	 00001248 _TEXT	Length= 0000020D Public STDCALL
+StartGame  . . . . . . . . . . .	P Near	 00001126 _TEXT	Length= 000001F8 Public STDCALL
 StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -2958,7 +2882,7 @@ Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 UpdateWindow . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-WinProc  . . . . . . . . . . . .	P Near	 00000148 _TEXT	Length= 00000BF9 Public STDCALL
+WinProc  . . . . . . . . . . . .	P Near	 00000148 _TEXT	Length= 00000AD7 Public STDCALL
   hWnd . . . . . . . . . . . . .	DWord	 bp + 00000008
   uMsg . . . . . . . . . . . . .	DWord	 bp + 0000000C
   wParam . . . . . . . . . . . .	DWord	 bp + 00000010

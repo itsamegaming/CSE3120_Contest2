@@ -66,6 +66,7 @@ silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 backgroundImage BYTE "assets/background.bmp",0
+
 hbackgroundImage DWORD ?
 backgroundSpot DWORD ?
 hbackgroundSpot DWORD ?
@@ -219,6 +220,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ENDIF
     .ENDIF
     .IF showScore != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR scoreRect
+        mov scoreRect.top, 30
+        mov scoreRect.bottom, 80
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
@@ -229,6 +233,12 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, oldFont
     .ENDIF
     .IF showTimer != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR timerRect
+        mov eax, timerRect.bottom
+        sub eax, 95
+        mov timerRect.top, eax
+        add eax, 50
+        mov timerRect.bottom, eax
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
@@ -270,8 +280,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole1, SW_HIDE
                 INVOKE RandomPicture, 1
                 INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
@@ -286,8 +295,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole2, SW_HIDE
                 INVOKE RandomPicture, 2
                 INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
@@ -302,8 +310,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole3, SW_HIDE
                 INVOKE RandomPicture, 3
                 INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
@@ -318,8 +325,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole4, SW_HIDE
                 INVOKE RandomPicture, 4
                 INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
@@ -334,8 +340,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole5, SW_HIDE
                 INVOKE RandomPicture, 5
                 INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
@@ -350,8 +355,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+               INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole6, SW_HIDE
                 INVOKE RandomPicture, 6
                 INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
@@ -366,8 +370,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole7, SW_HIDE
                 INVOKE RandomPicture, 7
                 INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
@@ -382,8 +385,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole8, SW_HIDE
                 INVOKE RandomPicture, 8
                 INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
@@ -398,8 +400,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ELSE
                     inc score
                 .ENDIF
-                INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-                INVOKE SetWindowTextA, hScore, ADDR scoreText
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
                 INVOKE ShowWindow, hHole9, SW_HIDE
                 INVOKE RandomPicture, 9
                 INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
@@ -500,8 +501,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
-            INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
-            INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
+            INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
             INVOKE KillTimer, hWnd, TIMER_GAME
             INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
             .IF TIMER_GAME_COUNT <= 0
@@ -621,9 +621,8 @@ RandomTimer PROC
 RandomTimer ENDP
 StartGame PROC
     mov showScore, 1
-    INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
     mov showTimer, 1
-    INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
+    INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
     INVOKE ShowWindow, hhighScore, SW_HIDE
@@ -725,9 +724,9 @@ INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
 EndGame PROC
+mov showTimer, 0
 mov showScore, 0
-INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
-INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
+INVOKE InvalidateRect, hMainWnd, NULL, FALSE
 INVOKE ShowWindow, hHole1, SW_HIDE
 INVOKE ShowWindow, hHole2, SW_HIDE
 INVOKE ShowWindow, hHole3, SW_HIDE
@@ -737,8 +736,6 @@ INVOKE ShowWindow, hHole6, SW_HIDE
 INVOKE ShowWindow, hHole7, SW_HIDE
 INVOKE ShowWindow, hHole8, SW_HIDE
 INVOKE ShowWindow, hHole9, SW_HIDE
-INVOKE ShowWindow, hTIMER_GAME_COUNT, SW_HIDE
-INVOKE ShowWindow, hTIMER_GAME_MESSAGE, SW_HIDE
 INVOKE KillTimer, hMainWnd, TIMER_GAME
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
