@@ -18,7 +18,6 @@ SetCursor PROTO STDCALL :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 .data
-BN_CLICKED equ 0
 BS_PUSHBUTTON equ 0h
 WM_TIMER EQU 0113h
 SW_HIDE EQU 0
@@ -39,7 +38,7 @@ hammer BYTE "assets/hammer_left_face.cur", 0
 hhamer DWORD ?
 staticClass BYTE "STATIC",0
 hBitmap DWORD ?
-WindowName  BYTE "ASM Windows App",0
+WindowName  BYTE "Whack A Silaghi",0
 className   BYTE "ASMWin",0
 MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
 	COLOR_WINDOW,NULL,className>
@@ -113,6 +112,11 @@ fontName BYTE "Arial",0
 hFont    DWORD ?
 tempGameTitle BYTE "Whack A Silaghi",0
 htempGameTitle DWORD ?
+highScoreMessage BYTE "High Score: ",0
+highScore BYTE 0
+highScoreText BYTE 12 DUP(?)
+hhighScore DWORD ?
+hhighScoreMessage DWORD ?
 .code 
 main proc
 call Randomize
@@ -134,7 +138,8 @@ INVOKE CreateWindowEx, 0, ADDR className,
 mov hMainWnd,eax
 INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
 mov hhamer, eax
-
+INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+mov hFont, eax
 Call CreateStartMenu
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
@@ -167,6 +172,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             and eax, 0FFFFh 
             .IF eax == ID_PLAY
                 INVOKE ShowWindow, htempPlayButton, SW_HIDE
+                INVOKE ShowWindow, htempGameTitle, SW_HIDE
                 call createGame
                 call startGame
             .ELSEIF eax == 1
@@ -623,8 +629,6 @@ mov hTIMER_GAME_MESSAGE, eax
 add winWidth, 145
 INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_COUNT, WS_CHILD OR WS_VISIBLE, winWidth, 651, 88, 30, hMainWnd, 50, hInstance, NULL
 mov hTIMER_GAME_COUNT, eax 
-INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
-mov hFont, eax
 INVOKE SendMessageA, hTIMER_GAME_MESSAGE, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
@@ -649,6 +653,11 @@ sub eax, 50
 mov winHeight, eax
 INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR tempPlayButtonText,WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL
 mov htempPlayButton, eax
+sub winHeight, 250
+sub winWidth, 55
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR tempGameTitle, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 45, hMainWnd, 50, hInstance, NULL
+mov htempGameTitle, eax
+INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
