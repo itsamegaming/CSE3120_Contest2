@@ -38,6 +38,12 @@ GamePaint STRUCT
     updateFlag  DWORD ?
     reserved    BYTE 32 DUP(?)
 GamePaint ENDS
+ScaleValue MACRO destination, original
+    mov eax, original
+    mul scaleNum
+    div scaleDen
+    mov destination, eax
+ENDM
 .data
 scoreRect RECT <600, 30, 780, 80>
 scoreDrawFormat BYTE "Score: %u",0
@@ -51,8 +57,11 @@ highScoreRect RECT <600, 90, 900, 140>
 highScoreDrawFormat BYTE "High Score: %u", 0
 highScoreDrawText   BYTE 32 DUP(0)
 showHighScore       DWORD 0
-titleRect RECT <600, 30, 780, 80>
 showTitle DWORD 0
+titleX DWORD ?
+titleY DWORD ?
+titleWidth DWORD ?
+titleHeight DWORD ?
 WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
@@ -308,7 +317,11 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .IF memoryDC != 0
                 INVOKE SelectObject, memoryDC, htitleImage
                 mov oldBitmap, eax
-                INVOKE TransparentBlt, ps.paintDC, 100, 50, 880, 490,memoryDC, 0, 0, 880, 490, 00000000h
+                ScaleValue titleX, 520
+                ScaleValue titleY, 50
+                ScaleValue titleWidth, 880
+                ScaleValue titleHeight, 490
+                INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
