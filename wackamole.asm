@@ -88,6 +88,13 @@ goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 backgroundImage BYTE "assets/background.bmp",0
 gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
 titleImage BYTE "assets/title.bmp", 0
+playButtonImage BYTE "assets/playButton.bmp", 0
+playButtonX DWORD ?
+playButtonY DWORD ?
+playButtonWidth DWORD ?
+playButtonHeight DWORD ?
+hplayButton DWORD ?
+showPlayButton BYTE 0
 fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
 hammer BYTE "assets/hammer_left_face.cur", 0
@@ -200,6 +207,8 @@ INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFIL
 mov hbackgroundImage, eax
 INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hTitleImage, eax
+INVOKE LoadImageA, NULL, ADDR playButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hplayButton, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
@@ -322,9 +331,20 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov titleX, eax
                 INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
             .ENDIF
-            INVOKE SelectObject, memoryDC, oldBitmap
-            INVOKE DeleteDC, memoryDC
-      .ENDIF
+            .IF showPlayButton != 0 && hPlayButton != 0
+                INVOKE CreateCompatibleDC, ps.paintDC
+                mov memoryDC, eax
+                .IF memoryDC != 0
+                    INVOKE SelectObject, memoryDC, hplayButton
+                    mov oldBitmap, eax
+                    ScaleValue playButtonY, 620
+                    ScaleValue playButtonWidth, 270
+                    ScaleValue playButtonHeight, 110
+                .ENDIF
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
+            .ENDIF
+        .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
