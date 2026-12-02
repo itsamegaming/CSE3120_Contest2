@@ -194,6 +194,9 @@ highScoreHeight DWORD ?
 scaleNum DWORD ?
 scaleDen DWORD ?
 scaledFontSize DWORD ?
+holeSize   DWORD ?
+holeGapX   DWORD ?
+holeGapY   DWORD ?
 .code 
 main proc
 call Randomize
@@ -823,46 +826,54 @@ StartGame PROC
     ret
 StartGame ENDP
 CreateGame PROC uses eax 
-invoke GetClientRect, hMainWnd, addr rc
+ScaleValue holeSize, 175
+ScaleValue holeGapX, 150
+ScaleValue holeGapY, 200
+.IF holeSize == 0
+    mov holeSize, 1
+.ENDIF
+INVOKE GetClientRect, hMainWnd, ADDR rc
+mov ecx, holeSize
+shr ecx, 1
 mov eax, rc.right
 shr eax, 1
-sub eax, 50
+sub eax, ecx
 mov winWidth, eax
 mov eax, rc.bottom
 shr eax, 1
-sub eax, 50
+sub eax, ecx
 mov winHeight, eax
-INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
 mov hNormalSilaghi, eax
-INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
 mov hGoodSilaghi, eax
-INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
 mov hBadSilaghi, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 5, hInstance, NULL
 mov hHole5, eax
 sub winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 2, hInstance, NULL
 mov hHole2, eax
 sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 1, hInstance, NULL
 mov hHole1, eax
 add winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 4, hInstance, NULL
 mov hHole4, eax
 add winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 7, hInstance, NULL
 mov hHole7, eax
 add winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 8, hInstance, NULL
 mov hHole8, eax
 add winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 9, hInstance, NULL
 mov hHole9, eax
 sub winHeight, 200 
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 6, hInstance, NULL
 mov hHole6, eax
 sub winHeight, 200 
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 3, hInstance, NULL
 mov hHole3, eax
 INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
 INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
