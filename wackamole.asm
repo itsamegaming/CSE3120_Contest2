@@ -358,6 +358,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov titleX, eax
                 INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
             .ENDIF
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+        
             .IF showPlayButton != 0 && hPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
@@ -771,7 +774,10 @@ RandomTimer ENDP
 StartGame PROC
     mov showScore, 1
     mov showTimer, 1
+    mov showPlayButton, 0
     mov showHighScore, 0
+    mov showTitle, 0
+    mov showhowtoPlayButton, 0
     INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
@@ -919,6 +925,7 @@ mov showPlayButton, 1
 mov showHighScore, 1
 mov showTitle, 1
 mov showhowtoPlayButton, 1
+INVOKE InvalidateRect, hMainWnd, NULL, FALSE
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
