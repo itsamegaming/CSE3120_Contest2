@@ -25,6 +25,7 @@ BitBlt             PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,
 SetBkMode          PROTO :DWORD, :DWORD
 DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
+AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -47,6 +48,7 @@ showTimer       DWORD 0
 WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
+FR_PRIVATE EQU 0010h
 WS_CLIPCHILDREN EQU 02000000h
 WS_CLIPSIBLINGS EQU 04000000h
 BS_PUSHBUTTON equ 0h
@@ -66,7 +68,8 @@ silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 backgroundImage BYTE "assets/background.bmp",0
-
+gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
+fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
 backgroundSpot DWORD ?
 hbackgroundSpot DWORD ?
@@ -144,7 +147,6 @@ hScoreMessage DWORD ?
 rc RECT <>
 winWidth  DWORD ?
 winHeight DWORD ?
-fontName BYTE "Arial",0
 hFont    DWORD ?
 tempGameTitle BYTE "Whack A Silaghi",0
 htempGameTitle DWORD ?
@@ -183,7 +185,8 @@ mov winHeight, eax
 mov backgroundHeight, eax
 INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,backgroundWidth, backgroundHeight, LR_LOADFROMFILE
 mov hbackgroundImage, eax
-INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
+INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
 Call CreateStartMenu
 Message_Loop:
@@ -248,6 +251,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR timerRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
+    .IF show
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
