@@ -23,12 +23,20 @@ SelectObject       PROTO :DWORD, :DWORD
 DeleteDC           PROTO :DWORD
 BitBlt             PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SetBkMode          PROTO :DWORD, :DWORD
-SetTextColor       PROTO :DWORD, :DWORD
 DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
+GamePaint STRUCT
+    paintDC     DWORD ?
+    eraseFlag   DWORD ?
+    paintArea   RECT <>
+    restoreFlag DWORD ?
+    updateFlag  DWORD ?
+    reserved    BYTE 32 DUP(?)
+GamePaint ENDS
 .data
+WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
 WS_CLIPCHILDREN EQU 02000000h
@@ -157,12 +165,14 @@ INVOKE CreateWindowEx, 0, ADDR className,
 mov hMainWnd,eax
 INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
 mov hhamer, eax
-invoke GetClientRect, hMainWnd, addr rc
+INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
 mov winWidth, eax
+mov backgroundWidth, eax
 mov eax, rc.bottom
 mov winHeight, eax
-INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP, winWidth, winHeight, LR_LOADFROMFILE
+mov backgroundHeight, eax
+INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,backgroundWidth, backgroundHeight, LR_LOADFROMFILE
 mov hbackgroundImage, eax
 INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR WS_CLIPSIBLINGS, 0, 0, winWidth, WinHeight, hMainWnd, 5, hInstance, NULL
 mov hbackgroundSpot, eax
@@ -181,9 +191,15 @@ Exit_Program:
 INVOKE ExitProcess,0
 main endp
 WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+    LOCAL ps:GamePaint
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
+    .ELSEIF uMsg == WM_PAINT
+        INVOKE BeginPaint, hWnd, ADDR ps
+        INVOKE EndPaint, hWnd, ADDR ps
+        xor eax, eax
+        ret
     .ELSEIF uMsg == WM_SETCURSOR
         mov eax, lParam
         and eax, 0FFFFH
