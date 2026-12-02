@@ -269,6 +269,14 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         mov highScoreRect.top, eax
         add eax, 50
         mov highScoreRect.bottom, eax
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+        INVOKE SetBkMode, ps.paintDC, 1
+        movzx eax, highScore
+        INVOKE wsprintfA, ADDR highScoreDrawText, ADDR highScoreDrawFormat, eax
+        INVOKE DrawTextA, ps.paintDC, ADDR highScoreDrawText, -1,
+        ADDR highScoreRect, 0020h
+        INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
@@ -644,6 +652,7 @@ RandomTimer ENDP
 StartGame PROC
     mov showScore, 1
     mov showTimer, 1
+    mov showHighScore, 0
     INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
@@ -787,6 +796,7 @@ mov TIMER_GAME_COUNT, 5
 ret
 EndGame ENDP
 CreateStartMenu PROC
+mov showHighScore, 1
 invoke GetClientRect, hMainWnd, addr rc
 mov eax, rc.right
 shr eax, 1
@@ -804,17 +814,7 @@ INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR tempGameTitle, WS_CHILD OR WS_V
 mov htempGameTitle, eax
 add winHeight, 125
 add winWidth, 4
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 35, hMainWnd, 50, hInstance, NULL
-mov hhighScoreMessage, eax
-add winWidth, 170
-add winHeight, 1
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscore, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 88, 30, hMainWnd, 50, hInstance, NULL
-mov hhighScore, eax
-INVOKE SendMessageA, hhighScore, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
-INVOKE SendMessageA, hhighScoreMessage, WM_SETFONT, hFont, 1
-INVOKE wsprintfA, ADDR highScoreText, ADDR scoreFormat, highScore
-INVOKE SetWindowTextA, hhighScore, ADDR highscoreText
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
