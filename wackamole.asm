@@ -18,6 +18,8 @@ SetCursor PROTO STDCALL :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 .data
+BN_CLICKED equ 0
+BS_PUSHBUTTON equ 0h
 WM_TIMER EQU 0113h
 SW_HIDE EQU 0
 SW_SHOW EQU 5
@@ -130,8 +132,7 @@ INVOKE CreateWindowEx, 0, ADDR className,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
-call CreateGame
-Call StartGame
+Call CreateStartMenu
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
 	.IF eax == 0
@@ -161,7 +162,11 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .IF ax == STN_CLICKED
             mov eax, wParam
             and eax, 0FFFFh 
-            .IF eax == 1
+            .IF eax == ID_PLAY
+                INVOKE ShowWindow, htempPlayButton, SW_HIDE
+                call createGame
+                call startGame
+            .ELSEIF eax == 1
                 .IF hole1Type == TYPE_EVIL
                     .IF score > 0
                         dec score
@@ -307,9 +312,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
             .ENDIF
             xor eax, eax
-        .ELSEIF ax == BN_CLICKED
-            
-
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
         .IF wParam == TIMER_HOLE1RETURN
@@ -634,7 +636,7 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
-CreateMenu PROC
+CreateStartMenu PROC
 invoke GetClientRect, hMainWnd, addr rc
 mov eax, rc.right
 shr eax, 1
@@ -644,7 +646,10 @@ mov eax, rc.bottom
 shr eax, 1
 sub eax, 50
 mov winHeight, eax
-INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR playText,
-WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL=
+INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR tempPlayButtonText,WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL
 mov htempPlayButton, eax
+INVOKE ShowWindow, hMainWnd, SW_SHOW
+INVOKE UpdateWindow, hMainWnd
+ret
+CreateStartMenu ENDP
 end main
