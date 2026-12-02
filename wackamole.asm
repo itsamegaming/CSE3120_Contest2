@@ -224,8 +224,6 @@ mov hplayButton, eax
 INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hhowtoplayButton, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
-INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
-mov hFont, eax
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
 imul eax, 1080
@@ -240,6 +238,14 @@ imul edx, 1920
     mov scaleNum, eax
     mov scaleDen, 1080
 .ENDIF
+ScaleValue scaledFontSize, 80
+.IF scaledFontSize == 0
+    mov scaledFontSize, 1
+.ENDIF
+mov eax, scaledFontSize
+neg eax
+INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+mov hFont, eax
 Call CreateStartMenu
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
@@ -308,8 +314,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     .IF showHighScore != 0 && hFont != 0
        INVOKE GetClientRect, hWnd, ADDR highScoreRect
-        ScaleValue highScoreRect.top, 600
-        ScaleValue highScoreRect.bottom, 660
+        ScaleValue highScoreRect.top, 580
+        ScaleValue highScoreRect.bottom, 640
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
