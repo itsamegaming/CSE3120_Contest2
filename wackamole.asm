@@ -7,6 +7,7 @@ INCLUDE Irvine32.inc
 INCLUDE GraphWin.inc
 INCLUDELIB User32.lib
 INCLUDELIB Gdi32.lib
+INCLUDELIB Msimg32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
@@ -26,6 +27,7 @@ SetBkMode          PROTO :DWORD, :DWORD
 DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
 AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
+TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -163,6 +165,8 @@ highScore BYTE 0
 highScoreText BYTE 12 DUP(?)
 hhighScore DWORD ?
 hhighScoreMessage DWORD ?
+scaleNum DWORD ?
+scaleDen DWORD ?
 .code 
 main proc
 call Randomize
@@ -198,6 +202,20 @@ mov hTitleImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE CreateFontA, -40, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
+INVOKE GetClientRect, hMainWnd, ADDR rc
+mov eax, rc.right
+imul eax, 1080
+mov edx, rc.bottom
+imul edx, 1920
+.IF eax <= edx
+    mov eax, rc.right
+    mov scaleNum, eax
+    mov scaleDen, 1920
+.ELSE
+    mov eax, rc.bottom
+    mov scaleNum, eax
+    mov scaleDen, 1080
+.ENDIF
 Call CreateStartMenu
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
@@ -290,7 +308,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .IF memoryDC != 0
                 INVOKE SelectObject, memoryDC, htitleImage
                 mov oldBitmap, eax
-                INVOKE BitBlt, ps.paintDC, 300, 45,880, 490, memoryDC, 0, 0, 00CC0020h
+                INVOKE TransparentBlt, ps.paintDC, 100, 50, 880, 490,memoryDC, 0, 0, 880, 490, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
