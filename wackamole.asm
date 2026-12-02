@@ -548,6 +548,15 @@ StartGame PROC
     INVOKE ShowWindow, hHole7, SW_HIDE
     INVOKE ShowWindow, hHole8, SW_HIDE
     INVOKE ShowWindow, hHole9, SW_HIDE
+    mov hole1Type, TYPE_NORMAL
+    mov hole2Type, TYPE_NORMAL
+    mov hole3Type, TYPE_NORMAL
+    mov hole4Type, TYPE_NORMAL
+    mov hole5Type, TYPE_NORMAL
+    mov hole6Type, TYPE_NORMAL
+    mov hole7Type, TYPE_NORMAL
+    mov hole8Type, TYPE_NORMAL
+    mov hole9Type, TYPE_NORMAL
     call RandomTimer
     INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
     call RandomTimer
