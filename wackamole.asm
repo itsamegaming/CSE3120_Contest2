@@ -45,6 +45,10 @@ timerRect RECT <600, 90, 900, 140>
 timerDrawFormat BYTE "Timer: %u", 0
 timerDrawText   BYTE 32 DUP(0)
 showTimer       DWORD 0
+highScoreRect RECT <600, 90, 900, 140>
+highScoreDrawFormat BYTE "High Score: %u", 0
+highScoreDrawText   BYTE 32 DUP(0)
+showHighScore       DWORD 0
 WM_PAINT EQU 000Fh
 backgroundWidth  DWORD 0
 backgroundHeight DWORD 0
@@ -251,7 +255,21 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR timerRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
-    .IF show
+    .IF showHighScore != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR highScoreRect
+        mov eax, highScoreRect.right
+        shr eax, 1
+        sub eax, 101
+        mov highScoreRect.left, eax
+        add eax, 400
+        mov highScoreRect.right, eax
+        mov eax, highScoreRect.bottom
+        shr eax, 1
+        sub eax, 175
+        mov highScoreRect.top, eax
+        add eax, 50
+        mov highScoreRect.bottom, eax
+    .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
