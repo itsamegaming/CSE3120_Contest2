@@ -307,6 +307,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
             .ENDIF
             xor eax, eax
+        .ELSEIF ax == BN_CLICKED
+            
+
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
         .IF wParam == TIMER_HOLE1RETURN
@@ -552,8 +555,8 @@ StartGame PROC
     INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
     ret
 StartGame ENDP
-CreateGame PROC
-    invoke GetClientRect, hMainWnd, addr rc
+CreateGame PROC uses eax 
+invoke GetClientRect, hMainWnd, addr rc
 mov eax, rc.right
 shr eax, 1
 sub eax, 50
@@ -631,4 +634,17 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
+CreateMenu PROC
+invoke GetClientRect, hMainWnd, addr rc
+mov eax, rc.right
+shr eax, 1
+sub eax, 50
+mov winWidth, eax
+mov eax, rc.bottom
+shr eax, 1
+sub eax, 50
+mov winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR playText,
+WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL=
+mov htempPlayButton, eax
 end main
