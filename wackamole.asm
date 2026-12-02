@@ -95,12 +95,13 @@ playButtonY DWORD ?
 playButtonWidth DWORD ?
 playButtonHeight DWORD ?
 hplayButton DWORD ?
-hotoplayButtonX DWORD ?
+showPlayButton BYTE 0
+howtoplayButtonX DWORD ?
 howtoplayButtonY DWORD ?
 howtoplayButtonWidth DWORD ?
 howtoplayButtonHeight DWORD ?
 hhowtoplayButton DWORD ?
-showPlayButton BYTE 0
+showhowtoPlayButton BYTE 0
 fontName BYTE "Pixelfont", 0
 hbackgroundImage DWORD ?
 hammer BYTE "assets/hammer_left_face.cur", 0
@@ -354,6 +355,20 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     shr eax, 1
                     mov playButtonX, eax
                     INVOKE TransparentBlt, ps.paintDC, playButtonX, playButtonY, playButtonWidth, playButtonHeight,memoryDC, 0, 0, 270, 110, 00000000h
+                .ENDIF
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
+            .ENDIF
+            .IF showhowtoPlayButton != 0 && hPlayButton != 0
+                INVOKE CreateCompatibleDC, ps.paintDC
+                mov memoryDC, eax
+                .IF memoryDC != 0
+                    INVOKE SelectObject, memoryDC, hhowtoplayButton
+                    mov oldBitmap, eax
+                    ScaleValue howtoplayButtonY, 760
+                    ScaleValue howtoplayButtonWidth, 450
+                    ScaleValue howtoplayButtonHeight, 110
+                    INVOKE TransparentBlt, ps.paintDC, howtoplayButtonX, howtoplayButtonY, howtoplayButtonWidth, howtoplayButtonHeight,memoryDC, 0, 0, 450, 110, 00000000h
                 .ENDIF
                 INVOKE SelectObject, memoryDC, oldBitmap
                 INVOKE DeleteDC, memoryDC
@@ -880,19 +895,7 @@ CreateStartMenu PROC
 mov showPlayButton, 1
 mov showHighScore, 1
 mov showTitle, 1
-invoke GetClientRect, hMainWnd, addr rc
-mov eax, rc.right
-shr eax, 1
-sub eax, 50
-mov winWidth, eax
-mov eax, rc.bottom
-shr eax, 1
-sub eax, 50
-mov winHeight, eax
-INVOKE CreateWindowEx, 0, ADDR buttonClass, ADDR tempPlayButtonText,WS_CHILD OR WS_VISIBLE OR BS_PUSHBUTTON,winWidth, winHeight, 120, 40,hMainWnd, ID_PLAY, hInstance, NULL
-mov htempPlayButton, eax
-sub winHeight, 250
-sub winWidth, 55
+mov showhowtoPlayButton, 1
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
