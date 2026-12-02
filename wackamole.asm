@@ -537,6 +537,8 @@ RandomTimer ENDP
 StartGame PROC
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
+    INVOKE ShowWindow, hhighScore, SW_HIDE
+    INVOKE ShowWindow, hhighScoreMessage, SW_HIDE
     INVOKE ShowWindow, hHole1, SW_HIDE
     INVOKE ShowWindow, hHole2, SW_HIDE
     INVOKE ShowWindow, hHole3, SW_HIDE
@@ -676,6 +678,10 @@ INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
+mov al, score
+.IF al > highScore
+    mov highScore, al
+.ENDIF
 mov score, 0
 mov TIMER_GAME_COUNT, 5
 ret
@@ -696,7 +702,19 @@ sub winHeight, 250
 sub winWidth, 55
 INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR tempGameTitle, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 45, hMainWnd, 50, hInstance, NULL
 mov htempGameTitle, eax
+add winHeight, 125
+add winWidth, 4
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 300, 35, hMainWnd, 50, hInstance, NULL
+mov hhighScoreMessage, eax
+add winWidth, 170
+add winHeight, 1
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR highscore, WS_CHILD OR WS_VISIBLE, winWidth, winHeight, 88, 30, hMainWnd, 50, hInstance, NULL
+mov hhighScore, eax
+INVOKE SendMessageA, hhighScore, WM_SETFONT, hFont, 1
 INVOKE SendMessageA, htempGameTitle, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hhighScoreMessage, WM_SETFONT, hFont, 1
+INVOKE wsprintfA, ADDR highScoreText, ADDR scoreFormat, highScore
+INVOKE SetWindowTextA, hhighScore, ADDR highscoreText
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
