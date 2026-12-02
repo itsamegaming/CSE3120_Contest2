@@ -26,6 +26,10 @@ STN_CLICKED EQU 0
 SS_NOTIFY EQU 0100h
 WM_SETFONT EQU 0030h
 WM_SETCURSOR EQU 0020h
+tempPlayButtonText BYTE "PLAY", 0
+buttonClass BYTE "Button", 0
+htempPlayButton DWORD ?
+ID_PLAY EQU 100
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
@@ -105,6 +109,8 @@ winWidth  DWORD ?
 winHeight DWORD ?
 fontName BYTE "Arial",0
 hFont    DWORD ?
+tempGameTitle BYTE "Whack A Silaghi",0
+htempGameTitle DWORD ?
 .code 
 main proc
 call Randomize
@@ -124,83 +130,7 @@ INVOKE CreateWindowEx, 0, ADDR className,
 	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
 mov hMainWnd,eax
-invoke GetClientRect, hMainWnd, addr rc
-mov eax, rc.right
-shr eax, 1
-sub eax, 50
-mov winWidth, eax
-mov eax, rc.bottom
-shr eax, 1
-sub eax, 50
-mov winHeight, eax
-INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
-mov hhamer, eax
-INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hNormalSilaghi, eax
-INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hGoodSilaghi, eax
-INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
-mov hBadSilaghi, eax
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
-mov hHole5, eax
-sub winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
-mov hHole2, eax
-sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
-mov hHole1, eax
-add winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
-mov hHole4, eax
-add winHeight, 200
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
-mov hHole7, eax
-add winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
-mov hHole8, eax
-add winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
-mov hHole9, eax
-sub winHeight, 200 
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
-mov hHole6, eax
-sub winHeight, 200 
-INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
-mov hHole3, eax
-INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
-sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 88, 30, hMainWnd, 50, hInstance, NULL
-mov hScoreMessage, eax
-add winWidth, 95
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR score, WS_CHILD OR WS_VISIBLE, winWidth, 22, 88, 30, hMainWnd, 50, hInstance, NULL
-mov hScore, eax
-sub winWidth, 150
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_MESSAGE, WS_CHILD OR WS_VISIBLE, winWidth, 650, 200, 100, hMainWnd, 50, hInstance, NULL
-mov hTIMER_GAME_MESSAGE, eax
-add winWidth, 145
-INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_COUNT, WS_CHILD OR WS_VISIBLE, winWidth, 651, 88, 30, hMainWnd, 50, hInstance, NULL
-mov hTIMER_GAME_COUNT, eax 
-INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
-mov hFont, eax
-INVOKE SendMessageA, hTIMER_GAME_MESSAGE, WM_SETFONT, hFont, 1
-INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
-INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
-INVOKE SendMessageA, hTIMER_GAME_COUNT,WM_SETFONT, hFont, 1
-INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
-INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
-INVOKE SetWindowTextA, hScore, ADDR scoreText
-INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
-INVOKE ShowWindow, hMainWnd, SW_SHOW
-INVOKE UpdateWindow, hMainWnd
-INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
+call CreateGame
 Call StartGame
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
@@ -619,6 +549,86 @@ StartGame PROC
     INVOKE SetTimer, hMainWnd, TIMER_HOLE8RETURN, eax, NULL
     call RandomTimer
     INVOKE SetTimer, hMainWnd, TIMER_HOLE9RETURN, eax, NULL
+    INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
     ret
 StartGame ENDP
+CreateGame PROC
+    invoke GetClientRect, hMainWnd, addr rc
+mov eax, rc.right
+shr eax, 1
+sub eax, 50
+mov winWidth, eax
+mov eax, rc.bottom
+shr eax, 1
+sub eax, 50
+mov winHeight, eax
+INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
+mov hhamer, eax
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+mov hNormalSilaghi, eax
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+mov hGoodSilaghi, eax
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, 100, 100, LR_LOADFROMFILE
+mov hBadSilaghi, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 5, hInstance, NULL
+mov hHole5, eax
+sub winHeight, 200
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 2, hInstance, NULL
+mov hHole2, eax
+sub winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 1, hInstance, NULL
+mov hHole1, eax
+add winHeight, 200
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 4, hInstance, NULL
+mov hHole4, eax
+add winHeight, 200
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 7, hInstance, NULL
+mov hHole7, eax
+add winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 8, hInstance, NULL
+mov hHole8, eax
+add winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 9, hInstance, NULL
+mov hHole9, eax
+sub winHeight, 200 
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 6, hInstance, NULL
+mov hHole6, eax
+sub winHeight, 200 
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, 100, 100, hMainWnd, 3, hInstance, NULL
+mov hHole3, eax
+INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+sub winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR scoreMessage, WS_CHILD OR WS_VISIBLE, winWidth, 20, 88, 30, hMainWnd, 50, hInstance, NULL
+mov hScoreMessage, eax
+add winWidth, 95
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR score, WS_CHILD OR WS_VISIBLE, winWidth, 22, 88, 30, hMainWnd, 50, hInstance, NULL
+mov hScore, eax
+sub winWidth, 150
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_MESSAGE, WS_CHILD OR WS_VISIBLE, winWidth, 650, 200, 100, hMainWnd, 50, hInstance, NULL
+mov hTIMER_GAME_MESSAGE, eax
+add winWidth, 145
+INVOKE CreateWindowEx, 0, ADDR staticClass, ADDR TIMER_GAME_COUNT, WS_CHILD OR WS_VISIBLE, winWidth, 651, 88, 30, hMainWnd, 50, hInstance, NULL
+mov hTIMER_GAME_COUNT, eax 
+INVOKE CreateFontA, -32, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+mov hFont, eax
+INVOKE SendMessageA, hTIMER_GAME_MESSAGE, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hScoreMessage, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hScore, WM_SETFONT, hFont, 1
+INVOKE SendMessageA, hTIMER_GAME_COUNT,WM_SETFONT, hFont, 1
+INVOKE wsprintfA, ADDR scoreText, ADDR scoreFormat, score
+INVOKE wsprintfA, ADDR TIMER_GAME_COUNT_TEXT, ADDR scoreFormat, TIMER_GAME_COUNT
+INVOKE SetWindowTextA, hScore, ADDR scoreText
+INVOKE SetWindowTextA, hTIMER_GAME_COUNT, ADDR TIMER_GAME_COUNT_TEXT
+INVOKE ShowWindow, hMainWnd, SW_SHOW
+INVOKE UpdateWindow, hMainWnd
+ret
+CreateGame ENDP
 end main
