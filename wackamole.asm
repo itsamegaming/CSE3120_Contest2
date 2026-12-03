@@ -102,6 +102,7 @@ PlaySoundEffect PROTO,pVoices:DWORD, voiceCount:DWORD,pSamples:DWORD, audioBytes
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 ParseWavSound PROTO,pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
+;paint information laid out like the 32 bit Windows PAINTSTRUCT
 GamePaint STRUCT
     paintDC     DWORD ?
     eraseFlag   DWORD ?
@@ -110,12 +111,14 @@ GamePaint STRUCT
     updateFlag  DWORD ?
     reserved    BYTE 32 DUP(?)
 GamePaint ENDS
+;scales a design value using the current window scale. Changes eax and edx
 ScaleValue MACRO destination, original
     mov eax, original
     mul scaleNum
     div scaleDen
     mov destination, eax
 ENDM
+;wav format layout matching WAVEFORMATEX. Packing 1 keeps it 18 bytes
 HitWaveFormat STRUCT 1
     formatTag       WORD 0
     channels        WORD 0
@@ -125,6 +128,7 @@ HitWaveFormat STRUCT 1
     bitsPerSample   WORD 0
     extraSize       WORD 0
 HitWaveFormat ENDS
+;audio buffer description passed to SubmitSourceBuffer. The samples themselves are stored separately
 HitAudioBuffer STRUCT 4
     audioFlags DWORD 40h
     audioBytes DWORD 0
@@ -136,11 +140,13 @@ HitAudioBuffer STRUCT 4
     loopCount DWORD 0
     pContext DWORD 0
 HitAudioBuffer ENDS
+;voice state returned by GetState. buffersQueued is used to find a free voice
 HitVoiceState STRUCT 4
     pCurrentContext DWORD 0
     buffersQueued DWORD 0
     samplesPlayed QWORD 0
 HitVoiceState ENDS
+;assets, handles, flags and game variables
 .data
 backPressedImage BYTE "assets/backButtonPressed.bmp", 0
 hBackPressedImage DWORD 0
@@ -204,6 +210,7 @@ tempPlayButtonText BYTE "PLAY", 0
 buttonClass BYTE "Button", 0
 htempPlayButton DWORD ?
 ID_PLAY EQU 100
+;asset filenames. Each one ends in 0 so Windows knows where the name stops
 silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
@@ -291,6 +298,7 @@ LR_LOADFROMFILE EQU 0010h
 WS_CHILD EQU 40000000h
 STM_SETIMAGE EQU 0172h
 SS_BITMAP EQU 0Eh
+;handles for the nine clickable silaghi controls, numbered left to right and top to bottom
 hHole1 DWORD ?
 hHole2 DWORD ?
 hHole3 DWORD ?
@@ -300,6 +308,7 @@ hHole6 DWORD ?
 hHole7 DWORD ?
 hHole8 DWORD ?
 hHole9 DWORD ?
+;timer ids 1 through 9 make each hidden target return
 TIMER_HOLE1RETURN EQU 1
 TIMER_HOLE2RETURN EQU 2
 TIMER_HOLE3RETURN EQU 3
@@ -309,6 +318,7 @@ TIMER_HOLE6RETURN EQU 6
 TIMER_HOLE7RETURN EQU 7
 TIMER_HOLE8RETURN EQU 8
 TIMER_HOLE9RETURN EQU 9
+;timer ids 11 through 19 hide targets that were not clicked
 TIMER_HOLE1LEAVE EQU 11
 TIMER_HOLE2LEAVE EQU 12
 TIMER_HOLE3LEAVE EQU 13
@@ -386,6 +396,9 @@ musicVolume BYTE "setaudio bgm volume to 250", 0
 musicOpenResult DWORD ?
 musicPlayResult DWORD ?
 .code 
+;sets up audio, loads the assets and creates the main window before starting the message loop
+;XAudio2 tutorial for setting up voices and playing sounds (C++ examples, same API used here)
+;https://learn.microsoft.com/en-us/windows/win32/xaudio2/how-to--play-a-sound-with-xaudio2
 main proc
 INVOKE CoInitializeEx, NULL, COINIT_APARTMENTTHREADED
 mov audioInitResult, eax
@@ -502,11 +515,13 @@ mov musicOpenResult, eax
     mov musicPlayResult, eax
 .ENDIF
 Call CreateStartMenu
+;gets the next message and keeps running until Windows returns WM_QUIT
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
 	.IF eax == 0
 	  jmp Exit_Program
 	.ENDIF
+    ;MSG message field is at byte offset 4 in this 32 bit layout. Plays a click for parent and child mouse presses
     .IF DWORD PTR msg[4] == WM_LBUTTONDOWN
         INVOKE PlaySoundEffect, ADDR hitVoices,hitVoicesCreated,pHitSamples,hitAudioBytes
 mov hitPlayResult, eax
@@ -516,14 +531,17 @@ mov hitPlayResult, eax
 Exit_Program:
 INVOKE ExitProcess,0
 main endp
+;handles the window messages for drawing, clicks, resizing and timers. Uses ebx so it is saved and restored
 WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     LOCAL ps:GamePaint
     LOCAL memoryDC:DWORD
     LOCAL oldBitmap:DWORD
     LOCAL oldFont:DWORD
+    ;close requested. Posts WM_QUIT so the main message loop exits
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
+    ;window resized. Recalculates the scale and font for the new client size
     .ELSEIF uMsg == WM_SIZE
         .IF wParam != 1      
             INVOKE GetClientRect, hWnd, ADDR rc
@@ -558,7 +576,9 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ENDIF
     xor eax, eax
     ret
+    ;main window mouse press. Checks the drawn menu button rectangles
     .ELSEIF uMsg == WM_LBUTTONDOWN
+    ;only checks the back button while the help page is open
     .IF showHowToPage != 0
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
