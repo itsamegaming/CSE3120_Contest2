@@ -1135,6 +1135,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             xor eax, eax
             ret
         .ENDIF
+        ;shows a returning target and starts its 1 second leave timer. Same pattern for all nine holes
         .IF wParam == TIMER_HOLE1RETURN
             INVOKE ShowWindow, hHole1, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
@@ -1171,6 +1172,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE ShowWindow, hHole9, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
             INVOKE SetTimer, hWnd, TIMER_HOLE9LEAVE, 1000, NULL
+            ;hides a missed target, picks its next type and schedules a random return. Same pattern for all nine holes
         .ELSEIF wParam == TIMER_HOLE1LEAVE
             INVOKE ShowWindow, hHole1, SW_HIDE
             INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
@@ -1225,6 +1227,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             call RandomTimer
             INVOKE RandomPicture, 9
             INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
+            ;one second passed. Decreases time left and requests the countdown redraw
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
             INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
@@ -1239,11 +1242,13 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     ret
 WinProc ENDP
+;gets a random type for the hole and changes its picture. Saves eax so a random timer value is not lost
 RandomPicture PROC, holeNumber:DWORD 
     push EAX
     mov eax, 10
     call RandomRange
     inc eax
+    ;1 through 6 gives normal (60 percent)
     .IF eax <= 6
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
@@ -1273,6 +1278,7 @@ RandomPicture PROC, holeNumber:DWORD
             INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
             mov hole9Type, TYPE_NORMAL
         .ENDIF
+        ;7 through 9 gives evil (30 percent)
     .ELSEIF eax <= 9 && eax > 6
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
@@ -1302,6 +1308,7 @@ RandomPicture PROC, holeNumber:DWORD
             INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
             mov hole9Type, TYPE_EVIL
         .ENDIF
+        ;10 gives good (10 percent)
     .ELSEIF eax == 10
         .IF holeNumber == 1
             INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
@@ -1335,6 +1342,7 @@ RandomPicture PROC, holeNumber:DWORD
 pop EAX
 ret
 RandomPicture ENDP
+;gets a random delay from 500 to 3000 milliseconds. Returns it in eax
 RandomTimer PROC
     mov eax, 3000
     sub eax, 500
@@ -1343,6 +1351,7 @@ RandomTimer PROC
     add eax, 500
     ret
 RandomTimer ENDP
+;switches to gameplay, resets the hole types and starts the hole timers and countdown
 StartGame PROC
     mov showScore, 1
     mov showTimer, 1
@@ -1397,6 +1406,7 @@ StartGame PROC
     INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
     ret
 StartGame ENDP
+;locks resizing and creates the 3x3 grid using the current scale and window size
 CreateGame PROC uses eax 
 INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
 mov savedWindowStyle, eax 
@@ -1475,6 +1485,7 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
+;ends the round. Restores resizing, removes the targets, stops timers and updates the high score
 EndGame PROC
 INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, savedWindowStyle
 INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
@@ -1552,6 +1563,7 @@ INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
+;updates the high score only if this round beat it
 mov eax, score
 .IF eax > highScore
     mov highScore, eax
@@ -1560,6 +1572,7 @@ mov score, 0
 mov TIMER_GAME_COUNT, 5
 ret
 EndGame ENDP
+;sets the flags to show the main menu and redraws the window
 CreateStartMenu PROC
 INVOKE KillTimer, hMainWnd, TIMER_BACK_MENU
 mov backButtonPressed, 0
@@ -1574,6 +1587,7 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateStartMenu ENDP
+;checks the wav header and finds the format and audio chunks in the passed in file buffer
 ParseWavSound PROC USES ebx esi edi, pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
     LOCAL formatFound:DWORD
     mov formatFound, 0
@@ -1598,6 +1612,7 @@ ParseWavSound PROC USES ebx esi edi, pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, 
     mov ebx, esi
     add ebx, eax
     add esi, 12
+    ;checks the wav header and finds the format and audio chunks in the passed in file buffer
 nextGenericWavChunk:
     cmp esi, ebx
     je genericChunksFinished
@@ -1612,6 +1627,7 @@ nextGenericWavChunk:
     sub eax, edi
     cmp edx, eax
     ja wavParseFailed
+    ;fmt chunk found. Needs at least 16 bytes for the basic PCM format
     .IF DWORD PTR [esi] == 20746D66h
         cmp edx, 16
         jb wavParseFailed
@@ -1626,12 +1642,14 @@ nextGenericWavChunk:
         mov [ecx + 12], eax
         mov WORD PTR [ecx + 16], 0
         mov formatFound, 1
+         ;data chunk found. Stores a pointer into the existing file buffer and its sample byte count
     .ELSEIF DWORD PTR [esi] == 61746164h
         mov ecx, ppSamples
         mov [ecx], edi
         mov ecx, pAudioBytes
         mov [ecx], edx
     .ENDIF
+    ;rounds the chunk size up to an even number because RIFF chunks have padding for odd sizes
     mov eax, edx
     inc eax
     jc wavParseFailed
@@ -1639,6 +1657,7 @@ nextGenericWavChunk:
     add esi, 8
     add esi, eax
     jmp nextGenericWavChunk
+    ;makes sure both chunks were found and that the format is 16 bit PCM
 genericChunksFinished:
     cmp formatFound, 1
     jne wavParseFailed
@@ -1664,6 +1683,7 @@ genericChunksFinished:
     xor eax, eax
     ret
 ParseWavSound ENDP
+;creates the requested number of source voices and keeps track of how many succeeded
 CreateSoundVoices PROC USES ebx esi edi,
     pFormat:DWORD, pVoices:DWORD,
     voiceCount:DWORD, pCreated:DWORD
