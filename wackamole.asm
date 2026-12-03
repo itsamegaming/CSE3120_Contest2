@@ -85,6 +85,10 @@ HitVoiceState STRUCT 4
     samplesPlayed QWORD 0
 HitVoiceState ENDS
 .data
+backPressedImage BYTE "assets/backButtonPressed.bmp", 0
+hBackPressedImage DWORD 0
+backButtonPressed BYTE 0
+TIMER_BACK_MENU EQU 31
 COINIT_APARTMENTTHREADED EQU 2
 hitBuffer HitAudioBuffer <>
 hitPlayResult DWORD 0
@@ -408,6 +412,8 @@ INVOKE LoadImageA, NULL, ADDR goodSilaghiImage,IMAGE_BITMAP, 200, 200, LR_LOADFR
 mov hHelpGood, eax
 INVOKE LoadImageA, NULL, ADDR backImage,IMAGE_BITMAP, 220, 110, LR_LOADFROMFILE
 mov hBackImage, eax
+INVOKE LoadImageA, NULL, ADDR backPressedImage, IMAGE_BITMAP, 220, 110, LR_LOADFROMFILE
+mov hBackPressedImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
@@ -505,7 +511,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     add ebx, backHeight
     .IF eax >= backX && eax < ecx
         .IF edx >= backY && edx < ebx
-            call CreateStartMenu
+            .IF backButtonPressed == 0
+            mov backButtonPressed, 1
+            INVOKE InvalidateRect, hWnd, NULL, FALSE
+            INVOKE SetTimer, hWnd, TIMER_BACK_MENU, 100, NULL
+.ENDIF
         .ENDIF
     .ENDIF
     xor eax, eax
@@ -827,7 +837,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE CreateCompatibleDC, ps.paintDC
         mov memoryDC, eax
         .IF memoryDC != 0
-            INVOKE SelectObject, memoryDC, hBackImage
+            .IF backButtonPressed != 0 && hBackPressedImage != 0
+                INVOKE SelectObject, memoryDC, hBackPressedImage
+            .ELSE
+                INVOKE SelectObject, memoryDC, hBackImage
+            .ENDIF
             mov oldBitmap, eax
             INVOKE TransparentBlt, ps.paintDC,backX, backY, backWidth, backHeight,memoryDC, 0, 0, 220, 110, 00000000h
             INVOKE SelectObject, memoryDC, oldBitmap
@@ -1001,10 +1015,13 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             call StartGame
         .ENDIF
         .IF wParam == TIMER_HOWTOPLAY_MENU
+        INVOKE KillTimer, hWnd, TIMER_HOWTOPLAY_MENU
+        .IF gameRunning == 0 && showHowToPlayButton != 0
             call CreateHowToPlayMenu
-            xor eax, eax
-            ret
         .ENDIF
+    xor eax, eax
+    ret
+.ENDIF
         .IF gameRunning == 0
             xor eax, eax
             ret
