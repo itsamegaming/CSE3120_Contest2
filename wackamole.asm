@@ -155,8 +155,18 @@ moleHillImage BYTE "assets/moleHill.bmp", 0
 pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 whackSoundFilename BYTE "assets/Whack.wav", 0
-howtoPlayButtonPressedImage BYTE "assets/howToPlayPressed.bmp"
+howtoPlayButtonPressedImage BYTE "assets/howToPlayPressed.bmp", 0
 backImage BYTE "assets/backButton.bmp", 0
+showHowToPage DWORD 0
+helpImageSize DWORD ?
+helpImageY DWORD ?
+helpColumnGap DWORD ?
+helpNormalX DWORD ?
+helpBadX DWORD ?
+helpGoodX DWORD ?
+helpNormalPoints BYTE "+1", 0
+helpBadPoints BYTE "-1", 0
+helpGoodPoints BYTE "+10", 0
 hBackImage DWORD 0
 backX DWORD ?
 backY DWORD ?
@@ -1541,8 +1551,13 @@ LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD
     ret
 LoadWavFile ENDP
 CreateHowToPlayMenu PROC
-mov showTitle, 0
-mov showPlayButton, 0
-mov showHowToPlayButton, 0
-
+    INVOKE KillTimer, hMainWnd, TIMER_START_GAME
+    INVOKE KillTimer, hMainWnd, TIMER_HOWTOPLAY_MENU
+    mov playButtonPressed, 0
+    mov howToPlayButtonPressed, 0
+    mov showTitle, 0
+    mov showPlayButton, 0
+    mov showHowToPlayButton, 0
+    
+CreateHowToPlayMenu ENDP
 end main
