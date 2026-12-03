@@ -370,11 +370,18 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
         ADDR scoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont
+        INVOKE DeleteDC, memoryDC
     .ENDIF
     .IF showTimer != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR timerRect
-        ScaleValue timerRect.top, 950
-        ScaleValue timerRect.bottom, 1030   
+        ScaleValue timerRect.top, 130
+        mov eax, timerRect.bottom
+        sub eax, timerRect.top
+        mov timerRect.top, eax
+        ScaleValue timerRect.bottom, 80
+        mov eax, timerRect.top
+        add eax, timerRect.bottom
+        mov timerRect.bottom, eax
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
@@ -383,6 +390,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
         ADDR timerRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
+        INVOKE DeleteDC, memoryDC
     .ENDIF
     .IF showHighScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR highScoreRect
