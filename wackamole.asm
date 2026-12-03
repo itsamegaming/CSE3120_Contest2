@@ -32,6 +32,7 @@ StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, 
 DeleteObject PROTO :DWORD
 GetWindowLongA PROTO :DWORD, :DWORD
 SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
+DestroyWindow PROTO :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -1052,15 +1053,22 @@ mov showScore, 0
 mov showGameMoleHillImage, 0
 mov gamerunning, 0
 INVOKE InvalidateRect, hMainWnd, NULL, FALSE
-INVOKE ShowWindow, hHole1, SW_HIDE
-INVOKE ShowWindow, hHole2, SW_HIDE
-INVOKE ShowWindow, hHole3, SW_HIDE
-INVOKE ShowWindow, hHole4, SW_HIDE
-INVOKE ShowWindow, hHole5, SW_HIDE
-INVOKE ShowWindow, hHole6, SW_HIDE
-INVOKE ShowWindow, hHole7, SW_HIDE
-INVOKE ShowWindow, hHole8, SW_HIDE
-INVOKE ShowWindow, hHole9, SW_HIDE
+.IF hHole1 != 0
+    INVOKE DestroyWindow, hHole1
+    mov hHole1, 0
+.ENDIF
+.IF hHole2 != 0
+    INVOKE DestroyWindow, hHole2
+    mov hHole2, 0
+.ENDIF
+.IF hHole3 != 0
+    INVOKE DestroyWindow, hHole3
+    mov hHole3, 0
+.ENDIF
+.IF hHole4 != 0
+    INVOKE DestroyWindow, hHole1
+    mov hHole4, 0
+.ENDIF
 INVOKE KillTimer, hMainWnd, TIMER_GAME
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
