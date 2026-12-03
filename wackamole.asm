@@ -1324,37 +1324,42 @@ genericChunksFinished:
     xor eax, eax
     ret
 ParseWavSound ENDP
-CreateHitVoices PROC USES ebx esi edi
-    .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
+CreateSoundVoices PROC USES ebx esi edi,
+    pFormat:DWORD, pVoices:DWORD,
+    voiceCount:DWORD, pCreated:DWORD
+    .IF pCreated == 0
+        mov eax, 80070057h
+        ret
+    .ENDIF
+    mov ecx, pCreated
+    mov DWORD PTR [ecx], 0
+    .IF pXAudio2 == 0 || pMasterVoice == 0
         mov eax, 80004005h
         ret
     .ENDIF
-    mov ebx, pXAudio2
-    mov edi, OFFSET hitVoices
-    mov esi, HIT_VOICE_COUNT
-    mov hitVoicesCreated, 0
-createNextHitVoice:
+    .IF pFormat == 0 || pVoices == 0 || voiceCount == 0
+        mov eax, 80070057h
+        ret
+    .ENDIF
+     mov ebx, pXAudio2
+    mov edi, pVoices
+    mov esi, voiceCount
+createNextSoundVoice:
     mov eax, [ebx]
-    push 0                     
-    push 0                     
-    push 0      
-    push 40000000h             
-    push 0                     
-    push OFFSET hitFormat      
-    push edi                  
-    push ebx                  
-    call DWORD PTR [eax + 20] 
+    push 0
+    push 0
+    push 0
+    push 40000000h
+    push 0
+    push pFormat
+    push edi
+    push ebx
+    call DWORD PTR [eax + 20]
     test eax, eax
-    js hitVoiceCreationFailed
-    inc hitVoicesCreated
-    add edi, 4
-    dec esi
-    jnz createNextHitVoice
-    xor eax, eax
-    ret
+    js soundVoiceCreationFailed
 hitVoiceCreationFailed:
     ret
-CreateHitVoices ENDP
+CreateSoundVoices ENDP
 PlayHitSound PROC USES ebx esi
     LOCAL voiceState:HitVoiceState
     .IF hitVoicesCreated != HIT_VOICE_COUNT || hitParseOK == 0
