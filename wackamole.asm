@@ -243,6 +243,8 @@ INVOKE LoadImageA, NULL, ADDR playButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFIL
 mov hplayButton, eax
 INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hhowtoplayButton, eax
+INVOKE LoadImageA, NULL, ADDR moleHillImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hmoleHillimage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
@@ -402,8 +404,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 ScaleValue moleHilltitleImageY, 650
                 ScaleValue moleHilltitleImageX, 300
                 ScaleValue moleHillImageWidth, 280
-                ScaleValue titleHeight, 190
-                INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                ScaleValue moleHillImageHeight, 190
+                INVOKE TransparentBlt, ps.paintDC, moleHilltitleImageX, moleHilltitleImageY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
