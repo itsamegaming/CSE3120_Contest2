@@ -1250,6 +1250,23 @@ nextWavChunk:
     sub eax, edi
     cmp edx, eax
     ja parseFailed
+    .IF DWORD PTR [esi] == 20746D66h
+        cmp edx, 16
+        jb parseFailed
+        mov eax, [edi]
+        mov DWORD PTR hitFormat[0], eax
+        mov eax, [edi + 4]
+        mov DWORD PTR hitFormat[4], eax
+        mov eax, [edi + 8]
+        mov DWORD PTR hitFormat[8], eax
+        mov eax, [edi + 12]
+        mov DWORD PTR hitFormat[12], eax
+        mov hitFormat.extraSize, 0
+        mov formatFound, 1
+     .ELSEIF DWORD PTR [esi] == 61746164h
+        mov pHitSamples, edi
+        mov hitAudioBytes, edx
+    .ENDIF
     parseFailed:
     chunksFinished:
 ParseHitSound ENDP
