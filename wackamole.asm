@@ -190,7 +190,7 @@ hBadSilaghi DWORD ?
 hNormalSilaghi DWORD ?
 hTitleImage DWORD ?
 scoreText BYTE 12 DUP(?)
-score BYTE 0
+score DWORD 0
 scoreFormat BYTE "%u",0
 hscore DWORD ?
 scoreMessage BYTE "Score: ",0
@@ -202,7 +202,7 @@ hFont    DWORD ?
 tempGameTitle BYTE "Whack A Silaghi",0
 htempGameTitle DWORD ?
 highScoreMessage BYTE "High Score: ",0
-highScore BYTE 0
+highScore DWORD 0
 highScoreText BYTE 12 DUP(?)
 hhighScore DWORD ?
 hhighScoreMessage DWORD ?
@@ -368,7 +368,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
-        movzx eax, score
+        mov eax, score
         INVOKE wsprintfA, ADDR scoreDrawText, ADDR scoreDrawFormat, eax
         INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
         ADDR scoreRect, 0021h
@@ -400,7 +400,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, hFont
         mov oldFont, eax
         INVOKE SetBkMode, ps.paintDC, 1
-        movzx eax, highScore
+        mov eax, highScore
         INVOKE wsprintfA, ADDR highScoreDrawText, ADDR highScoreDrawFormat, eax
         INVOKE DrawTextA, ps.paintDC, ADDR highScoreDrawText, -1,
         ADDR highScoreRect, 0021h
@@ -1081,9 +1081,9 @@ INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
 INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
-mov al, score
-.IF al > highScore
-    mov highScore, al
+mov eax, score
+.IF eax > highScore
+    mov highScore, eax
 .ENDIF
 mov score, 0
 mov TIMER_GAME_COUNT, 5
