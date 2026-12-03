@@ -454,6 +454,19 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 add eax, holegapx
                 INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
                 mov eax, molecenterx
+                mov ebx, molecentery
+                sub eax, holegapx
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add eax, holegapx
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
@@ -1022,6 +1035,7 @@ INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, savedWindowStyle
 INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
 mov showTimer, 0
 mov showScore, 0
+mov showGameMoleHillImage, 0
 INVOKE InvalidateRect, hMainWnd, NULL, FALSE
 INVOKE ShowWindow, hHole1, SW_HIDE
 INVOKE ShowWindow, hHole2, SW_HIDE
