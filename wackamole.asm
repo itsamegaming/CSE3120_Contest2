@@ -1215,4 +1215,24 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateStartMenu ENDP
+ParseHitSound PROC USES ebx esi edi
+    LOCAL formatFound:DWORD
+    mov formatFound, 0
+    mov pHitSamples, 0
+    mov hitAudioBytes, 0
+    cmp hitSoundBytes, 12
+    jb parseFailed
+    mov esi, OFFSET hitSoundBuffer
+    cmp DWORD PTR [esi], 46464952h
+    jne parseFailed
+    cmp DWORD PTR [esi + 8], 45564157h
+    jne parseFailed
+    mov eax, [esi + 4]
+    add eax, 8
+    jc parseFailed
+    cmp eax, hitSoundBytes
+    ja parseFailed
+    cmp eax, 12
+    parseFailed:
+ParseHitSound ENDP
 end main
