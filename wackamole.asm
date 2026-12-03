@@ -739,7 +739,6 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ENDIF
             .ENDIF
         .ENDIF
-        .ENDIF
             .IF showHowToPage != 0
                 ScaleValue helpImageSize, 220
                 ScaleValue helpImageY, 320
@@ -750,6 +749,9 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 shr eax, 1
                 mov helpBadX, eax
                 sub eax, helpColumnGap
+                mov helpNormalX, eax
+                mov eax, helpBadX
+                add eax, helpColumnGap
                 mov helpGoodX, eax
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
