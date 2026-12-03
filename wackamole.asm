@@ -788,6 +788,24 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     INVOKE DrawTextA, ps.paintDC, ADDR helpNormalPoints,-1, ADDR helpRect, 0021h
     mov eax, helpBadX
     mov helpRect.left, eax
+    add eax, helpImageSize
+    mov helpRect.right, eax
+    INVOKE DrawTextA, ps.paintDC, ADDR helpBadPoints,-1, ADDR helpRect, 0021h
+    mov eax, helpGoodX
+    mov helpRect.left, eax
+    add eax, helpImageSize
+    mov helpRect.right, eax
+    INVOKE DrawTextA, ps.paintDC, ADDR helpGoodPoints, -1, ADDR helpRect, 0021h
+    .IF hFont != 0
+        INVOKE SelectObject, ps.paintDC, oldFont
+    .ENDIF
+    ScaleValue backWidth, 220
+    ScaleValue backHeight, 110
+    ScaleValue backY, 820
+    mov eax, rc.right
+    sub eax, backWidth
+    shr eax, 1
+    mov backX, eax
             .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
