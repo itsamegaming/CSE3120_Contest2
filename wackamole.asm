@@ -715,6 +715,10 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
         .IF wParam == TIMER_START_GAME
+            INVOKE KillTimer, hWnd, TIMER_START_GAME
+            mov playButtonPressed, 0
+            call CreateGame
+            call StartGame
         .ENDIF
         .IF gameRunning == 0
             xor eax, eax
