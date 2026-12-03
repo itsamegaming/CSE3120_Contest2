@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:00:23
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:04:17
 wackamole.asm						     Page 1 - 1
 
 
@@ -64,6 +64,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				CoInitializeEx PROTO :DWORD, :DWORD
 				XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
 				ParseHitSound PROTO
+				CreateHitVoices PROTO
  = 00000002			IMAGE_CURSOR EQU 2
 				RandomPicture PROTO, holeNumber:DWORD
  00000040			GamePaint STRUCT
@@ -404,6 +405,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00020457 00000000		gameRunning DWORD 0
  0002045B 00000000		pMasterVoice DWORD 0
  0002045F 00000000		masterVoiceResult DWORD ?
+ = 00000008			HIT_VOICE_COUNT EQU 8
+ 00020463  00000008 [		hitVoices DWORD HIT_VOICE_COUNT DUP(0)
+	    00000000
+	   ]
+ 00020483 00000000		hitVoicesCreated DWORD 0
+ 00020487 80004005		hitVoiceResult DWORD 80004005h
  00000000			.code 
  00000000			main proc
 				INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
@@ -3787,8 +3794,42 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00002743  C9		   *	    leave  
  00002744  C3		   *	    ret    00000h
  00002745			ParseHitSound ENDP
+ 00002745			CreateHitVoices PROC USES ebx esi edi
+ 00002745  53		   *	    push   ebx
+ 00002746  56		   *	    push   esi
+ 00002747  57		   *	    push   edi
+				    .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
+ 00002748  83 3D 00020026 R
+	   00		   *	    cmp    pXAudio2, 000h
+ 0000274F  74 12	   *	    je	@C017E
+ 00002751  83 3D 0002045B R
+	   00		   *	    cmp    pMasterVoice, 000h
+ 00002758  74 09	   *	    je	@C017E
+ 0000275A  83 3D 0000001A R
+	   00		   *	    cmp    hitParseOK, 000h
+ 00002761  75 09	   *	    jne    @C017D
+ 00002763		   *@C017E:
+ 00002763  B8 80004005		        mov eax, 80004005h
+				        ret
+ 00002768  5F		   *	    pop    edi
+ 00002769  5E		   *	    pop    esi
+ 0000276A  5B		   *	    pop    ebx
+ 0000276B  C3		   *	    ret    00000h
+				    .ENDIF
+ 0000276C		   *@C017D:
+ 0000276C  8B 1D 00020026 R	    mov ebx, pXAudio2
+ 00002772  BF 00020463 R	    mov edi, OFFSET hitVoices
+ 00002777  BE 00000008		    mov esi, HIT_VOICE_COUNT
+ 0000277C  C7 05 00020483 R	    mov hitVoicesCreated, 0
+	   00000000
+ 00002786			createNextHitVoice:
+ 00002786  8B 03		    mov eax, [ebx]
+ 00002788  6A 00		    push 0                     
+ 0000278A  6A 00		    push 0                     
+ 0000278C  6A 00		    push 0          
+ 0000278E			CreateHitVoices ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:00:23
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:04:17
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -3930,8 +3971,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 00020463 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00002745 DWord	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 0002048B DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 0000278E DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -3949,6 +3990,8 @@ CreateCompatibleDC . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateGame . . . . . . . . . . .	P Near	 00001E39 _TEXT	Length= 000004D7 Public STDCALL
+CreateHitVoices  . . . . . . . .	P Near	 00002745 _TEXT	Length= 00000049 Public STDCALL
+  createNextHitVoice . . . . . .	L Near	 00002786 _TEXT	
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateStartMenu  . . . . . . . .	P Near	 000025A7 _TEXT	Length= 00000051 Public STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -4189,6 +4232,7 @@ HEAP_GROWABLE  . . . . . . . . .	Number	 00000002h
 HEAP_NO_SERIALIZE  . . . . . . .	Number	 00000001h   
 HEAP_REALLOC_IN_PLACE_ONLY . . .	Number	 00000010h   
 HEAP_ZERO_MEMORY . . . . . . . .	Number	 00000008h   
+HIT_VOICE_COUNT  . . . . . . . .	Number	 00000008h   
 IDABORT  . . . . . . . . . . . .	Number	 00000003h   
 IDCANCEL . . . . . . . . . . . .	Number	 00000002h   
 IDCLOSE  . . . . . . . . . . . .	Number	 00000008h   
@@ -4462,6 +4506,9 @@ hitSoundBuffer . . . . . . . . .	Byte	 0000001E _DATA
 hitSoundBytes  . . . . . . . . .	DWord	 00020022 _DATA	
 hitSoundEffect . . . . . . . . .	Byte	 00020226 _DATA	
 hitSoundFile . . . . . . . . . .	DWord	 0002001E _DATA	
+hitVoiceResult . . . . . . . . .	DWord	 00020487 _DATA	
+hitVoicesCreated . . . . . . . .	DWord	 00020483 _DATA	
+hitVoices  . . . . . . . . . . .	DWord	 00020463 _DATA	
 hmoleHillImage . . . . . . . . .	DWord	 0002024E _DATA	
 hole1Type  . . . . . . . . . . .	DWord	 00020383 _DATA	
 hole2Type  . . . . . . . . . . .	DWord	 00020387 _DATA	

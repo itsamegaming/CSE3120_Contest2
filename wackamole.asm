@@ -38,6 +38,7 @@ DestroyWindow PROTO :DWORD
 CoInitializeEx PROTO :DWORD, :DWORD
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
 ParseHitSound PROTO
+CreateHitVoices PROTO
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -250,6 +251,10 @@ holeGapY   DWORD ?
 gameRunning DWORD 0
 pMasterVoice DWORD 0
 masterVoiceResult DWORD ?
+HIT_VOICE_COUNT EQU 8
+hitVoices DWORD HIT_VOICE_COUNT DUP(0)
+hitVoicesCreated DWORD 0
+hitVoiceResult DWORD 80004005h
 .code 
 main proc
 INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
@@ -1293,4 +1298,19 @@ parseFailed:
     xor eax, eax
     ret
 ParseHitSound ENDP
+CreateHitVoices PROC USES ebx esi edi
+    .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
+        mov eax, 80004005h
+        ret
+    .ENDIF
+    mov ebx, pXAudio2
+    mov edi, OFFSET hitVoices
+    mov esi, HIT_VOICE_COUNT
+    mov hitVoicesCreated, 0
+createNextHitVoice:
+    mov eax, [ebx]
+    push 0                     
+    push 0                     
+    push 0          
+CreateHitVoices ENDP
 end main
