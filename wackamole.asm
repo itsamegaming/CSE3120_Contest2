@@ -518,7 +518,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     INVOKE DeleteDC, memoryDC
                 .ENDIF
             .ENDIF
-            .IF showhowtoPlayButton != 0 && hPlayButton != 0
+            .IF showhowtoPlayButton != 0 && hhowtoPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
                 .IF memoryDC != 0
@@ -796,8 +796,6 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ELSEIF wParam == TIMER_GAME
             dec TIMER_GAME_COUNT
             INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
-            INVOKE KillTimer, hWnd, TIMER_GAME
-            INVOKE SetTimer, hWnd, TIMER_GAME, 1000, NULL
             .IF TIMER_GAME_COUNT <= 0
                 Call EndGame
                 Call CreateStartMenu
