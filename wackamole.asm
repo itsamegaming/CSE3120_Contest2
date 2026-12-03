@@ -156,6 +156,12 @@ pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 whackSoundFilename BYTE "assets/Whack.wav", 0
 howtoPlayButtonPressedImage BYTE "assets/howToPlayPressed.bmp"
+backImage BYTE "assets/backButton.bmp", 0
+hBackImage DWORD 0
+backX DWORD ?
+backY DWORD ?
+backWidth DWORD ?
+backHeight DWORD ?
 hhowtoPlayButtonPressedImage DWORD ?
 hHelpNormal DWORD 0
 hHelpBad DWORD 0
@@ -384,6 +390,14 @@ INVOKE LoadImageA, NULL, ADDR pressedPlayButtonImage, IMAGE_BITMAP,0, 0, LR_LOAD
 mov hpressedPlayButtonImage, eax
 INVOKE LoadImageA, NULL, ADDR howtoPlayButtonPressedImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hhowtoPlayButtonPressedImage, eax
+INVOKE LoadImageA, NULL, ADDR silaghiImage,IMAGE_BITMAP, 200, 200, LR_LOADFROMFILE
+mov hHelpNormal, eax
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage,IMAGE_BITMAP, 200, 200, LR_LOADFROMFILE
+mov hHelpBad, eax
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage,IMAGE_BITMAP, 200, 200, LR_LOADFROMFILE
+mov hHelpGood, eax
+INVOKE LoadImageA, NULL, ADDR backImage,IMAGE_BITMAP, 220, 110, LR_LOADFROMFILE
+mov hBackImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
