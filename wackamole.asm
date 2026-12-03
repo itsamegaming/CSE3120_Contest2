@@ -1085,7 +1085,10 @@ INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE DestroyWindow, hHole8
     mov hHole8, 0
 .ENDIF
-
+.IF hHole9 != 0
+    INVOKE DestroyWindow, hHole9
+    mov hHole9, 0
+.ENDIF
 INVOKE KillTimer, hMainWnd, TIMER_GAME
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
