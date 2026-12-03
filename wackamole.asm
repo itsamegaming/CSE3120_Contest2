@@ -330,7 +330,7 @@ TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
 TIMER_HOWTOPLAY_MENU EQU 30
-TIMER_GAME_COUNT DWORD 5
+TIMER_GAME_COUNT DWORD 30
 playButtonPressed BYTE 0
 howToPlayButtonPressed BYTE 0
 TIMER_START_GAME EQU 20
@@ -1569,7 +1569,7 @@ mov eax, score
     mov highScore, eax
 .ENDIF
 mov score, 0
-mov TIMER_GAME_COUNT, 5
+mov TIMER_GAME_COUNT, 30
 ret
 EndGame ENDP
 ;sets the flags to show the main menu and redraws the window

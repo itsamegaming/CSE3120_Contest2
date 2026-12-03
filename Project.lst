@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 04:46:08
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 04:47:22
 wackamole.asm						     Page 1 - 1
 
 
@@ -502,7 +502,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  = 00000013			TIMER_HOLE9LEAVE EQU 19
  = 0000000A			TIMER_GAME EQU 10
  = 0000001E			TIMER_HOWTOPLAY_MENU EQU 30
- 00040493 00000005		TIMER_GAME_COUNT DWORD 5
+ 00040493 0000001E		TIMER_GAME_COUNT DWORD 30
  00040497 00			playButtonPressed BYTE 0
  00040498 00			howToPlayButtonPressed BYTE 0
  = 00000014			TIMER_START_GAME EQU 20
@@ -1021,7 +1021,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				    .IF uMsg == WM_CLOSE
  00000485  83 7D 0C 10	   *	    cmp    uMsg, WM_CLOSE
  00000489  75 0E	   *	    jne    @C001D
-        INVOKE PostQuitMessage, 0
+				        INVOKE PostQuitMessage, 0
  0000048B  6A 00	   *	    push   +000000000h
  0000048D  E8 00000000 E   *	    call   PostQuitMessage
  00000492  33 C0		        xor eax, eax
@@ -2526,7 +2526,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001635  6A 0E	   *	    push   +00000000Eh
  00001637  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  0000163A  E8 00000000 E   *	    call   KillTimer
-                INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
+				                INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
  0000163F  6A 00	   *	    push   +000000000h
  00001641  68 00000BB8	   *	    push   +000000BB8h
  00001646  6A 04	   *	    push   +000000004h
@@ -4501,8 +4501,8 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00002C78		   *@C01C3:
  00002C78  C7 05 000404F9 R	mov score, 0
 	   00000000
- 00002C82  C7 05 00040493 R	mov TIMER_GAME_COUNT, 5
-	   00000005
+ 00002C82  C7 05 00040493 R	mov TIMER_GAME_COUNT, 30
+	   0000001E
  00002C8C  C3			ret
  00002C8D			EndGame ENDP
 				;sets the flags to show the main menu and redraws the window
@@ -4943,7 +4943,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00003077			CreateHowToPlayMenu ENDP
 
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 04:46:08
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 04:47:22
 wackamole.asm						     Symbols 2 - 1
 
 
