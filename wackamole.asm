@@ -739,6 +739,17 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ENDIF
             .ENDIF
         .ENDIF
+            .IF showHowToPage != 0
+                ScaleValue helpImageSize, 220
+                ScaleValue helpImageY, 320
+                ScaleValue helpColumnGap, 500
+                INVOKE GetClientRect, hWnd, ADDR rc
+                mov eax, rc.right
+                sub eax, helpImageSize
+                shr eax, 1
+                mov helpBadX, eax
+                sub eax, helpColumnGap
+            .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
@@ -1558,6 +1569,14 @@ CreateHowToPlayMenu PROC
     mov showTitle, 0
     mov showPlayButton, 0
     mov showHowToPlayButton, 0
-    
+    mov showHighScore, 0
+    mov showTitleMoleHillImage, 0
+    mov showGameMoleHillImage, 0
+    mov showScore, 0
+    mov showTimer, 0
+    mov showHowToPage, 1
+    INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+    ret
 CreateHowToPlayMenu ENDP
+
 end main
