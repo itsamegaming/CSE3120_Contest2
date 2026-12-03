@@ -99,6 +99,13 @@ gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
 titleImage BYTE "assets/title.bmp", 0
 playButtonImage BYTE "assets/playButton.bmp", 0
 howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
+moleHillImage BYTE "assets/moleHill.bmp", 0
+moleHillTitleImageX DWORD ?
+moleHillTitleImageY DWORD ?
+moleHillImageWidth DWORD ?
+moleHillImageHeight DWORD ?
+showTitlemoleHillImage BYTE 0
+showGamemoleHillImage BYTE 0
 playButtonX DWORD ?
 playButtonY DWORD ?
 playButtonWidth DWORD ?
@@ -385,7 +392,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR highScoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
-    .IF showTitle != 0 && hTitleImage != 0
+     .IF showTitle != 0 && hTitleImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
             .IF memoryDC != 0
@@ -403,7 +410,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
-        
             .IF showPlayButton != 0 && hPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
@@ -826,6 +832,7 @@ StartGame PROC
     mov showHighScore, 0
     mov showTitle, 0
     mov showhowtoPlayButton, 0
+    mov showTitleMoleHillImage, 0
     INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE ShowWindow, htempPlayButton, SW_HIDE
     INVOKE ShowWindow, htempGameTitle, SW_HIDE
@@ -991,6 +998,7 @@ mov showPlayButton, 1
 mov showHighScore, 1
 mov showTitle, 1
 mov showhowtoPlayButton, 1
+mov showTitleMoleHillImage, 1
 INVOKE InvalidateRect, hMainWnd, NULL, FALSE
 INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
