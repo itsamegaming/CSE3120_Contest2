@@ -81,6 +81,8 @@ HitVoiceState STRUCT 4
     samplesPlayed QWORD 0
 HitVoiceState ENDS
 .data
+hitBuffer HitAudioBuffer <>
+hitPlayResult DWORD 0
 hitFormat     HitWaveFormat <>
 pHitSamples   DWORD 0
 hitAudioBytes DWORD 0
@@ -1353,4 +1355,22 @@ createNextHitVoice:
 hitVoiceCreationFailed:
     ret
 CreateHitVoices ENDP
+PlayHitSound PROC USES ebx esi
+    LOCAL voiceState:HitVoiceState
+    .IF hitVoicesCreated != HIT_VOICE_COUNT || hitParseOK == 0
+        mov eax, 80004005h
+        ret
+    .ENDIF
+    xor esi, esi
+checkNextHitVoice:
+    mov ebx, hitVoices[esi*4]
+    mov eax, [ebx]
+    lea edx, voiceState
+    push 100h                
+    push edx
+    push ebx
+    call DWORD PTR [eax + 100] 
+    cmp voiceState.buffersQueued, 0
+    je submitHitSound
+PlayHitSound ENDP
 end main
