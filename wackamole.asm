@@ -231,6 +231,8 @@ holeSize   DWORD ?
 holeGapX   DWORD ?
 holeGapY   DWORD ?
 gameRunning DWORD 0
+pMasterVoice DWORD 0
+masterVoiceResult DWORD ?
 .code 
 main proc
 INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
@@ -238,6 +240,20 @@ mov audioInitResult, eax
 .IF SDWORD PTR audioInitResult >= 0
     INVOKE XAudio2Create, ADDR pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR
     mov audioInitResult, eax
+.ENDIF
+.IF audioInitResult == 0 && pXAudio2 != 0
+    mov ecx, pXAudio2
+    mov eax, [ecx]          
+    push 6                  
+    push 0                  
+    push 0                  
+    push 0                  
+    push 0               
+    push 0                  
+    push OFFSET pMasterVoice
+    push ecx               
+    call DWORD PTR [eax + 28]
+    mov masterVoiceResult, eax
 .ENDIF
 call Randomize
 INVOKE GetModuleHandle, NULL
