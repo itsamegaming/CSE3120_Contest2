@@ -64,6 +64,22 @@ HitWaveFormat STRUCT 1
     bitsPerSample   WORD 0
     extraSize       WORD 0
 HitWaveFormat ENDS
+HitAudioBuffer STRUCT 4
+    audioFlags DWORD 40h
+    audioBytes DWORD 0
+    pAudioData DWORD 0
+    playBegin DWORD 0
+    playLength DWORD 0
+    loopBegin DWORD 0
+    loopLength DWORD 0
+    loopCount DWORD 0
+    pContext DWORD 0
+HitAudioBuffer ENDS
+HitVoiceState STRUCT 4
+    pCurrentContext DWORD 0
+    buffersQueued DWORD 0
+    samplesPlayed QWORD 0
+HitVoiceState ENDS
 .data
 hitFormat     HitWaveFormat <>
 pHitSamples   DWORD 0
