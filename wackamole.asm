@@ -10,6 +10,7 @@ INCLUDELIB Gdi32.lib
 INCLUDELIB Msimg32.lib
 INCLUDELIB Xaudio2.lib
 INCLUDELIB Ole32.lib
+INCLUDELIB Winmm.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
@@ -37,11 +38,13 @@ SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
 DestroyWindow PROTO :DWORD
 CoInitializeEx PROTO :DWORD, :DWORD
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
+mciSendStringA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 LoadWavFile PROTO,pFilename:DWORD,pBuffer:DWORD,bufferCapacity:DWORD
 CreateSoundVoices PROTO,pFormat:DWORD, pVoices:DWORD,voiceCount:DWORD, pCreated:DWORD
 PlaySoundEffect PROTO,pVoices:DWORD, voiceCount:DWORD,pSamples:DWORD, audioBytes:DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
+ParseWavSound PROTO,pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
 GamePaint STRUCT
     paintDC     DWORD ?
     eraseFlag   DWORD ?
@@ -82,7 +85,7 @@ HitVoiceState STRUCT 4
     samplesPlayed QWORD 0
 HitVoiceState ENDS
 .data
-ParseWavSound PROTO,pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
+COINIT_APARTMENTTHREADED EQU 2
 hitBuffer HitAudioBuffer <>
 hitPlayResult DWORD 0
 hitFormat     HitWaveFormat <>
@@ -286,9 +289,15 @@ HIT_VOICE_COUNT EQU 8
 hitVoices DWORD HIT_VOICE_COUNT DUP(0)
 hitVoicesCreated DWORD 0
 hitVoiceResult DWORD 80004005h
+musicOpen BYTE 'open "assets/backgroundmusic.wav" type mpegvideo alias bgm', 0
+musicPlay BYTE "play bgm repeat", 0
+musicStop BYTE "stop bgm", 0
+musicClose BYTE "close bgm", 0
+musicOpenResult DWORD ?
+musicPlayResult DWORD ?
 .code 
 main proc
-INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
+INVOKE CoInitializeEx, NULL, COINIT_APARTMENTTHREADED
 mov audioInitResult, eax
 .IF SDWORD PTR audioInitResult >= 0
     INVOKE XAudio2Create, ADDR pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR
@@ -324,6 +333,11 @@ mov whackSoundBytes, eax
     INVOKE ParseWavSound,ADDR whackSoundBuffer, whackSoundBytes, ADDR whackFormat, ADDR pWhackSamples, ADDR WhackAudioBytes
     mov whackParseOK, eax
 .ENDIF
+.IF whackParseOK != 0 && pMasterVoice != 0
+    INVOKE CreateSoundVoices,ADDR whackFormat,ADDR whackVoices,LENGTHOF whackVoices,ADDR whackVoicesCreated
+    mov whackVoiceResult, eax
+.ENDIF
+
 call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
@@ -672,14 +686,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         mov eax, wParam
         shr eax, 16
         .IF ax == STN_CLICKED
+            INVOKE PlaySoundEffect,ADDR whackVoices,whackVoicesCreated,pwhackSamples,whackAudioBytes
+            mov whackPlayResult, eax
             mov eax, wParam
             and eax, 0FFFFh 
-            .IF eax == ID_PLAY
-                INVOKE ShowWindow, htempPlayButton, SW_HIDE
-                INVOKE ShowWindow, htempGameTitle, SW_HIDE
-                call createGame
-                call startGame
-            .ELSEIF eax == 1
+            .IF eax == 1
                 .IF hole1Type == TYPE_EVIL
                     .IF score > 0
                         dec score
