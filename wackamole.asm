@@ -155,8 +155,16 @@ moleHillImage BYTE "assets/moleHill.bmp", 0
 pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 whackSoundFilename BYTE "assets/Whack.wav", 0
-howtoPlayButtonPressedImage BYTE "assets/howToPlayButtonPressed"
+howtoPlayButtonPressedImage BYTE "assets/howToPlayPressed.bmp"
 hhowtoPlayButtonPressedImage DWORD ?
+hHelpNormal DWORD 0
+hHelpBad DWORD 0
+hHelpGood DWORD 0
+helpRect RECT <>
+helpOffsetX DWORD 0
+helpOffsetY DWORD 0
+helpCanvasWidth DWORD ?
+helpCanvasHeight DWORD ?
 whackSoundBuffer BYTE 131072 DUP(?)
 whackSoundBytes DWORD 0
 whackFormat HitWaveFormat <>
@@ -234,6 +242,7 @@ TIMER_HOLE7LEAVE EQU 17
 TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
+TIMER_HOWTOPLAY_MENU EQU 30
 TIMER_GAME_COUNT DWORD 5
 playButtonPressed BYTE 0
 howToPlayButtonPressed BYTE 0
@@ -663,7 +672,6 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
                 .IF memoryDC != 0
-                    INVOKE SelectObject, memoryDC, hplayButton
                     .IF playButtonPressed != 0
                         INVOKE SelectObject, memoryDC, hpressedPlayButtonImage
                     .ELSE
@@ -687,7 +695,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
                 .IF memoryDC != 0
-                    INVOKE SelectObject, memoryDC, hhowtoplayButton
+                    .IF howtoplayButtonPressed != 0
+                        INVOKE SelectObject, memoryDC, hhowtoPlayButtonPressedImage
+                    .ELSE
+                        INVOKE SelectObject, memoryDC, hhowtoplayButton
+                    .ENDIF
                     mov oldBitmap, eax
                     ScaleValue howtoplayButtonY, 810
                     ScaleValue howtoplayButtonWidth, 450
@@ -1514,4 +1526,9 @@ LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD
     mov eax, bytesLoaded
     ret
 LoadWavFile ENDP
+CreateHowToPlayMenu PROC
+mov showTitle, 0
+mov showPlayButton, 0
+mov showHowToPlayButton, 0
+
 end main
