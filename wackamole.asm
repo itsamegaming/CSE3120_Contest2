@@ -30,6 +30,8 @@ AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
 TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 DeleteObject PROTO :DWORD
+GetWindowLongA PROTO :DWORD, :DWORD
+SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -47,8 +49,12 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
+GWL_STYLE       EQU -16
+WS_THICKFRAME   EQU 00040000h
+WS_MAXIMIZEBOX  EQU 00010000h
 WM_SIZE EQU 0005h
 SIZE_MINIMIZED EQU 1
+savedWindowStyle DWORD ?
 scoreRect RECT <600, 30, 780, 80>
 scoreDrawFormat BYTE "Score: %u",0
 scoreDrawText   BYTE 32 DUP(0)
@@ -809,6 +815,11 @@ RandomTimer PROC
     ret
 RandomTimer ENDP
 StartGame PROC
+    INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
+    mov savedWindowStyle, eax 
+    and eax, NOT (WS_THICKFRAME OR WS_MAXIMIZEBOX)
+    INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, eax
+    INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
     mov showScore, 1
     mov showTimer, 1
     mov showPlayButton, 0
@@ -933,6 +944,8 @@ INVOKE UpdateWindow, hMainWnd
 ret
 CreateGame ENDP
 EndGame PROC
+INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, savedWindowStyle
+INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
 mov showTimer, 0
 mov showScore, 0
 INVOKE InvalidateRect, hMainWnd, NULL, FALSE

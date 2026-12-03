@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 19:48:01
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 19:51:32
 wackamole.asm						     Page 1 - 1
 
 
@@ -56,6 +56,8 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 				StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 				DeleteObject PROTO :DWORD
+				GetWindowLongA PROTO :DWORD, :DWORD
+				SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
  = 00000002			IMAGE_CURSOR EQU 2
 				RandomPicture PROTO, holeNumber:DWORD
  00000040			GamePaint STRUCT
@@ -78,47 +80,51 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				    mov destination, eax
 				ENDM
  00000000			.data
+ =-00000010			GWL_STYLE       EQU -16
+ = 00040000			WS_THICKFRAME   EQU 00040000h
+ = 00010000			WS_MAXIMIZEBOX  EQU 00010000h
  = 00000005			WM_SIZE EQU 0005h
  = 00000001			SIZE_MINIMIZED EQU 1
- 00000000 00000258		scoreRect RECT <600, 30, 780, 80>
+ 00000000 00000000		savedWindowStyle DWORD ?
+ 00000004 00000258		scoreRect RECT <600, 30, 780, 80>
 	   0000001E
 	   0000030C
 	   00000050
- 00000010 53 63 6F 72 65	scoreDrawFormat BYTE "Score: %u",0
+ 00000014 53 63 6F 72 65	scoreDrawFormat BYTE "Score: %u",0
 	   3A 20 25 75 00
- 0000001A  00000020 [		scoreDrawText   BYTE 32 DUP(0)
+ 0000001E  00000020 [		scoreDrawText   BYTE 32 DUP(0)
 	    00
 	   ]
- 0000003A 00000000		showScore       DWORD 0
- 0000003E 00000258		timerRect RECT <600, 90, 900, 140>
+ 0000003E 00000000		showScore       DWORD 0
+ 00000042 00000258		timerRect RECT <600, 90, 900, 140>
 	   0000005A
 	   00000384
 	   0000008C
- 0000004E 54 69 6D 65 72	timerDrawFormat BYTE "Timer: %u", 0
+ 00000052 54 69 6D 65 72	timerDrawFormat BYTE "Timer: %u", 0
 	   3A 20 25 75 00
- 00000058  00000020 [		timerDrawText   BYTE 32 DUP(0)
+ 0000005C  00000020 [		timerDrawText   BYTE 32 DUP(0)
 	    00
 	   ]
- 00000078 00000000		showTimer       DWORD 0
- 0000007C 00000258		highScoreRect RECT <600, 90, 900, 140>
+ 0000007C 00000000		showTimer       DWORD 0
+ 00000080 00000258		highScoreRect RECT <600, 90, 900, 140>
 	   0000005A
 	   00000384
 	   0000008C
- 0000008C 48 69 67 68 20	highScoreDrawFormat BYTE "High Score: %u", 0
+ 00000090 48 69 67 68 20	highScoreDrawFormat BYTE "High Score: %u", 0
 	   53 63 6F 72 65
 	   3A 20 25 75 00
- 0000009B  00000020 [		highScoreDrawText   BYTE 32 DUP(0)
+ 0000009F  00000020 [		highScoreDrawText   BYTE 32 DUP(0)
 	    00
 	   ]
- 000000BB 00000000		showHighScore       DWORD 0
- 000000BF 00000000		showTitle DWORD 0
- 000000C3 00000000		titleX DWORD ?
- 000000C7 00000000		titleY DWORD ?
- 000000CB 00000000		titleWidth DWORD ?
- 000000CF 00000000		titleHeight DWORD ?
+ 000000BF 00000000		showHighScore       DWORD 0
+ 000000C3 00000000		showTitle DWORD 0
+ 000000C7 00000000		titleX DWORD ?
+ 000000CB 00000000		titleY DWORD ?
+ 000000CF 00000000		titleWidth DWORD ?
+ 000000D3 00000000		titleHeight DWORD ?
  = 0000000F			WM_PAINT EQU 000Fh
- 000000D3 00000000		backgroundWidth  DWORD 0
- 000000D7 00000000		backgroundHeight DWORD 0
+ 000000D7 00000000		backgroundWidth  DWORD 0
+ 000000DB 00000000		backgroundHeight DWORD 0
  = 00000010			FR_PRIVATE EQU 0010h
  = 02000000			WS_CLIPCHILDREN EQU 02000000h
  = 04000000			WS_CLIPSIBLINGS EQU 04000000h
@@ -131,12 +137,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  = 00000100			SS_NOTIFY EQU 0100h
  = 00000030			WM_SETFONT EQU 0030h
  = 00000020			WM_SETCURSOR EQU 0020h
- 000000DB 50 4C 41 59 00	tempPlayButtonText BYTE "PLAY", 0
- 000000E0 42 75 74 74 6F	buttonClass BYTE "Button", 0
+ 000000DF 50 4C 41 59 00	tempPlayButtonText BYTE "PLAY", 0
+ 000000E4 42 75 74 74 6F	buttonClass BYTE "Button", 0
 	   6E 00
- 000000E7 00000000		htempPlayButton DWORD ?
+ 000000EB 00000000		htempPlayButton DWORD ?
  = 00000064			ID_PLAY EQU 100
- 000000EB 61 73 73 65 74	silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+ 000000EF 61 73 73 65 74	silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
 	   73 2F 32 30 32
 	   32 5F 53 69 6C
 	   61 67 68 69 5F
@@ -145,74 +151,74 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 	   6D 61 6C 6C 73
 	   5F 62 6D 70 33
 	   2E 62 6D 70 00
- 00000118 61 73 73 65 74	evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
+ 0000011C 61 73 73 65 74	evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
 	   73 2F 65 76 69
 	   6C 53 69 6C 61
 	   67 68 69 2E 62
 	   6D 70 00
- 0000012F 61 73 73 65 74	goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
+ 00000133 61 73 73 65 74	goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
 	   73 2F 67 6F 6F
 	   64 53 69 6C 61
 	   67 68 69 2E 62
 	   6D 70 00
- 00000146 61 73 73 65 74	backgroundImage BYTE "assets/background.bmp",0
+ 0000014A 61 73 73 65 74	backgroundImage BYTE "assets/background.bmp",0
 	   73 2F 62 61 63
 	   6B 67 72 6F 75
 	   6E 64 2E 62 6D
 	   70 00
- 0000015C 61 73 73 65 74	gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
+ 00000160 61 73 73 65 74	gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
 	   73 2F 50 69 78
 	   65 6C 66 6F 6E
 	   74 2D 52 65 67
 	   75 6C 61 72 2E
 	   74 74 66 00
- 00000179 61 73 73 65 74	titleImage BYTE "assets/title.bmp", 0
+ 0000017D 61 73 73 65 74	titleImage BYTE "assets/title.bmp", 0
 	   73 2F 74 69 74
 	   6C 65 2E 62 6D
 	   70 00
- 0000018A 61 73 73 65 74	playButtonImage BYTE "assets/playButton.bmp", 0
+ 0000018E 61 73 73 65 74	playButtonImage BYTE "assets/playButton.bmp", 0
 	   73 2F 70 6C 61
 	   79 42 75 74 74
 	   6F 6E 2E 62 6D
 	   70 00
- 000001A0 61 73 73 65 74	howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
+ 000001A4 61 73 73 65 74	howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 	   73 2F 68 6F 77
 	   74 6F 70 6C 61
 	   79 62 75 74 74
 	   6F 6E 2E 62 6D
 	   70 00
- 000001BB 00000000		playButtonX DWORD ?
- 000001BF 00000000		playButtonY DWORD ?
- 000001C3 00000000		playButtonWidth DWORD ?
- 000001C7 00000000		playButtonHeight DWORD ?
- 000001CB 00000000		hplayButton DWORD ?
- 000001CF 00			showPlayButton BYTE 0
- 000001D0 00000000		howtoplayButtonX DWORD ?
- 000001D4 00000000		howtoplayButtonY DWORD ?
- 000001D8 00000000		howtoplayButtonWidth DWORD ?
- 000001DC 00000000		howtoplayButtonHeight DWORD ?
- 000001E0 00000000		hhowtoplayButton DWORD ?
- 000001E4 00			showhowtoPlayButton BYTE 0
- 000001E5 50 69 78 65 6C	fontName BYTE "Pixelfont", 0
+ 000001BF 00000000		playButtonX DWORD ?
+ 000001C3 00000000		playButtonY DWORD ?
+ 000001C7 00000000		playButtonWidth DWORD ?
+ 000001CB 00000000		playButtonHeight DWORD ?
+ 000001CF 00000000		hplayButton DWORD ?
+ 000001D3 00			showPlayButton BYTE 0
+ 000001D4 00000000		howtoplayButtonX DWORD ?
+ 000001D8 00000000		howtoplayButtonY DWORD ?
+ 000001DC 00000000		howtoplayButtonWidth DWORD ?
+ 000001E0 00000000		howtoplayButtonHeight DWORD ?
+ 000001E4 00000000		hhowtoplayButton DWORD ?
+ 000001E8 00			showhowtoPlayButton BYTE 0
+ 000001E9 50 69 78 65 6C	fontName BYTE "Pixelfont", 0
 	   66 6F 6E 74 00
- 000001EF 00000000		hbackgroundImage DWORD ?
- 000001F3 61 73 73 65 74	hammer BYTE "assets/hammer_left_face.cur", 0
+ 000001F3 00000000		hbackgroundImage DWORD ?
+ 000001F7 61 73 73 65 74	hammer BYTE "assets/hammer_left_face.cur", 0
 	   73 2F 68 61 6D
 	   6D 65 72 5F 6C
 	   65 66 74 5F 66
 	   61 63 65 2E 63
 	   75 72 00
- 0000020F 00000000		hhamer DWORD ?
- 00000213 53 54 41 54 49	staticClass BYTE "STATIC",0
+ 00000213 00000000		hhamer DWORD ?
+ 00000217 53 54 41 54 49	staticClass BYTE "STATIC",0
 	   43 00
- 0000021A 00000000		hBitmap DWORD ?
- 0000021E 57 68 61 63 6B	WindowName  BYTE "Whack A Silaghi",0
+ 0000021E 00000000		hBitmap DWORD ?
+ 00000222 57 68 61 63 6B	WindowName  BYTE "Whack A Silaghi",0
 	   20 41 20 53 69
 	   6C 61 67 68 69
 	   00
- 0000022E 41 53 4D 57 69	className   BYTE "ASMWin",0
+ 00000232 41 53 4D 57 69	className   BYTE "ASMWin",0
 	   6E 00
- 00000235 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
+ 00000239 00000000		MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
 	   000001EF R
 	   00000000
 	   00000000
@@ -221,35 +227,35 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 	   00000000
 	   00000005
 	   00000000
-	   0000022E R
+	   00000232 R
 					COLOR_WINDOW,NULL,className>
- 0000025D 00000000		msg	      MSGStruct <>
+ 00000261 00000000		msg	      MSGStruct <>
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
 	   00000000
- 00000279 00000000		winRect   RECT <>
+ 0000027D 00000000		winRect   RECT <>
 	   00000000
 	   00000000
 	   00000000
- 00000289 00000000		hMainWnd  DWORD ?
- 0000028D 00000000		hInstance DWORD ?
+ 0000028D 00000000		hMainWnd  DWORD ?
+ 00000291 00000000		hInstance DWORD ?
  = 00000000			IMAGE_BITMAP   EQU 0
  = 00000010			LR_LOADFROMFILE EQU 0010h
  = 40000000			WS_CHILD EQU 40000000h
  = 00000172			STM_SETIMAGE EQU 0172h
  = 0000000E			SS_BITMAP EQU 0Eh
- 00000291 00000000		hHole1 DWORD ?
- 00000295 00000000		hHole2 DWORD ?
- 00000299 00000000		hHole3 DWORD ?
- 0000029D 00000000		hHole4 DWORD ?
- 000002A1 00000000		hHole5 DWORD ?
- 000002A5 00000000		hHole6 DWORD ?
- 000002A9 00000000		hHole7 DWORD ?
- 000002AD 00000000		hHole8 DWORD ?
- 000002B1 00000000		hHole9 DWORD ?
+ 00000295 00000000		hHole1 DWORD ?
+ 00000299 00000000		hHole2 DWORD ?
+ 0000029D 00000000		hHole3 DWORD ?
+ 000002A1 00000000		hHole4 DWORD ?
+ 000002A5 00000000		hHole5 DWORD ?
+ 000002A9 00000000		hHole6 DWORD ?
+ 000002AD 00000000		hHole7 DWORD ?
+ 000002B1 00000000		hHole8 DWORD ?
+ 000002B5 00000000		hHole9 DWORD ?
  = 00000001			TIMER_HOLE1RETURN EQU 1
  = 00000002			TIMER_HOLE2RETURN EQU 2
  = 00000003			TIMER_HOLE3RETURN EQU 3
@@ -269,91 +275,91 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  = 00000012			TIMER_HOLE8LEAVE EQU 18
  = 00000013			TIMER_HOLE9LEAVE EQU 19
  = 0000000A			TIMER_GAME EQU 10
- 000002B5 00000005		TIMER_GAME_COUNT DWORD 5
- 000002B9 00000000		hTIMER_GAME_COUNT DWORD ?
- 000002BD 54 69 6D 65 20	TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
+ 000002B9 00000005		TIMER_GAME_COUNT DWORD 5
+ 000002BD 00000000		hTIMER_GAME_COUNT DWORD ?
+ 000002C1 54 69 6D 65 20	TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
 	   4C 65 66 74 3A
 	   20 00
- 000002C9 00000000		hTIMER_GAME_MESSAGE DWORD ?
- 000002CD  0000000C [		TIMER_GAME_COUNT_TEXT BYTE 12 DUP(?)
+ 000002CD 00000000		hTIMER_GAME_MESSAGE DWORD ?
+ 000002D1  0000000C [		TIMER_GAME_COUNT_TEXT BYTE 12 DUP(?)
 	    00
 	   ]
  = 00000000			TYPE_NORMAL EQU 0
  = 00000001			TYPE_EVIL   EQU 1
  = 00000002			TYPE_GOOD   EQU 2
- 000002D9 00000000		hole1Type DWORD TYPE_NORMAL
- 000002DD 00000000		hole2Type DWORD TYPE_NORMAL
- 000002E1 00000000		hole3Type DWORD TYPE_NORMAL
- 000002E5 00000000		hole4Type DWORD TYPE_NORMAL
- 000002E9 00000000		hole5Type DWORD TYPE_NORMAL
- 000002ED 00000000		hole6Type DWORD TYPE_NORMAL
- 000002F1 00000000		hole7Type DWORD TYPE_NORMAL
- 000002F5 00000000		hole8Type DWORD TYPE_NORMAL
- 000002F9 00000000		hole9Type DWORD TYPE_NORMAL
- 000002FD 00000000		hGoodSilaghi DWORD ?
- 00000301 00000000		hBadSilaghi DWORD ?
- 00000305 00000000		hNormalSilaghi DWORD ?
- 00000309 00000000		hTitleImage DWORD ?
- 0000030D  0000000C [		scoreText BYTE 12 DUP(?)
+ 000002DD 00000000		hole1Type DWORD TYPE_NORMAL
+ 000002E1 00000000		hole2Type DWORD TYPE_NORMAL
+ 000002E5 00000000		hole3Type DWORD TYPE_NORMAL
+ 000002E9 00000000		hole4Type DWORD TYPE_NORMAL
+ 000002ED 00000000		hole5Type DWORD TYPE_NORMAL
+ 000002F1 00000000		hole6Type DWORD TYPE_NORMAL
+ 000002F5 00000000		hole7Type DWORD TYPE_NORMAL
+ 000002F9 00000000		hole8Type DWORD TYPE_NORMAL
+ 000002FD 00000000		hole9Type DWORD TYPE_NORMAL
+ 00000301 00000000		hGoodSilaghi DWORD ?
+ 00000305 00000000		hBadSilaghi DWORD ?
+ 00000309 00000000		hNormalSilaghi DWORD ?
+ 0000030D 00000000		hTitleImage DWORD ?
+ 00000311  0000000C [		scoreText BYTE 12 DUP(?)
 	    00
 	   ]
- 00000319 00			score BYTE 0
- 0000031A 25 75 00		scoreFormat BYTE "%u",0
- 0000031D 00000000		hscore DWORD ?
- 00000321 53 63 6F 72 65	scoreMessage BYTE "Score: ",0
+ 0000031D 00			score BYTE 0
+ 0000031E 25 75 00		scoreFormat BYTE "%u",0
+ 00000321 00000000		hscore DWORD ?
+ 00000325 53 63 6F 72 65	scoreMessage BYTE "Score: ",0
 	   3A 20 00
- 00000329 00000000		hScoreMessage DWORD ?
- 0000032D 00000000		rc RECT <>
+ 0000032D 00000000		hScoreMessage DWORD ?
+ 00000331 00000000		rc RECT <>
 	   00000000
 	   00000000
 	   00000000
- 0000033D 00000000		winWidth  DWORD ?
- 00000341 00000000		winHeight DWORD ?
- 00000345 00000000		hFont    DWORD ?
- 00000349 57 68 61 63 6B	tempGameTitle BYTE "Whack A Silaghi",0
+ 00000341 00000000		winWidth  DWORD ?
+ 00000345 00000000		winHeight DWORD ?
+ 00000349 00000000		hFont    DWORD ?
+ 0000034D 57 68 61 63 6B	tempGameTitle BYTE "Whack A Silaghi",0
 	   20 41 20 53 69
 	   6C 61 67 68 69
 	   00
- 00000359 00000000		htempGameTitle DWORD ?
- 0000035D 48 69 67 68 20	highScoreMessage BYTE "High Score: ",0
+ 0000035D 00000000		htempGameTitle DWORD ?
+ 00000361 48 69 67 68 20	highScoreMessage BYTE "High Score: ",0
 	   53 63 6F 72 65
 	   3A 20 00
- 0000036A 00			highScore BYTE 0
- 0000036B  0000000C [		highScoreText BYTE 12 DUP(?)
+ 0000036E 00			highScore BYTE 0
+ 0000036F  0000000C [		highScoreText BYTE 12 DUP(?)
 	    00
 	   ]
- 00000377 00000000		hhighScore DWORD ?
- 0000037B 00000000		hhighScoreMessage DWORD ?
- 0000037F 00000000		highScoreX DWORD ?
- 00000383 00000000		highScoreY DWORD ?
- 00000387 00000000		highScoreWidth DWORD ?
- 0000038B 00000000		highScoreHeight DWORD ?
- 0000038F 00000000		scaleNum DWORD ?
- 00000393 00000000		scaleDen DWORD ?
- 00000397 00000000		scaledFontSize DWORD ?
- 0000039B 00000000		holeSize   DWORD ?
- 0000039F 00000000		holeGapX   DWORD ?
- 000003A3 00000000		holeGapY   DWORD ?
+ 0000037B 00000000		hhighScore DWORD ?
+ 0000037F 00000000		hhighScoreMessage DWORD ?
+ 00000383 00000000		highScoreX DWORD ?
+ 00000387 00000000		highScoreY DWORD ?
+ 0000038B 00000000		highScoreWidth DWORD ?
+ 0000038F 00000000		highScoreHeight DWORD ?
+ 00000393 00000000		scaleNum DWORD ?
+ 00000397 00000000		scaleDen DWORD ?
+ 0000039B 00000000		scaledFontSize DWORD ?
+ 0000039F 00000000		holeSize   DWORD ?
+ 000003A3 00000000		holeGapX   DWORD ?
+ 000003A7 00000000		holeGapY   DWORD ?
  00000000			.code 
  00000000			main proc
  00000000  E8 00000000 E	call Randomize
 				INVOKE GetModuleHandle, NULL
  00000005  6A 00	   *	    push   +000000000h
  00000007  E8 00000000 E   *	    call   GetModuleHandleA
- 0000000C  A3 0000028D R	mov hInstance, eax
- 00000011  A3 00000245 R	mov MainWin.hInstance, eax
+ 0000000C  A3 00000291 R	mov hInstance, eax
+ 00000011  A3 00000249 R	mov MainWin.hInstance, eax
 				INVOKE LoadIcon, NULL, IDI_APPLICATION
  00000016  68 00007F00	   *	    push   +000007F00h
  0000001B  6A 00	   *	    push   +000000000h
  0000001D  E8 00000000 E   *	    call   LoadIconA
- 00000022  A3 00000249 R	mov MainWin.hIcon, eax
+ 00000022  A3 0000024D R	mov MainWin.hIcon, eax
 				INVOKE LoadCursor, NULL, IDC_ARROW
  00000027  68 00007F00	   *	    push   +000007F00h
  0000002C  6A 00	   *	    push   +000000000h
  0000002E  E8 00000000 E   *	    call   LoadCursorA
- 00000033  A3 0000024D R	mov MainWin.hCursor, eax
+ 00000033  A3 00000251 R	mov MainWin.hCursor, eax
 				INVOKE RegisterClass, ADDR MainWin
- 00000038  68 00000235 R   *	    push   OFFSET MainWin
+ 00000038  68 00000239 R   *	    push   OFFSET MainWin
  0000003D  E8 00000000 E   *	    call   RegisterClassA
 				.IF eax == 0
  00000042  0B C0	   *	    or	eax, eax
@@ -366,7 +372,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 					  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
 					  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
  0000004B  6A 00	   *	    push   +000000000h
- 0000004D  FF 35 0000028D R *	    push   hInstance
+ 0000004D  FF 35 00000291 R *	    push   hInstance
  00000053  6A 00	   *	    push   +000000000h
  00000055  6A 00	   *	    push   +000000000h
  00000057  68 80000000	   *	    push   +080000000h
@@ -374,102 +380,102 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000061  68 80000000	   *	    push   +080000000h
  00000066  68 80000000	   *	    push   +080000000h
  0000006B  68 138F0000	   *	    push   +0138F0000h
- 00000070  68 0000021E R   *	    push   OFFSET WindowName
- 00000075  68 0000022E R   *	    push   OFFSET className
+ 00000070  68 00000222 R   *	    push   OFFSET WindowName
+ 00000075  68 00000232 R   *	    push   OFFSET className
  0000007A  6A 00	   *	    push   +000000000h
  0000007C  E8 00000000 E   *	    call   CreateWindowExA
- 00000081  A3 00000289 R	mov hMainWnd,eax
+ 00000081  A3 0000028D R	mov hMainWnd,eax
 				INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
  00000086  6A 10	   *	    push   +000000010h
  00000088  6A 00	   *	    push   +000000000h
  0000008A  6A 00	   *	    push   +000000000h
  0000008C  6A 02	   *	    push   +000000002h
- 0000008E  68 000001F3 R   *	    push   OFFSET hammer
+ 0000008E  68 000001F7 R   *	    push   OFFSET hammer
  00000093  6A 00	   *	    push   +000000000h
  00000095  E8 00000000 E   *	    call   LoadImageA
- 0000009A  A3 0000020F R	mov hhamer, eax
+ 0000009A  A3 00000213 R	mov hhamer, eax
 				INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
  0000009F  6A 10	   *	    push   +000000010h
  000000A1  6A 00	   *	    push   +000000000h
  000000A3  6A 00	   *	    push   +000000000h
  000000A5  6A 00	   *	    push   +000000000h
- 000000A7  68 00000146 R   *	    push   OFFSET backgroundImage
+ 000000A7  68 0000014A R   *	    push   OFFSET backgroundImage
  000000AC  6A 00	   *	    push   +000000000h
  000000AE  E8 00000000 E   *	    call   LoadImageA
- 000000B3  A3 000001EF R	mov hbackgroundImage, eax
+ 000000B3  A3 000001F3 R	mov hbackgroundImage, eax
 				INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
  000000B8  6A 10	   *	    push   +000000010h
  000000BA  6A 00	   *	    push   +000000000h
  000000BC  6A 00	   *	    push   +000000000h
  000000BE  6A 00	   *	    push   +000000000h
- 000000C0  68 00000179 R   *	    push   OFFSET titleImage
+ 000000C0  68 0000017D R   *	    push   OFFSET titleImage
  000000C5  6A 00	   *	    push   +000000000h
  000000C7  E8 00000000 E   *	    call   LoadImageA
- 000000CC  A3 00000309 R	mov hTitleImage, eax
+ 000000CC  A3 0000030D R	mov hTitleImage, eax
 				INVOKE LoadImageA, NULL, ADDR playButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
  000000D1  6A 10	   *	    push   +000000010h
  000000D3  6A 00	   *	    push   +000000000h
  000000D5  6A 00	   *	    push   +000000000h
  000000D7  6A 00	   *	    push   +000000000h
- 000000D9  68 0000018A R   *	    push   OFFSET playButtonImage
+ 000000D9  68 0000018E R   *	    push   OFFSET playButtonImage
  000000DE  6A 00	   *	    push   +000000000h
  000000E0  E8 00000000 E   *	    call   LoadImageA
- 000000E5  A3 000001CB R	mov hplayButton, eax
+ 000000E5  A3 000001CF R	mov hplayButton, eax
 				INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
  000000EA  6A 10	   *	    push   +000000010h
  000000EC  6A 00	   *	    push   +000000000h
  000000EE  6A 00	   *	    push   +000000000h
  000000F0  6A 00	   *	    push   +000000000h
- 000000F2  68 000001A0 R   *	    push   OFFSET howToPlayButtonImage
+ 000000F2  68 000001A4 R   *	    push   OFFSET howToPlayButtonImage
  000000F7  6A 00	   *	    push   +000000000h
  000000F9  E8 00000000 E   *	    call   LoadImageA
- 000000FE  A3 000001E0 R	mov hhowtoplayButton, eax
+ 000000FE  A3 000001E4 R	mov hhowtoplayButton, eax
 				INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
  00000103  6A 00	   *	    push   +000000000h
  00000105  6A 10	   *	    push   +000000010h
- 00000107  68 0000015C R   *	    push   OFFSET gameFont
+ 00000107  68 00000160 R   *	    push   OFFSET gameFont
  0000010C  E8 00000000 E   *	    call   AddFontResourceExA
 				INVOKE GetClientRect, hMainWnd, ADDR rc
- 00000111  68 0000032D R   *	    push   OFFSET rc
- 00000116  FF 35 00000289 R *	    push   hMainWnd
+ 00000111  68 00000331 R   *	    push   OFFSET rc
+ 00000116  FF 35 0000028D R *	    push   hMainWnd
  0000011C  E8 00000000 E   *	    call   GetClientRect
- 00000121  A1 00000335 R	mov eax, rc.right
+ 00000121  A1 00000339 R	mov eax, rc.right
  00000126  69 C0 00000438	imul eax, 1080
- 0000012C  8B 15 00000339 R	mov edx, rc.bottom
+ 0000012C  8B 15 0000033D R	mov edx, rc.bottom
  00000132  69 D2 00000780	imul edx, 1920
 				.IF eax <= edx
  00000138  3B C2	   *	    cmp    eax, edx
  0000013A  77 16	   *	    ja	@C0003
- 0000013C  A1 00000335 R	    mov eax, rc.right
- 00000141  A3 0000038F R	    mov scaleNum, eax
- 00000146  C7 05 00000393 R	    mov scaleDen, 1920
+ 0000013C  A1 00000339 R	    mov eax, rc.right
+ 00000141  A3 00000393 R	    mov scaleNum, eax
+ 00000146  C7 05 00000397 R	    mov scaleDen, 1920
 	   00000780
 				.ELSE
  00000150  EB 14	   *	    jmp    @C0005
  00000152		   *@C0003:
- 00000152  A1 00000339 R	    mov eax, rc.bottom
- 00000157  A3 0000038F R	    mov scaleNum, eax
- 0000015C  C7 05 00000393 R	    mov scaleDen, 1080
+ 00000152  A1 0000033D R	    mov eax, rc.bottom
+ 00000157  A3 00000393 R	    mov scaleNum, eax
+ 0000015C  C7 05 00000397 R	    mov scaleDen, 1080
 	   00000438
 				.ENDIF
  00000166		   *@C0005:
 				ScaleValue scaledFontSize, 80
  00000166  B8 00000050	     1	    mov eax, 80
- 0000016B  F7 25 0000038F R  1	    mul scaleNum
- 00000171  F7 35 00000393 R  1	    div scaleDen
- 00000177  A3 00000397 R     1	    mov scaledFontSize, eax
+ 0000016B  F7 25 00000393 R  1	    mul scaleNum
+ 00000171  F7 35 00000397 R  1	    div scaleDen
+ 00000177  A3 0000039B R     1	    mov scaledFontSize, eax
 				.IF scaledFontSize == 0
- 0000017C  83 3D 00000397 R
+ 0000017C  83 3D 0000039B R
 	   00		   *	    cmp    scaledFontSize, 000h
  00000183  75 0A	   *	    jne    @C0006
- 00000185  C7 05 00000397 R	    mov scaledFontSize, 1
+ 00000185  C7 05 0000039B R	    mov scaledFontSize, 1
 	   00000001
 				.ENDIF
  0000018F		   *@C0006:
- 0000018F  A1 00000397 R	mov eax, scaledFontSize
+ 0000018F  A1 0000039B R	mov eax, scaledFontSize
  00000194  F7 D8		neg eax
 				INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
- 00000196  68 000001E5 R   *	    push   OFFSET fontName
+ 00000196  68 000001E9 R   *	    push   OFFSET fontName
  0000019B  6A 00	   *	    push   +000000000h
  0000019D  6A 00	   *	    push   +000000000h
  0000019F  6A 00	   *	    push   +000000000h
@@ -484,14 +490,14 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000001B4  6A 00	   *	    push   +000000000h
  000001B6  50		   *	    push   eax
  000001B7  E8 00000000 E   *	    call   CreateFontA
- 000001BC  A3 00000345 R	mov hFont, eax
- 000001C1  E8 00001DA4		Call CreateStartMenu
+ 000001BC  A3 00000349 R	mov hFont, eax
+ 000001C1  E8 00001E0A		Call CreateStartMenu
  000001C6			Message_Loop:
 					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
  000001C6  6A 00	   *	    push   +000000000h
  000001C8  6A 00	   *	    push   +000000000h
  000001CA  6A 00	   *	    push   +000000000h
- 000001CC  68 0000025D R   *	    push   OFFSET msg
+ 000001CC  68 00000261 R   *	    push   OFFSET msg
  000001D1  E8 00000000 E   *	    call   GetMessageA
 					.IF eax == 0
  000001D6  0B C0	   *	    or	eax, eax
@@ -500,7 +506,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 					.ENDIF
  000001DC		   *@C0008:
 					INVOKE DispatchMessage, ADDR msg
- 000001DC  68 0000025D R   *	    push   OFFSET msg
+ 000001DC  68 00000261 R   *	    push   OFFSET msg
  000001E1  E8 00000000 E   *	    call   DispatchMessageA
  000001E6  EB DE		    jmp Message_Loop
  000001E8			Exit_Program:
@@ -532,33 +538,33 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000213  83 7D 10 01	   *	    cmp    wParam, 001h
  00000217  0F 84 000000F1  *	    je	@C000F
 				            INVOKE GetClientRect, hWnd, ADDR rc
- 0000021D  68 0000032D R   *	    push   OFFSET rc
+ 0000021D  68 00000331 R   *	    push   OFFSET rc
  00000222  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000225  E8 00000000 E   *	    call   GetClientRect
 				            .IF rc.right != 0 && rc.bottom != 0
- 0000022A  83 3D 00000335 R
+ 0000022A  83 3D 00000339 R
 	   00		   *	    cmp    rc . right, 000h
  00000231  0F 84 000000D7  *	    je	@C0011
- 00000237  83 3D 00000339 R
+ 00000237  83 3D 0000033D R
 	   00		   *	    cmp    rc . bottom, 000h
  0000023E  0F 84 000000CA  *	    je	@C0011
- 00000244  A1 00000335 R	                mov eax, rc.right
+ 00000244  A1 00000339 R	                mov eax, rc.right
  00000249  69 C0 00000438	                imul eax, 1080
- 0000024F  8B 15 00000339 R	                mov edx, rc.bottom
- 00000255  69 D2 00000780                imul edx, 1920
+ 0000024F  8B 15 0000033D R	                mov edx, rc.bottom
+ 00000255  69 D2 00000780	                imul edx, 1920
 				                .IF eax <= edx
  0000025B  3B C2	   *	    cmp    eax, edx
  0000025D  77 16	   *	    ja	@C0014
- 0000025F  A1 00000335 R	                    mov eax, rc.right
- 00000264  A3 0000038F R	                    mov scaleNum, eax
- 00000269  C7 05 00000393 R	                    mov scaleDen, 1920
+ 0000025F  A1 00000339 R	                    mov eax, rc.right
+ 00000264  A3 00000393 R	                    mov scaleNum, eax
+ 00000269  C7 05 00000397 R	                    mov scaleDen, 1920
 	   00000780
 				                .ELSE
  00000273  EB 14	   *	    jmp    @C0016
  00000275		   *@C0014:
- 00000275  A1 00000339 R	                    mov eax, rc.bottom
- 0000027A  A3 0000038F R	                    mov scaleNum, eax
- 0000027F  C7 05 00000393 R	                    mov scaleDen, 1080
+ 00000275  A1 0000033D R	                    mov eax, rc.bottom
+ 0000027A  A3 00000393 R	                    mov scaleNum, eax
+ 0000027F  C7 05 00000397 R	                    mov scaleDen, 1080
 	   00000438
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, NULL, TRUE
@@ -568,33 +574,33 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000028D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000290  E8 00000000 E   *	    call   InvalidateRect
 				                .IF hFont != 0
- 00000295  83 3D 00000345 R
+ 00000295  83 3D 00000349 R
 	   00		   *	    cmp    hFont, 000h
  0000029C  74 15	   *	    je	@C0017
 				                    INVOKE DeleteObject, hFont
- 0000029E  FF 35 00000345 R *	    push   hFont
+ 0000029E  FF 35 00000349 R *	    push   hFont
  000002A4  E8 00000000 E   *	    call   DeleteObject
- 000002A9  C7 05 00000345 R	                    mov hFont, 0
+ 000002A9  C7 05 00000349 R	                    mov hFont, 0
 	   00000000
 				                .ENDIF
 				                ScaleValue scaledFontSize, 80
  000002B3		   *@C0017:
  000002B3  B8 00000050	     1	    mov eax, 80
- 000002B8  F7 25 0000038F R  1	    mul scaleNum
- 000002BE  F7 35 00000393 R  1	    div scaleDen
- 000002C4  A3 00000397 R     1	    mov scaledFontSize, eax
+ 000002B8  F7 25 00000393 R  1	    mul scaleNum
+ 000002BE  F7 35 00000397 R  1	    div scaleDen
+ 000002C4  A3 0000039B R     1	    mov scaledFontSize, eax
 				                .IF scaledFontSize == 0
- 000002C9  83 3D 00000397 R
+ 000002C9  83 3D 0000039B R
 	   00		   *	    cmp    scaledFontSize, 000h
  000002D0  75 0A	   *	    jne    @C0019
- 000002D2  C7 05 00000397 R	                    mov scaledFontSize, 1
+ 000002D2  C7 05 0000039B R	                    mov scaledFontSize, 1
 	   00000001
 				                .ENDIF
  000002DC		   *@C0019:
- 000002DC  A1 00000397 R	                mov eax, scaledFontSize
+ 000002DC  A1 0000039B R	                mov eax, scaledFontSize
  000002E1  F7 D8		                neg eax
 				                INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
- 000002E3  68 000001E5 R   *	    push   OFFSET fontName
+ 000002E3  68 000001E9 R   *	    push   OFFSET fontName
  000002E8  6A 00	   *	    push   +000000000h
  000002EA  6A 00	   *	    push   +000000000h
  000002EC  6A 00	   *	    push   +000000000h
@@ -609,7 +615,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000301  6A 00	   *	    push   +000000000h
  00000303  50		   *	    push   eax
  00000304  E8 00000000 E   *	    call   CreateFontA
- 00000309  A3 00000345 R	                mov hFont, eax
+ 00000309  A3 00000349 R	                mov hFont, eax
 				            .ENDIF
 				        .ENDIF
  0000030E		   *@C0011:
@@ -627,21 +633,21 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000322  0F BF 45 14		    movsx eax, WORD PTR lParam
  00000326  0F BF 55 16		    movsx edx, WORD PTR lParam[2]
 				    .IF eax >= playButtonX && edx >= playButtonY
- 0000032A  3B 05 000001BB R *	    cmp    eax, playButtonX
+ 0000032A  3B 05 000001BF R *	    cmp    eax, playButtonX
  00000330  72 32	   *	    jb	@C001E
- 00000332  3B 15 000001BF R *	    cmp    edx, playButtonY
+ 00000332  3B 15 000001C3 R *	    cmp    edx, playButtonY
  00000338  72 2A	   *	    jb	@C001E
- 0000033A  8B 0D 000001BB R	        mov ecx, playButtonX
- 00000340  03 0D 000001C3 R	        add ecx, playButtonWidth
+ 0000033A  8B 0D 000001BF R	        mov ecx, playButtonX
+ 00000340  03 0D 000001C7 R	        add ecx, playButtonWidth
 				        .IF eax < ecx
  00000346  3B C1	   *	    cmp    eax, ecx
  00000348  73 1A	   *	    jae    @C0021
- 0000034A  8B 0D 000001BF R	            mov ecx, playButtonY
- 00000350  03 0D 000001C7 R	            add ecx, playButtonHeight
+ 0000034A  8B 0D 000001C3 R	            mov ecx, playButtonY
+ 00000350  03 0D 000001CB R	            add ecx, playButtonHeight
 				            .IF edx < ecx
  00000356  3B D1	   *	    cmp    edx, ecx
  00000358  73 0A	   *	    jae    @C0023
- 0000035A  E8 000015B0		            call createGame
+ 0000035A  E8 000015EC		            call createGame
  0000035F  E8 00001391		            Call StartGame
 				            .ENDIF
 				        .ENDIF
@@ -664,7 +670,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000037D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000380  E8 00000000 E   *	    call   BeginPaint
 				        .IF hbackgroundImage != 0
- 00000385  83 3D 000001EF R
+ 00000385  83 3D 000001F3 R
 	   00		   *	    cmp    hbackgroundImage, 000h
  0000038C  0F 84 00000084  *	    je	@C0028
 				            INVOKE CreateCompatibleDC, ps.paintDC
@@ -675,15 +681,15 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000039D  83 7D BC 00	   *	    cmp    memoryDC, 000h
  000003A1  74 73	   *	    je	@C002A
 				                INVOKE GetClientRect, hWnd, ADDR rc
- 000003A3  68 0000032D R   *	    push   OFFSET rc
+ 000003A3  68 00000331 R   *	    push   OFFSET rc
  000003A8  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000003AB  E8 00000000 E   *	    call   GetClientRect
- 000003B0  A1 00000335 R	                mov eax, rc.right
- 000003B5  A3 000000D3 R	                mov backgroundWidth, eax
- 000003BA  A1 00000339 R	                mov eax, rc.bottom
- 000003BF  A3 000000D7 R	                mov backgroundHeight, eax
+ 000003B0  A1 00000339 R	                mov eax, rc.right
+ 000003B5  A3 000000D7 R	                mov backgroundWidth, eax
+ 000003BA  A1 0000033D R	                mov eax, rc.bottom
+ 000003BF  A3 000000DB R	                mov backgroundHeight, eax
 				                INVOKE SelectObject, memoryDC, hbackgroundImage
- 000003C4  FF 35 000001EF R *	    push   hbackgroundImage
+ 000003C4  FF 35 000001F3 R *	    push   hbackgroundImage
  000003CA  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
  000003CD  E8 00000000 E   *	    call   SelectObject
  000003D2  89 45 B8		                mov oldBitmap, eax
@@ -694,8 +700,8 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000003E4  6A 00	   *	    push   +000000000h
  000003E6  6A 00	   *	    push   +000000000h
  000003E8  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
- 000003EB  FF 35 000000D7 R *	    push   backgroundHeight
- 000003F1  FF 35 000000D3 R *	    push   backgroundWidth
+ 000003EB  FF 35 000000DB R *	    push   backgroundHeight
+ 000003F1  FF 35 000000D7 R *	    push   backgroundWidth
  000003F7  6A 00	   *	    push   +000000000h
  000003F9  6A 00	   *	    push   +000000000h
  000003FB  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
@@ -712,28 +718,28 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000416		   *@C002A:
 				    .IF showScore != 0 && hFont != 0
  00000416		   *@C0028:
- 00000416  83 3D 0000003A R
+ 00000416  83 3D 0000003E R
 	   00		   *	    cmp    showScore, 000h
  0000041D  0F 84 0000009C  *	    je	@C002C
- 00000423  83 3D 00000345 R
+ 00000423  83 3D 00000349 R
 	   00		   *	    cmp    hFont, 000h
  0000042A  0F 84 0000008F  *	    je	@C002C
 				        INVOKE GetClientRect, hWnd, ADDR scoreRect
- 00000430  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000430  68 00000004 R   *	    push   OFFSET scoreRect
  00000435  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000438  E8 00000000 E   *	    call   GetClientRect
 				        ScaleValue scoreRect.top, 30
  0000043D  B8 0000001E	     1	    mov eax, 30
- 00000442  F7 25 0000038F R  1	    mul scaleNum
- 00000448  F7 35 00000393 R  1	    div scaleDen
- 0000044E  A3 00000004 R     1	    mov scoreRect.top, eax
+ 00000442  F7 25 00000393 R  1	    mul scaleNum
+ 00000448  F7 35 00000397 R  1	    div scaleDen
+ 0000044E  A3 00000008 R     1	    mov scoreRect.top, eax
 				        ScaleValue scoreRect.bottom, 110
  00000453  B8 0000006E	     1	    mov eax, 110
- 00000458  F7 25 0000038F R  1	    mul scaleNum
- 0000045E  F7 35 00000393 R  1	    div scaleDen
- 00000464  A3 0000000C R     1	    mov scoreRect.bottom, eax
+ 00000458  F7 25 00000393 R  1	    mul scaleNum
+ 0000045E  F7 35 00000397 R  1	    div scaleDen
+ 00000464  A3 00000010 R     1	    mov scoreRect.bottom, eax
 				        INVOKE SelectObject, ps.paintDC, hFont
- 00000469  FF 35 00000345 R *	    push   hFont
+ 00000469  FF 35 00000349 R *	    push   hFont
  0000046F  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  00000472  E8 00000000 E   *	    call   SelectObject
  00000477  89 45 B4		        mov oldFont, eax
@@ -742,19 +748,19 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000047C  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  0000047F  E8 00000000 E   *	    call   SetBkMode
  00000484  0F B6 05		        movzx eax, score
-	   00000319 R
+	   0000031D R
 				        INVOKE wsprintfA, ADDR scoreDrawText, ADDR scoreDrawFormat, eax
  0000048B  50		   *	    push   eax
- 0000048C  68 00000010 R   *	    push   OFFSET scoreDrawFormat
- 00000491  68 0000001A R   *	    push   OFFSET scoreDrawText
+ 0000048C  68 00000014 R   *	    push   OFFSET scoreDrawFormat
+ 00000491  68 0000001E R   *	    push   OFFSET scoreDrawText
  00000496  E8 00000000 E   *	    call   wsprintfA
  0000049B  83 C4 0C	   *	    add    esp, 00000000Ch
 				        INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
 				        ADDR scoreRect, 0021h
  0000049E  6A 21	   *	    push   +000000021h
- 000004A0  68 00000000 R   *	    push   OFFSET scoreRect
+ 000004A0  68 00000004 R   *	    push   OFFSET scoreRect
  000004A5  6A FF	   *	    push    -000000001h
- 000004A7  68 0000001A R   *	    push   OFFSET scoreDrawText
+ 000004A7  68 0000001E R   *	    push   OFFSET scoreDrawText
  000004AC  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000004AF  E8 00000000 E   *	    call   DrawTextA
 				        INVOKE SelectObject, ps.paintDC, oldFont
@@ -764,28 +770,28 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				    .ENDIF
 				    .IF showTimer != 0 && hFont != 0
  000004BF		   *@C002C:
- 000004BF  83 3D 00000078 R
+ 000004BF  83 3D 0000007C R
 	   00		   *	    cmp    showTimer, 000h
  000004C6  0F 84 0000009A  *	    je	@C002F
- 000004CC  83 3D 00000345 R
+ 000004CC  83 3D 00000349 R
 	   00		   *	    cmp    hFont, 000h
  000004D3  0F 84 0000008D  *	    je	@C002F
 				        INVOKE GetClientRect, hWnd, ADDR timerRect
- 000004D9  68 0000003E R   *	    push   OFFSET timerRect
+ 000004D9  68 00000042 R   *	    push   OFFSET timerRect
  000004DE  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000004E1  E8 00000000 E   *	    call   GetClientRect
 				        ScaleValue timerRect.top, 950
  000004E6  B8 000003B6	     1	    mov eax, 950
- 000004EB  F7 25 0000038F R  1	    mul scaleNum
- 000004F1  F7 35 00000393 R  1	    div scaleDen
- 000004F7  A3 00000042 R     1	    mov timerRect.top, eax
+ 000004EB  F7 25 00000393 R  1	    mul scaleNum
+ 000004F1  F7 35 00000397 R  1	    div scaleDen
+ 000004F7  A3 00000046 R     1	    mov timerRect.top, eax
 				        ScaleValue timerRect.bottom, 1030   
  000004FC  B8 00000406	     1	    mov eax, 1030
- 00000501  F7 25 0000038F R  1	    mul scaleNum
- 00000507  F7 35 00000393 R  1	    div scaleDen
- 0000050D  A3 0000004A R     1	    mov timerRect.bottom, eax
+ 00000501  F7 25 00000393 R  1	    mul scaleNum
+ 00000507  F7 35 00000397 R  1	    div scaleDen
+ 0000050D  A3 0000004E R     1	    mov timerRect.bottom, eax
 				        INVOKE SelectObject, ps.paintDC, hFont
- 00000512  FF 35 00000345 R *	    push   hFont
+ 00000512  FF 35 00000349 R *	    push   hFont
  00000518  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  0000051B  E8 00000000 E   *	    call   SelectObject
  00000520  89 45 B4		        mov oldFont, eax
@@ -793,19 +799,19 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000523  6A 01	   *	    push   +000000001h
  00000525  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  00000528  E8 00000000 E   *	    call   SetBkMode
- 0000052D  A1 000002B5 R	        mov eax, TIMER_GAME_COUNT
+ 0000052D  A1 000002B9 R	        mov eax, TIMER_GAME_COUNT
 				        INVOKE wsprintfA, ADDR timerDrawText, ADDR timerDrawFormat, eax
  00000532  50		   *	    push   eax
- 00000533  68 0000004E R   *	    push   OFFSET timerDrawFormat
- 00000538  68 00000058 R   *	    push   OFFSET timerDrawText
+ 00000533  68 00000052 R   *	    push   OFFSET timerDrawFormat
+ 00000538  68 0000005C R   *	    push   OFFSET timerDrawText
  0000053D  E8 00000000 E   *	    call   wsprintfA
  00000542  83 C4 0C	   *	    add    esp, 00000000Ch
 				        INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
 				        ADDR timerRect, 0021h
  00000545  6A 21	   *	    push   +000000021h
- 00000547  68 0000003E R   *	    push   OFFSET timerRect
+ 00000547  68 00000042 R   *	    push   OFFSET timerRect
  0000054C  6A FF	   *	    push    -000000001h
- 0000054E  68 00000058 R   *	    push   OFFSET timerDrawText
+ 0000054E  68 0000005C R   *	    push   OFFSET timerDrawText
  00000553  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  00000556  E8 00000000 E   *	    call   DrawTextA
 				        INVOKE SelectObject, ps.paintDC, oldFont  
@@ -815,28 +821,28 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				    .ENDIF
 				    .IF showHighScore != 0 && hFont != 0
  00000566		   *@C002F:
- 00000566  83 3D 000000BB R
+ 00000566  83 3D 000000BF R
 	   00		   *	    cmp    showHighScore, 000h
  0000056D  0F 84 0000009C  *	    je	@C0032
- 00000573  83 3D 00000345 R
+ 00000573  83 3D 00000349 R
 	   00		   *	    cmp    hFont, 000h
  0000057A  0F 84 0000008F  *	    je	@C0032
 				        INVOKE GetClientRect, hWnd, ADDR highScoreRect
- 00000580  68 0000007C R   *	    push   OFFSET highScoreRect
+ 00000580  68 00000080 R   *	    push   OFFSET highScoreRect
  00000585  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000588  E8 00000000 E   *	    call   GetClientRect
 				        ScaleValue highScoreRect.top, 580
  0000058D  B8 00000244	     1	    mov eax, 580
- 00000592  F7 25 0000038F R  1	    mul scaleNum
- 00000598  F7 35 00000393 R  1	    div scaleDen
- 0000059E  A3 00000080 R     1	    mov highScoreRect.top, eax
+ 00000592  F7 25 00000393 R  1	    mul scaleNum
+ 00000598  F7 35 00000397 R  1	    div scaleDen
+ 0000059E  A3 00000084 R     1	    mov highScoreRect.top, eax
 				        ScaleValue highScoreRect.bottom, 640
  000005A3  B8 00000280	     1	    mov eax, 640
- 000005A8  F7 25 0000038F R  1	    mul scaleNum
- 000005AE  F7 35 00000393 R  1	    div scaleDen
- 000005B4  A3 00000088 R     1	    mov highScoreRect.bottom, eax
+ 000005A8  F7 25 00000393 R  1	    mul scaleNum
+ 000005AE  F7 35 00000397 R  1	    div scaleDen
+ 000005B4  A3 0000008C R     1	    mov highScoreRect.bottom, eax
 				        INVOKE SelectObject, ps.paintDC, hFont
- 000005B9  FF 35 00000345 R *	    push   hFont
+ 000005B9  FF 35 00000349 R *	    push   hFont
  000005BF  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000005C2  E8 00000000 E   *	    call   SelectObject
  000005C7  89 45 B4		        mov oldFont, eax
@@ -845,19 +851,19 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000005CC  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000005CF  E8 00000000 E   *	    call   SetBkMode
  000005D4  0F B6 05		        movzx eax, highScore
-	   0000036A R
+	   0000036E R
 				        INVOKE wsprintfA, ADDR highScoreDrawText, ADDR highScoreDrawFormat, eax
  000005DB  50		   *	    push   eax
- 000005DC  68 0000008C R   *	    push   OFFSET highScoreDrawFormat
- 000005E1  68 0000009B R   *	    push   OFFSET highScoreDrawText
+ 000005DC  68 00000090 R   *	    push   OFFSET highScoreDrawFormat
+ 000005E1  68 0000009F R   *	    push   OFFSET highScoreDrawText
  000005E6  E8 00000000 E   *	    call   wsprintfA
  000005EB  83 C4 0C	   *	    add    esp, 00000000Ch
 				        INVOKE DrawTextA, ps.paintDC, ADDR highScoreDrawText, -1,
 				        ADDR highScoreRect, 0021h
  000005EE  6A 21	   *	    push   +000000021h
- 000005F0  68 0000007C R   *	    push   OFFSET highScoreRect
+ 000005F0  68 00000080 R   *	    push   OFFSET highScoreRect
  000005F5  6A FF	   *	    push    -000000001h
- 000005F7  68 0000009B R   *	    push   OFFSET highScoreDrawText
+ 000005F7  68 0000009F R   *	    push   OFFSET highScoreDrawText
  000005FC  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000005FF  E8 00000000 E   *	    call   DrawTextA
 				        INVOKE SelectObject, ps.paintDC, oldFont  
@@ -867,10 +873,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				    .ENDIF
 				    .IF showTitle != 0 && hTitleImage != 0
  0000060F		   *@C0032:
- 0000060F  83 3D 000000BF R
+ 0000060F  83 3D 000000C3 R
 	   00		   *	    cmp    showTitle, 000h
  00000616  0F 84 000002A2  *	    je	@C0035
- 0000061C  83 3D 00000309 R
+ 0000061C  83 3D 0000030D R
 	   00		   *	    cmp    hTitleImage, 000h
  00000623  0F 84 00000295  *	    je	@C0035
 				        INVOKE CreateCompatibleDC, ps.paintDC
@@ -881,33 +887,33 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000634  83 7D BC 00	   *	    cmp    memoryDC, 000h
  00000638  0F 84 000000A5  *	    je	@C0038
 				                INVOKE SelectObject, memoryDC, htitleImage
- 0000063E  FF 35 00000309 R *	    push   hTitleImage
+ 0000063E  FF 35 0000030D R *	    push   hTitleImage
  00000644  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
  00000647  E8 00000000 E   *	    call   SelectObject
  0000064C  89 45 B8		                mov oldBitmap, eax
 				                ScaleValue titleY, 50
  0000064F  B8 00000032	     1	    mov eax, 50
- 00000654  F7 25 0000038F R  1	    mul scaleNum
- 0000065A  F7 35 00000393 R  1	    div scaleDen
- 00000660  A3 000000C7 R     1	    mov titleY, eax
+ 00000654  F7 25 00000393 R  1	    mul scaleNum
+ 0000065A  F7 35 00000397 R  1	    div scaleDen
+ 00000660  A3 000000CB R     1	    mov titleY, eax
 				                ScaleValue titleWidth, 880
  00000665  B8 00000370	     1	    mov eax, 880
- 0000066A  F7 25 0000038F R  1	    mul scaleNum
- 00000670  F7 35 00000393 R  1	    div scaleDen
- 00000676  A3 000000CB R     1	    mov titleWidth, eax
+ 0000066A  F7 25 00000393 R  1	    mul scaleNum
+ 00000670  F7 35 00000397 R  1	    div scaleDen
+ 00000676  A3 000000CF R     1	    mov titleWidth, eax
 				                ScaleValue titleHeight, 490
  0000067B  B8 000001EA	     1	    mov eax, 490
- 00000680  F7 25 0000038F R  1	    mul scaleNum
- 00000686  F7 35 00000393 R  1	    div scaleDen
- 0000068C  A3 000000CF R     1	    mov titleHeight, eax
+ 00000680  F7 25 00000393 R  1	    mul scaleNum
+ 00000686  F7 35 00000397 R  1	    div scaleDen
+ 0000068C  A3 000000D3 R     1	    mov titleHeight, eax
 				                INVOKE GetClientRect, hWnd, ADDR rc
- 00000691  68 0000032D R   *	    push   OFFSET rc
+ 00000691  68 00000331 R   *	    push   OFFSET rc
  00000696  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000699  E8 00000000 E   *	    call   GetClientRect
- 0000069E  A1 00000335 R	                mov eax, rc.right
- 000006A3  2B 05 000000CB R	                sub eax, titleWidth
+ 0000069E  A1 00000339 R	                mov eax, rc.right
+ 000006A3  2B 05 000000CF R	                sub eax, titleWidth
  000006A9  D1 E8		                shr eax, 1
- 000006AB  A3 000000C3 R	                mov titleX, eax
+ 000006AB  A3 000000C7 R	                mov titleX, eax
 				                INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
  000006B0  6A 00	   *	    push   +000000000h
  000006B2  68 000001EA	   *	    push   +0000001EAh
@@ -915,10 +921,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000006BC  6A 00	   *	    push   +000000000h
  000006BE  6A 00	   *	    push   +000000000h
  000006C0  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
- 000006C3  FF 35 000000CF R *	    push   titleHeight
- 000006C9  FF 35 000000CB R *	    push   titleWidth
- 000006CF  FF 35 000000C7 R *	    push   titleY
- 000006D5  FF 35 000000C3 R *	    push   titleX
+ 000006C3  FF 35 000000D3 R *	    push   titleHeight
+ 000006C9  FF 35 000000CF R *	    push   titleWidth
+ 000006CF  FF 35 000000CB R *	    push   titleY
+ 000006D5  FF 35 000000C7 R *	    push   titleX
  000006DB  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000006DE  E8 00000000 E   *	    call   TransparentBlt
 				            .ENDIF
@@ -932,10 +938,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000006F1  E8 00000000 E   *	    call   DeleteDC
 				        
 				            .IF showPlayButton != 0 && hPlayButton != 0
- 000006F6  80 3D 000001CF R
+ 000006F6  80 3D 000001D3 R
 	   00		   *	    cmp    showPlayButton, 000h
  000006FD  0F 84 000000D7  *	    je	@C003A
- 00000703  83 3D 000001CB R
+ 00000703  83 3D 000001CF R
 	   00		   *	    cmp    hplayButton, 000h
  0000070A  0F 84 000000CA  *	    je	@C003A
 				                INVOKE CreateCompatibleDC, ps.paintDC
@@ -946,33 +952,33 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000071B  83 7D BC 00	   *	    cmp    memoryDC, 000h
  0000071F  0F 84 000000A2  *	    je	@C003D
 				                    INVOKE SelectObject, memoryDC, hplayButton
- 00000725  FF 35 000001CB R *	    push   hplayButton
+ 00000725  FF 35 000001CF R *	    push   hplayButton
  0000072B  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
  0000072E  E8 00000000 E   *	    call   SelectObject
  00000733  89 45 B8		                    mov oldBitmap, eax
 				                    ScaleValue playButtonY, 660
  00000736  B8 00000294	     1	    mov eax, 660
- 0000073B  F7 25 0000038F R  1	    mul scaleNum
- 00000741  F7 35 00000393 R  1	    div scaleDen
- 00000747  A3 000001BF R     1	    mov playButtonY, eax
+ 0000073B  F7 25 00000393 R  1	    mul scaleNum
+ 00000741  F7 35 00000397 R  1	    div scaleDen
+ 00000747  A3 000001C3 R     1	    mov playButtonY, eax
 				                    ScaleValue playButtonWidth, 270
  0000074C  B8 0000010E	     1	    mov eax, 270
- 00000751  F7 25 0000038F R  1	    mul scaleNum
- 00000757  F7 35 00000393 R  1	    div scaleDen
- 0000075D  A3 000001C3 R     1	    mov playButtonWidth, eax
+ 00000751  F7 25 00000393 R  1	    mul scaleNum
+ 00000757  F7 35 00000397 R  1	    div scaleDen
+ 0000075D  A3 000001C7 R     1	    mov playButtonWidth, eax
 				                    ScaleValue playButtonHeight, 110
  00000762  B8 0000006E	     1	    mov eax, 110
- 00000767  F7 25 0000038F R  1	    mul scaleNum
- 0000076D  F7 35 00000393 R  1	    div scaleDen
- 00000773  A3 000001C7 R     1	    mov playButtonHeight, eax
+ 00000767  F7 25 00000393 R  1	    mul scaleNum
+ 0000076D  F7 35 00000397 R  1	    div scaleDen
+ 00000773  A3 000001CB R     1	    mov playButtonHeight, eax
 				                    INVOKE GetClientRect, hWnd, ADDR rc
- 00000778  68 0000032D R   *	    push   OFFSET rc
+ 00000778  68 00000331 R   *	    push   OFFSET rc
  0000077D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000780  E8 00000000 E   *	    call   GetClientRect
- 00000785  A1 00000335 R	                    mov eax, rc.right
- 0000078A  2B 05 000001C3 R	                    sub eax, playButtonWidth
+ 00000785  A1 00000339 R	                    mov eax, rc.right
+ 0000078A  2B 05 000001C7 R	                    sub eax, playButtonWidth
  00000790  D1 E8		                    shr eax, 1
- 00000792  A3 000001BB R	                    mov playButtonX, eax
+ 00000792  A3 000001BF R	                    mov playButtonX, eax
 				                    INVOKE TransparentBlt, ps.paintDC, playButtonX, playButtonY, playButtonWidth, playButtonHeight,memoryDC, 0, 0, 270, 110, 00000000h
  00000797  6A 00	   *	    push   +000000000h
  00000799  6A 6E	   *	    push   +00000006Eh
@@ -980,10 +986,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000007A0  6A 00	   *	    push   +000000000h
  000007A2  6A 00	   *	    push   +000000000h
  000007A4  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
- 000007A7  FF 35 000001C7 R *	    push   playButtonHeight
- 000007AD  FF 35 000001C3 R *	    push   playButtonWidth
- 000007B3  FF 35 000001BF R *	    push   playButtonY
- 000007B9  FF 35 000001BB R *	    push   playButtonX
+ 000007A7  FF 35 000001CB R *	    push   playButtonHeight
+ 000007AD  FF 35 000001C7 R *	    push   playButtonWidth
+ 000007B3  FF 35 000001C3 R *	    push   playButtonY
+ 000007B9  FF 35 000001BF R *	    push   playButtonX
  000007BF  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000007C2  E8 00000000 E   *	    call   TransparentBlt
 				                .ENDIF
@@ -998,10 +1004,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				            .ENDIF
 				            .IF showhowtoPlayButton != 0 && hPlayButton != 0
  000007DA		   *@C003A:
- 000007DA  80 3D 000001E4 R
+ 000007DA  80 3D 000001E8 R
 	   00		   *	    cmp    showhowtoPlayButton, 000h
  000007E1  0F 84 000000D7  *	    je	@C003F
- 000007E7  83 3D 000001CB R
+ 000007E7  83 3D 000001CF R
 	   00		   *	    cmp    hplayButton, 000h
  000007EE  0F 84 000000CA  *	    je	@C003F
 				                INVOKE CreateCompatibleDC, ps.paintDC
@@ -1012,33 +1018,33 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000007FF  83 7D BC 00	   *	    cmp    memoryDC, 000h
  00000803  0F 84 000000A2  *	    je	@C0042
 				                    INVOKE SelectObject, memoryDC, hhowtoplayButton
- 00000809  FF 35 000001E0 R *	    push   hhowtoplayButton
+ 00000809  FF 35 000001E4 R *	    push   hhowtoplayButton
  0000080F  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
  00000812  E8 00000000 E   *	    call   SelectObject
  00000817  89 45 B8		                    mov oldBitmap, eax
 				                    ScaleValue howtoplayButtonY, 810
  0000081A  B8 0000032A	     1	    mov eax, 810
- 0000081F  F7 25 0000038F R  1	    mul scaleNum
- 00000825  F7 35 00000393 R  1	    div scaleDen
- 0000082B  A3 000001D4 R     1	    mov howtoplayButtonY, eax
+ 0000081F  F7 25 00000393 R  1	    mul scaleNum
+ 00000825  F7 35 00000397 R  1	    div scaleDen
+ 0000082B  A3 000001D8 R     1	    mov howtoplayButtonY, eax
 				                    ScaleValue howtoplayButtonWidth, 450
  00000830  B8 000001C2	     1	    mov eax, 450
- 00000835  F7 25 0000038F R  1	    mul scaleNum
- 0000083B  F7 35 00000393 R  1	    div scaleDen
- 00000841  A3 000001D8 R     1	    mov howtoplayButtonWidth, eax
+ 00000835  F7 25 00000393 R  1	    mul scaleNum
+ 0000083B  F7 35 00000397 R  1	    div scaleDen
+ 00000841  A3 000001DC R     1	    mov howtoplayButtonWidth, eax
 				                    ScaleValue howtoplayButtonHeight, 110
  00000846  B8 0000006E	     1	    mov eax, 110
- 0000084B  F7 25 0000038F R  1	    mul scaleNum
- 00000851  F7 35 00000393 R  1	    div scaleDen
- 00000857  A3 000001DC R     1	    mov howtoplayButtonHeight, eax
+ 0000084B  F7 25 00000393 R  1	    mul scaleNum
+ 00000851  F7 35 00000397 R  1	    div scaleDen
+ 00000857  A3 000001E0 R     1	    mov howtoplayButtonHeight, eax
 				                    INVOKE GetClientRect, hWnd, ADDR rc
- 0000085C  68 0000032D R   *	    push   OFFSET rc
+ 0000085C  68 00000331 R   *	    push   OFFSET rc
  00000861  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000864  E8 00000000 E   *	    call   GetClientRect
- 00000869  A1 00000335 R	                    mov eax, rc.right
- 0000086E  2B 05 000001D8 R	                    sub eax, howtoplayButtonWidth
+ 00000869  A1 00000339 R	                    mov eax, rc.right
+ 0000086E  2B 05 000001DC R	                    sub eax, howtoplayButtonWidth
  00000874  D1 E8		                    shr eax, 1
- 00000876  A3 000001D0 R	                    mov howtoplayButtonX, eax
+ 00000876  A3 000001D4 R	                    mov howtoplayButtonX, eax
 				                    INVOKE TransparentBlt, ps.paintDC, howtoplayButtonX, howtoplayButtonY, howtoplayButtonWidth, howtoplayButtonHeight,memoryDC, 0, 0, 450, 110, 00000000h
  0000087B  6A 00	   *	    push   +000000000h
  0000087D  6A 6E	   *	    push   +00000006Eh
@@ -1046,10 +1052,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000884  6A 00	   *	    push   +000000000h
  00000886  6A 00	   *	    push   +000000000h
  00000888  FF 75 BC	   *	    push   dword  ptr ss:[ebp]+0FFFFFFBCh
- 0000088B  FF 35 000001DC R *	    push   howtoplayButtonHeight
- 00000891  FF 35 000001D8 R *	    push   howtoplayButtonWidth
- 00000897  FF 35 000001D4 R *	    push   howtoplayButtonY
- 0000089D  FF 35 000001D0 R *	    push   howtoplayButtonX
+ 0000088B  FF 35 000001E0 R *	    push   howtoplayButtonHeight
+ 00000891  FF 35 000001DC R *	    push   howtoplayButtonWidth
+ 00000897  FF 35 000001D8 R *	    push   howtoplayButtonY
+ 0000089D  FF 35 000001D4 R *	    push   howtoplayButtonX
  000008A3  FF 75 C0	   *	    push   dword  ptr ss:[ebp]+0FFFFFFC0h
  000008A6  E8 00000000 E   *	    call   TransparentBlt
 				                .ENDIF
@@ -1082,11 +1088,11 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000008DB  8B 45 14		        mov eax, lParam
  000008DE  25 0000FFFF		        and eax, 0FFFFH
 				            .IF hhamer != 0
- 000008E3  83 3D 0000020F R
+ 000008E3  83 3D 00000213 R
 	   00		   *	    cmp    hhamer, 000h
  000008EA  0F 84 000008FA  *	    je	@C0047
 				                INVOKE SetCursor, hhamer
- 000008F0  FF 35 0000020F R *	    push   hhamer
+ 000008F0  FF 35 00000213 R *	    push   hhamer
  000008F6  E8 00000000 E   *	    call   SetCursor
  000008FB  B8 00000001		                mov eax, TRUE
 				                ret
@@ -1111,13 +1117,13 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000930  75 29	   *	    jne    @C004E
 				                INVOKE ShowWindow, htempPlayButton, SW_HIDE
  00000932  6A 00	   *	    push   +000000000h
- 00000934  FF 35 000000E7 R *	    push   htempPlayButton
+ 00000934  FF 35 000000EB R *	    push   htempPlayButton
  0000093A  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE ShowWindow, htempGameTitle, SW_HIDE
  0000093F  6A 00	   *	    push   +000000000h
- 00000941  FF 35 00000359 R *	    push   htempGameTitle
+ 00000941  FF 35 0000035D R *	    push   htempGameTitle
  00000947  E8 00000000 E   *	    call   ShowWindow
- 0000094C  E8 00000FBE		                call createGame
+ 0000094C  E8 00000FFA		                call createGame
  00000951  E8 00000D9F		                call startGame
 				            .ELSEIF eax == 1
  00000956  E9 00000442	   *	    jmp    @C0050
@@ -1125,39 +1131,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000095B  83 F8 01	   *	    cmp    eax, 001h
  0000095E  75 75	   *	    jne    @C0051
 				                .IF hole1Type == TYPE_EVIL
- 00000960  83 3D 000002D9 R
+ 00000960  83 3D 000002DD R
 	   01		   *	    cmp    hole1Type, TYPE_EVIL
  00000967  75 11	   *	    jne    @C0053
 				                    .IF score > 0
- 00000969  80 3D 00000319 R
+ 00000969  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000970  76 20	   *	    jbe    @C0055
- 00000972  FE 0D 00000319 R	                        dec score
+ 00000972  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole1Type == TYPE_GOOD
  00000978  EB 18	   *	    jmp    @C0057
  0000097A		   *@C0053:
- 0000097A  83 3D 000002D9 R
+ 0000097A  83 3D 000002DD R
 	   02		   *	    cmp    hole1Type, TYPE_GOOD
  00000981  75 09	   *	    jne    @C0058
- 00000983  80 05 00000319 R	                    add score, 10
+ 00000983  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  0000098A  EB 06	   *	    jmp    @C005A
  0000098C		   *@C0058:
- 0000098C  FE 05 00000319 R	                    inc score
+ 0000098C  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000992		   *@C005A:
  00000992		   *@C0057:
  00000992		   *@C0055:
  00000992  6A 00	   *	    push   +000000000h
- 00000994  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000994  68 00000004 R   *	    push   OFFSET scoreRect
  00000999  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  0000099C  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole1, SW_HIDE
  000009A1  6A 00	   *	    push   +000000000h
- 000009A3  FF 35 00000291 R *	    push   hHole1
+ 000009A3  FF 35 00000295 R *	    push   hHole1
  000009A9  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 1
  000009AE  6A 01	   *	    push   +000000001h
@@ -1178,39 +1184,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000009D5  83 F8 02	   *	    cmp    eax, 002h
  000009D8  75 75	   *	    jne    @C005C
 				                .IF hole2Type == TYPE_EVIL
- 000009DA  83 3D 000002DD R
+ 000009DA  83 3D 000002E1 R
 	   01		   *	    cmp    hole2Type, TYPE_EVIL
  000009E1  75 11	   *	    jne    @C005E
 				                    .IF score > 0
- 000009E3  80 3D 00000319 R
+ 000009E3  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  000009EA  76 20	   *	    jbe    @C0060
- 000009EC  FE 0D 00000319 R	                        dec score
+ 000009EC  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole2Type == TYPE_GOOD
  000009F2  EB 18	   *	    jmp    @C0062
  000009F4		   *@C005E:
- 000009F4  83 3D 000002DD R
+ 000009F4  83 3D 000002E1 R
 	   02		   *	    cmp    hole2Type, TYPE_GOOD
  000009FB  75 09	   *	    jne    @C0063
- 000009FD  80 05 00000319 R	                    add score, 10
+ 000009FD  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000A04  EB 06	   *	    jmp    @C0065
  00000A06		   *@C0063:
- 00000A06  FE 05 00000319 R	                    inc score
+ 00000A06  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000A0C		   *@C0065:
  00000A0C		   *@C0062:
  00000A0C		   *@C0060:
  00000A0C  6A 00	   *	    push   +000000000h
- 00000A0E  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000A0E  68 00000004 R   *	    push   OFFSET scoreRect
  00000A13  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000A16  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole2, SW_HIDE
  00000A1B  6A 00	   *	    push   +000000000h
- 00000A1D  FF 35 00000295 R *	    push   hHole2
+ 00000A1D  FF 35 00000299 R *	    push   hHole2
  00000A23  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 2
  00000A28  6A 02	   *	    push   +000000002h
@@ -1231,39 +1237,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000A4F  83 F8 03	   *	    cmp    eax, 003h
  00000A52  75 75	   *	    jne    @C0067
 				                .IF hole3Type == TYPE_EVIL
- 00000A54  83 3D 000002E1 R
+ 00000A54  83 3D 000002E5 R
 	   01		   *	    cmp    hole3Type, TYPE_EVIL
  00000A5B  75 11	   *	    jne    @C0069
 				                    .IF score > 0
- 00000A5D  80 3D 00000319 R
+ 00000A5D  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000A64  76 20	   *	    jbe    @C006B
- 00000A66  FE 0D 00000319 R	                        dec score
+ 00000A66  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole3Type == TYPE_GOOD
  00000A6C  EB 18	   *	    jmp    @C006D
  00000A6E		   *@C0069:
- 00000A6E  83 3D 000002E1 R
+ 00000A6E  83 3D 000002E5 R
 	   02		   *	    cmp    hole3Type, TYPE_GOOD
  00000A75  75 09	   *	    jne    @C006E
- 00000A77  80 05 00000319 R	                    add score, 10
+ 00000A77  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000A7E  EB 06	   *	    jmp    @C0070
  00000A80		   *@C006E:
- 00000A80  FE 05 00000319 R	                    inc score
+ 00000A80  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000A86		   *@C0070:
  00000A86		   *@C006D:
  00000A86		   *@C006B:
  00000A86  6A 00	   *	    push   +000000000h
- 00000A88  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000A88  68 00000004 R   *	    push   OFFSET scoreRect
  00000A8D  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000A90  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole3, SW_HIDE
  00000A95  6A 00	   *	    push   +000000000h
- 00000A97  FF 35 00000299 R *	    push   hHole3
+ 00000A97  FF 35 0000029D R *	    push   hHole3
  00000A9D  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 3
  00000AA2  6A 03	   *	    push   +000000003h
@@ -1284,39 +1290,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000AC9  83 F8 04	   *	    cmp    eax, 004h
  00000ACC  75 75	   *	    jne    @C0072
 				                .IF hole4Type == TYPE_EVIL
- 00000ACE  83 3D 000002E5 R
+ 00000ACE  83 3D 000002E9 R
 	   01		   *	    cmp    hole4Type, TYPE_EVIL
  00000AD5  75 11	   *	    jne    @C0074
 				                    .IF score > 0
- 00000AD7  80 3D 00000319 R
+ 00000AD7  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000ADE  76 20	   *	    jbe    @C0076
- 00000AE0  FE 0D 00000319 R	                        dec score
+ 00000AE0  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole4Type == TYPE_GOOD
  00000AE6  EB 18	   *	    jmp    @C0078
  00000AE8		   *@C0074:
- 00000AE8  83 3D 000002E5 R
+ 00000AE8  83 3D 000002E9 R
 	   02		   *	    cmp    hole4Type, TYPE_GOOD
  00000AEF  75 09	   *	    jne    @C0079
- 00000AF1  80 05 00000319 R	                    add score, 10
+ 00000AF1  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000AF8  EB 06	   *	    jmp    @C007B
  00000AFA		   *@C0079:
- 00000AFA  FE 05 00000319 R	                    inc score
+ 00000AFA  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000B00		   *@C007B:
  00000B00		   *@C0078:
  00000B00		   *@C0076:
  00000B00  6A 00	   *	    push   +000000000h
- 00000B02  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000B02  68 00000004 R   *	    push   OFFSET scoreRect
  00000B07  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000B0A  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole4, SW_HIDE
  00000B0F  6A 00	   *	    push   +000000000h
- 00000B11  FF 35 0000029D R *	    push   hHole4
+ 00000B11  FF 35 000002A1 R *	    push   hHole4
  00000B17  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 4
  00000B1C  6A 04	   *	    push   +000000004h
@@ -1337,39 +1343,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000B43  83 F8 05	   *	    cmp    eax, 005h
  00000B46  75 75	   *	    jne    @C007D
 				                .IF hole5Type == TYPE_EVIL
- 00000B48  83 3D 000002E9 R
+ 00000B48  83 3D 000002ED R
 	   01		   *	    cmp    hole5Type, TYPE_EVIL
  00000B4F  75 11	   *	    jne    @C007F
 				                    .IF score > 0
- 00000B51  80 3D 00000319 R
+ 00000B51  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000B58  76 20	   *	    jbe    @C0081
- 00000B5A  FE 0D 00000319 R	                        dec score
+ 00000B5A  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole5Type == TYPE_GOOD
  00000B60  EB 18	   *	    jmp    @C0083
  00000B62		   *@C007F:
- 00000B62  83 3D 000002E9 R
+ 00000B62  83 3D 000002ED R
 	   02		   *	    cmp    hole5Type, TYPE_GOOD
  00000B69  75 09	   *	    jne    @C0084
- 00000B6B  80 05 00000319 R	                    add score, 10
+ 00000B6B  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000B72  EB 06	   *	    jmp    @C0086
  00000B74		   *@C0084:
- 00000B74  FE 05 00000319 R	                    inc score
+ 00000B74  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000B7A		   *@C0086:
  00000B7A		   *@C0083:
  00000B7A		   *@C0081:
  00000B7A  6A 00	   *	    push   +000000000h
- 00000B7C  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000B7C  68 00000004 R   *	    push   OFFSET scoreRect
  00000B81  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000B84  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole5, SW_HIDE
  00000B89  6A 00	   *	    push   +000000000h
- 00000B8B  FF 35 000002A1 R *	    push   hHole5
+ 00000B8B  FF 35 000002A5 R *	    push   hHole5
  00000B91  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 5
  00000B96  6A 05	   *	    push   +000000005h
@@ -1390,39 +1396,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000BBD  83 F8 06	   *	    cmp    eax, 006h
  00000BC0  75 75	   *	    jne    @C0088
 				                .IF hole6Type == TYPE_EVIL
- 00000BC2  83 3D 000002ED R
+ 00000BC2  83 3D 000002F1 R
 	   01		   *	    cmp    hole6Type, TYPE_EVIL
  00000BC9  75 11	   *	    jne    @C008A
 				                    .IF score > 0
- 00000BCB  80 3D 00000319 R
+ 00000BCB  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000BD2  76 20	   *	    jbe    @C008C
- 00000BD4  FE 0D 00000319 R	                        dec score
+ 00000BD4  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole6Type == TYPE_GOOD
  00000BDA  EB 18	   *	    jmp    @C008E
  00000BDC		   *@C008A:
- 00000BDC  83 3D 000002ED R
+ 00000BDC  83 3D 000002F1 R
 	   02		   *	    cmp    hole6Type, TYPE_GOOD
  00000BE3  75 09	   *	    jne    @C008F
- 00000BE5  80 05 00000319 R	                    add score, 10
+ 00000BE5  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000BEC  EB 06	   *	    jmp    @C0091
  00000BEE		   *@C008F:
- 00000BEE  FE 05 00000319 R	                    inc score
+ 00000BEE  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				               INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000BF4		   *@C0091:
  00000BF4		   *@C008E:
  00000BF4		   *@C008C:
  00000BF4  6A 00	   *	    push   +000000000h
- 00000BF6  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000BF6  68 00000004 R   *	    push   OFFSET scoreRect
  00000BFB  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000BFE  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole6, SW_HIDE
  00000C03  6A 00	   *	    push   +000000000h
- 00000C05  FF 35 000002A5 R *	    push   hHole6
+ 00000C05  FF 35 000002A9 R *	    push   hHole6
  00000C0B  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 6
  00000C10  6A 06	   *	    push   +000000006h
@@ -1443,39 +1449,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000C37  83 F8 07	   *	    cmp    eax, 007h
  00000C3A  75 75	   *	    jne    @C0093
 				                .IF hole7Type == TYPE_EVIL
- 00000C3C  83 3D 000002F1 R
+ 00000C3C  83 3D 000002F5 R
 	   01		   *	    cmp    hole7Type, TYPE_EVIL
  00000C43  75 11	   *	    jne    @C0095
 				                    .IF score > 0
- 00000C45  80 3D 00000319 R
+ 00000C45  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000C4C  76 20	   *	    jbe    @C0097
- 00000C4E  FE 0D 00000319 R	                        dec score
+ 00000C4E  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole7Type == TYPE_GOOD
  00000C54  EB 18	   *	    jmp    @C0099
  00000C56		   *@C0095:
- 00000C56  83 3D 000002F1 R
+ 00000C56  83 3D 000002F5 R
 	   02		   *	    cmp    hole7Type, TYPE_GOOD
  00000C5D  75 09	   *	    jne    @C009A
- 00000C5F  80 05 00000319 R	                    add score, 10
+ 00000C5F  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000C66  EB 06	   *	    jmp    @C009C
  00000C68		   *@C009A:
- 00000C68  FE 05 00000319 R	                    inc score
+ 00000C68  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000C6E		   *@C009C:
  00000C6E		   *@C0099:
  00000C6E		   *@C0097:
  00000C6E  6A 00	   *	    push   +000000000h
- 00000C70  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000C70  68 00000004 R   *	    push   OFFSET scoreRect
  00000C75  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000C78  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole7, SW_HIDE
  00000C7D  6A 00	   *	    push   +000000000h
- 00000C7F  FF 35 000002A9 R *	    push   hHole7
+ 00000C7F  FF 35 000002AD R *	    push   hHole7
  00000C85  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 7
  00000C8A  6A 07	   *	    push   +000000007h
@@ -1496,39 +1502,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000CB1  83 F8 08	   *	    cmp    eax, 008h
  00000CB4  75 72	   *	    jne    @C009E
 				                .IF hole8Type == TYPE_EVIL
- 00000CB6  83 3D 000002F5 R
+ 00000CB6  83 3D 000002F9 R
 	   01		   *	    cmp    hole8Type, TYPE_EVIL
  00000CBD  75 11	   *	    jne    @C00A0
 				                    .IF score > 0
- 00000CBF  80 3D 00000319 R
+ 00000CBF  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000CC6  76 20	   *	    jbe    @C00A2
- 00000CC8  FE 0D 00000319 R	                        dec score
+ 00000CC8  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole8Type == TYPE_GOOD
  00000CCE  EB 18	   *	    jmp    @C00A4
  00000CD0		   *@C00A0:
- 00000CD0  83 3D 000002F5 R
+ 00000CD0  83 3D 000002F9 R
 	   02		   *	    cmp    hole8Type, TYPE_GOOD
  00000CD7  75 09	   *	    jne    @C00A5
- 00000CD9  80 05 00000319 R	                    add score, 10
+ 00000CD9  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000CE0  EB 06	   *	    jmp    @C00A7
  00000CE2		   *@C00A5:
- 00000CE2  FE 05 00000319 R	                    inc score
+ 00000CE2  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000CE8		   *@C00A7:
  00000CE8		   *@C00A4:
  00000CE8		   *@C00A2:
  00000CE8  6A 00	   *	    push   +000000000h
- 00000CEA  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000CEA  68 00000004 R   *	    push   OFFSET scoreRect
  00000CEF  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000CF2  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole8, SW_HIDE
  00000CF7  6A 00	   *	    push   +000000000h
- 00000CF9  FF 35 000002AD R *	    push   hHole8
+ 00000CF9  FF 35 000002B1 R *	    push   hHole8
  00000CFF  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 8
  00000D04  6A 08	   *	    push   +000000008h
@@ -1549,39 +1555,39 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000D28  83 F8 09	   *	    cmp    eax, 009h
  00000D2B  75 70	   *	    jne    @C00A9
 				                .IF hole9Type == TYPE_EVIL
- 00000D2D  83 3D 000002F9 R
+ 00000D2D  83 3D 000002FD R
 	   01		   *	    cmp    hole9Type, TYPE_EVIL
  00000D34  75 11	   *	    jne    @C00AB
 				                    .IF score > 0
- 00000D36  80 3D 00000319 R
+ 00000D36  80 3D 0000031D R
 	   00		   *	    cmp    score, 000h
  00000D3D  76 20	   *	    jbe    @C00AD
- 00000D3F  FE 0D 00000319 R	                        dec score
+ 00000D3F  FE 0D 0000031D R	                        dec score
 				                    .ENDIF
 				                .ELSEIF hole9Type == TYPE_GOOD
  00000D45  EB 18	   *	    jmp    @C00AF
  00000D47		   *@C00AB:
- 00000D47  83 3D 000002F9 R
+ 00000D47  83 3D 000002FD R
 	   02		   *	    cmp    hole9Type, TYPE_GOOD
  00000D4E  75 09	   *	    jne    @C00B0
- 00000D50  80 05 00000319 R	                    add score, 10
+ 00000D50  80 05 0000031D R	                    add score, 10
 	   0A
 				                .ELSE
  00000D57  EB 06	   *	    jmp    @C00B2
  00000D59		   *@C00B0:
- 00000D59  FE 05 00000319 R	                    inc score
+ 00000D59  FE 05 0000031D R	                    inc score
 				                .ENDIF
 				                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
  00000D5F		   *@C00B2:
  00000D5F		   *@C00AF:
  00000D5F		   *@C00AD:
  00000D5F  6A 00	   *	    push   +000000000h
- 00000D61  68 00000000 R   *	    push   OFFSET scoreRect
+ 00000D61  68 00000004 R   *	    push   OFFSET scoreRect
  00000D66  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  00000D69  E8 00000000 E   *	    call   InvalidateRect
 				                INVOKE ShowWindow, hHole9, SW_HIDE
  00000D6E  6A 00	   *	    push   +000000000h
- 00000D70  FF 35 000002B1 R *	    push   hHole9
+ 00000D70  FF 35 000002B5 R *	    push   hHole9
  00000D76  E8 00000000 E   *	    call   ShowWindow
 				                INVOKE RandomPicture, 9
  00000D7B  6A 09	   *	    push   +000000009h
@@ -1620,7 +1626,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000DB5  75 2D	   *	    jne    @C00B6
 				            INVOKE ShowWindow, hHole1, SW_SHOW
  00000DB7  6A 05	   *	    push   +000000005h
- 00000DB9  FF 35 00000291 R *	    push   hHole1
+ 00000DB9  FF 35 00000295 R *	    push   hHole1
  00000DBF  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
  00000DC4  6A 01	   *	    push   +000000001h
@@ -1639,7 +1645,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000DE8  75 2D	   *	    jne    @C00B9
 				            INVOKE ShowWindow, hHole2, SW_SHOW
  00000DEA  6A 05	   *	    push   +000000005h
- 00000DEC  FF 35 00000295 R *	    push   hHole2
+ 00000DEC  FF 35 00000299 R *	    push   hHole2
  00000DF2  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE2RETURN
  00000DF7  6A 02	   *	    push   +000000002h
@@ -1658,7 +1664,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000E1B  75 2D	   *	    jne    @C00BC
 				            INVOKE ShowWindow, hHole3, SW_SHOW
  00000E1D  6A 05	   *	    push   +000000005h
- 00000E1F  FF 35 00000299 R *	    push   hHole3
+ 00000E1F  FF 35 0000029D R *	    push   hHole3
  00000E25  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE3RETURN
  00000E2A  6A 03	   *	    push   +000000003h
@@ -1677,7 +1683,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000E4E  75 2D	   *	    jne    @C00BF
 				            INVOKE ShowWindow, hHole4, SW_SHOW
  00000E50  6A 05	   *	    push   +000000005h
- 00000E52  FF 35 0000029D R *	    push   hHole4
+ 00000E52  FF 35 000002A1 R *	    push   hHole4
  00000E58  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE4RETURN
  00000E5D  6A 04	   *	    push   +000000004h
@@ -1696,7 +1702,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000E81  75 2D	   *	    jne    @C00C2
 				            INVOKE ShowWindow, hHole5, SW_SHOW
  00000E83  6A 05	   *	    push   +000000005h
- 00000E85  FF 35 000002A1 R *	    push   hHole5
+ 00000E85  FF 35 000002A5 R *	    push   hHole5
  00000E8B  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE5RETURN
  00000E90  6A 05	   *	    push   +000000005h
@@ -1715,7 +1721,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000EB4  75 2D	   *	    jne    @C00C5
 				            INVOKE ShowWindow, hHole6, SW_SHOW
  00000EB6  6A 05	   *	    push   +000000005h
- 00000EB8  FF 35 000002A5 R *	    push   hHole6
+ 00000EB8  FF 35 000002A9 R *	    push   hHole6
  00000EBE  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE6RETURN
  00000EC3  6A 06	   *	    push   +000000006h
@@ -1734,7 +1740,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000EE7  75 2D	   *	    jne    @C00C8
 				            INVOKE ShowWindow, hHole7, SW_SHOW
  00000EE9  6A 05	   *	    push   +000000005h
- 00000EEB  FF 35 000002A9 R *	    push   hHole7
+ 00000EEB  FF 35 000002AD R *	    push   hHole7
  00000EF1  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE7RETURN
  00000EF6  6A 07	   *	    push   +000000007h
@@ -1753,7 +1759,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000F1A  75 2D	   *	    jne    @C00CB
 				            INVOKE ShowWindow, hHole8, SW_SHOW
  00000F1C  6A 05	   *	    push   +000000005h
- 00000F1E  FF 35 000002AD R *	    push   hHole8
+ 00000F1E  FF 35 000002B1 R *	    push   hHole8
  00000F24  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE8RETURN
  00000F29  6A 08	   *	    push   +000000008h
@@ -1772,7 +1778,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000F4D  75 2D	   *	    jne    @C00CE
 				            INVOKE ShowWindow, hHole9, SW_SHOW
  00000F4F  6A 05	   *	    push   +000000005h
- 00000F51  FF 35 000002B1 R *	    push   hHole9
+ 00000F51  FF 35 000002B5 R *	    push   hHole9
  00000F57  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
  00000F5C  6A 09	   *	    push   +000000009h
@@ -1791,7 +1797,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000F80  75 35	   *	    jne    @C00D1
 				            INVOKE ShowWindow, hHole1, SW_HIDE
  00000F82  6A 00	   *	    push   +000000000h
- 00000F84  FF 35 00000291 R *	    push   hHole1
+ 00000F84  FF 35 00000295 R *	    push   hHole1
  00000F8A  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
  00000F8F  6A 0B	   *	    push   +00000000Bh
@@ -1814,7 +1820,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000FBB  75 35	   *	    jne    @C00D4
 				            INVOKE ShowWindow, hHole2, SW_HIDE
  00000FBD  6A 00	   *	    push   +000000000h
- 00000FBF  FF 35 00000295 R *	    push   hHole2
+ 00000FBF  FF 35 00000299 R *	    push   hHole2
  00000FC5  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
  00000FCA  6A 0C	   *	    push   +00000000Ch
@@ -1837,7 +1843,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00000FF6  75 35	   *	    jne    @C00D7
 				            INVOKE ShowWindow, hHole3, SW_HIDE
  00000FF8  6A 00	   *	    push   +000000000h
- 00000FFA  FF 35 00000299 R *	    push   hHole3
+ 00000FFA  FF 35 0000029D R *	    push   hHole3
  00001000  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
  00001005  6A 0D	   *	    push   +00000000Dh
@@ -1860,7 +1866,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001031  75 35	   *	    jne    @C00DA
 				            INVOKE ShowWindow, hHole4, SW_HIDE
  00001033  6A 00	   *	    push   +000000000h
- 00001035  FF 35 0000029D R *	    push   hHole4
+ 00001035  FF 35 000002A1 R *	    push   hHole4
  0000103B  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
  00001040  6A 0E	   *	    push   +00000000Eh
@@ -1883,7 +1889,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000106C  75 35	   *	    jne    @C00DD
 				            INVOKE ShowWindow, hHole5, SW_HIDE
  0000106E  6A 00	   *	    push   +000000000h
- 00001070  FF 35 000002A1 R *	    push   hHole5
+ 00001070  FF 35 000002A5 R *	    push   hHole5
  00001076  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
  0000107B  6A 0F	   *	    push   +00000000Fh
@@ -1906,7 +1912,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000010A7  75 35	   *	    jne    @C00E0
 				            INVOKE ShowWindow, hHole6, SW_HIDE
  000010A9  6A 00	   *	    push   +000000000h
- 000010AB  FF 35 000002A5 R *	    push   hHole6
+ 000010AB  FF 35 000002A9 R *	    push   hHole6
  000010B1  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
  000010B6  6A 10	   *	    push   +000000010h
@@ -1929,7 +1935,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000010E2  75 35	   *	    jne    @C00E3
 				            INVOKE ShowWindow, hHole7, SW_HIDE
  000010E4  6A 00	   *	    push   +000000000h
- 000010E6  FF 35 000002A9 R *	    push   hHole7
+ 000010E6  FF 35 000002AD R *	    push   hHole7
  000010EC  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
  000010F1  6A 11	   *	    push   +000000011h
@@ -1952,7 +1958,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000111D  75 35	   *	    jne    @C00E6
 				            INVOKE ShowWindow, hHole8, SW_HIDE
  0000111F  6A 00	   *	    push   +000000000h
- 00001121  FF 35 000002AD R *	    push   hHole8
+ 00001121  FF 35 000002B1 R *	    push   hHole8
  00001127  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
  0000112C  6A 12	   *	    push   +000000012h
@@ -1975,7 +1981,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001158  75 32	   *	    jne    @C00E9
 				            INVOKE ShowWindow, hHole9, SW_HIDE
  0000115A  6A 00	   *	    push   +000000000h
- 0000115C  FF 35 000002B1 R *	    push   hHole9
+ 0000115C  FF 35 000002B5 R *	    push   hHole9
  00001162  E8 00000000 E   *	    call   ShowWindow
 				            INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
  00001167  6A 13	   *	    push   +000000013h
@@ -1996,10 +2002,10 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000118C		   *@C00E9:
  0000118C  83 7D 10 0A	   *	    cmp    wParam, TIMER_GAME
  00001190  75 43	   *	    jne    @C00EC
- 00001192  FF 0D 000002B5 R	            dec TIMER_GAME_COUNT
+ 00001192  FF 0D 000002B9 R	            dec TIMER_GAME_COUNT
 				            INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
  00001198  6A 00	   *	    push   +000000000h
- 0000119A  68 0000003E R   *	    push   OFFSET timerRect
+ 0000119A  68 00000042 R   *	    push   OFFSET timerRect
  0000119F  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000011A2  E8 00000000 E   *	    call   InvalidateRect
 				            INVOKE KillTimer, hWnd, TIMER_GAME
@@ -2013,11 +2019,11 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000011BA  FF 75 08	   *	    push   dword  ptr ss:[ebp]+000000008h
  000011BD  E8 00000000 E   *	    call   SetTimer
 				            .IF TIMER_GAME_COUNT <= 0
- 000011C2  83 3D 000002B5 R
+ 000011C2  83 3D 000002B9 R
 	   00		   *	    cmp    TIMER_GAME_COUNT, 000h
  000011C9  77 0A	   *	    ja	@C00EE
- 000011CB  E8 00000BDA		                Call EndGame
- 000011D0  E8 00000D95		                Call CreateStartMenu
+ 000011CB  E8 00000C16		                Call EndGame
+ 000011D0  E8 00000DFB		                Call CreateStartMenu
 				            .ENDIF
 				        .ENDIF
  000011D5		   *@C00EE:
@@ -2078,12 +2084,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001206  83 7D 08 01	   *	    cmp    holeNumber, 001h
  0000120A  75 27	   *	    jne    @C00F3
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 0000120C  FF 35 00000305 R *	    push   hNormalSilaghi
+ 0000120C  FF 35 00000309 R *	    push   hNormalSilaghi
  00001212  6A 00	   *	    push   +000000000h
  00001214  68 00000172	   *	    push   +000000172h
- 00001219  FF 35 00000291 R *	    push   hHole1
+ 00001219  FF 35 00000295 R *	    push   hHole1
  0000121F  E8 00000000 E   *	    call   SendMessageA
- 00001224  C7 05 000002D9 R	            mov hole1Type, TYPE_NORMAL
+ 00001224  C7 05 000002DD R	            mov hole1Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 2
  0000122E  E9 000004A7	   *	    jmp    @C00F5
@@ -2091,12 +2097,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001233  83 7D 08 02	   *	    cmp    holeNumber, 002h
  00001237  75 27	   *	    jne    @C00F6
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001239  FF 35 00000305 R *	    push   hNormalSilaghi
+ 00001239  FF 35 00000309 R *	    push   hNormalSilaghi
  0000123F  6A 00	   *	    push   +000000000h
  00001241  68 00000172	   *	    push   +000000172h
- 00001246  FF 35 00000295 R *	    push   hHole2
+ 00001246  FF 35 00000299 R *	    push   hHole2
  0000124C  E8 00000000 E   *	    call   SendMessageA
- 00001251  C7 05 000002DD R	            mov hole2Type, TYPE_NORMAL
+ 00001251  C7 05 000002E1 R	            mov hole2Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 3
  0000125B  E9 0000047A	   *	    jmp    @C00F8
@@ -2104,12 +2110,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001260  83 7D 08 03	   *	    cmp    holeNumber, 003h
  00001264  75 27	   *	    jne    @C00F9
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001266  FF 35 00000305 R *	    push   hNormalSilaghi
+ 00001266  FF 35 00000309 R *	    push   hNormalSilaghi
  0000126C  6A 00	   *	    push   +000000000h
  0000126E  68 00000172	   *	    push   +000000172h
- 00001273  FF 35 00000299 R *	    push   hHole3
+ 00001273  FF 35 0000029D R *	    push   hHole3
  00001279  E8 00000000 E   *	    call   SendMessageA
- 0000127E  C7 05 000002E1 R	            mov hole3Type, TYPE_NORMAL
+ 0000127E  C7 05 000002E5 R	            mov hole3Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 4
  00001288  E9 0000044D	   *	    jmp    @C00FB
@@ -2117,12 +2123,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000128D  83 7D 08 04	   *	    cmp    holeNumber, 004h
  00001291  75 27	   *	    jne    @C00FC
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001293  FF 35 00000305 R *	    push   hNormalSilaghi
+ 00001293  FF 35 00000309 R *	    push   hNormalSilaghi
  00001299  6A 00	   *	    push   +000000000h
  0000129B  68 00000172	   *	    push   +000000172h
- 000012A0  FF 35 0000029D R *	    push   hHole4
+ 000012A0  FF 35 000002A1 R *	    push   hHole4
  000012A6  E8 00000000 E   *	    call   SendMessageA
- 000012AB  C7 05 000002E5 R	            mov hole4Type, TYPE_NORMAL
+ 000012AB  C7 05 000002E9 R	            mov hole4Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 5
  000012B5  E9 00000420	   *	    jmp    @C00FE
@@ -2130,12 +2136,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000012BA  83 7D 08 05	   *	    cmp    holeNumber, 005h
  000012BE  75 27	   *	    jne    @C00FF
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 000012C0  FF 35 00000305 R *	    push   hNormalSilaghi
+ 000012C0  FF 35 00000309 R *	    push   hNormalSilaghi
  000012C6  6A 00	   *	    push   +000000000h
  000012C8  68 00000172	   *	    push   +000000172h
- 000012CD  FF 35 000002A1 R *	    push   hHole5
+ 000012CD  FF 35 000002A5 R *	    push   hHole5
  000012D3  E8 00000000 E   *	    call   SendMessageA
- 000012D8  C7 05 000002E9 R	            mov hole5Type, TYPE_NORMAL
+ 000012D8  C7 05 000002ED R	            mov hole5Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 6
  000012E2  E9 000003F3	   *	    jmp    @C0101
@@ -2143,12 +2149,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000012E7  83 7D 08 06	   *	    cmp    holeNumber, 006h
  000012EB  75 27	   *	    jne    @C0102
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 000012ED  FF 35 00000305 R *	    push   hNormalSilaghi
+ 000012ED  FF 35 00000309 R *	    push   hNormalSilaghi
  000012F3  6A 00	   *	    push   +000000000h
  000012F5  68 00000172	   *	    push   +000000172h
- 000012FA  FF 35 000002A5 R *	    push   hHole6
+ 000012FA  FF 35 000002A9 R *	    push   hHole6
  00001300  E8 00000000 E   *	    call   SendMessageA
- 00001305  C7 05 000002ED R	            mov hole6Type, TYPE_NORMAL
+ 00001305  C7 05 000002F1 R	            mov hole6Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 7
  0000130F  E9 000003C6	   *	    jmp    @C0104
@@ -2156,12 +2162,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001314  83 7D 08 07	   *	    cmp    holeNumber, 007h
  00001318  75 27	   *	    jne    @C0105
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 0000131A  FF 35 00000305 R *	    push   hNormalSilaghi
+ 0000131A  FF 35 00000309 R *	    push   hNormalSilaghi
  00001320  6A 00	   *	    push   +000000000h
  00001322  68 00000172	   *	    push   +000000172h
- 00001327  FF 35 000002A9 R *	    push   hHole7
+ 00001327  FF 35 000002AD R *	    push   hHole7
  0000132D  E8 00000000 E   *	    call   SendMessageA
- 00001332  C7 05 000002F1 R	            mov hole7Type, TYPE_NORMAL
+ 00001332  C7 05 000002F5 R	            mov hole7Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 8
  0000133C  E9 00000399	   *	    jmp    @C0107
@@ -2169,12 +2175,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001341  83 7D 08 08	   *	    cmp    holeNumber, 008h
  00001345  75 27	   *	    jne    @C0108
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001347  FF 35 00000305 R *	    push   hNormalSilaghi
+ 00001347  FF 35 00000309 R *	    push   hNormalSilaghi
  0000134D  6A 00	   *	    push   +000000000h
  0000134F  68 00000172	   *	    push   +000000172h
- 00001354  FF 35 000002AD R *	    push   hHole8
+ 00001354  FF 35 000002B1 R *	    push   hHole8
  0000135A  E8 00000000 E   *	    call   SendMessageA
- 0000135F  C7 05 000002F5 R	            mov hole8Type, TYPE_NORMAL
+ 0000135F  C7 05 000002F9 R	            mov hole8Type, TYPE_NORMAL
 	   00000000
 				        .ELSEIF holeNumber == 9
  00001369  E9 0000036C	   *	    jmp    @C010A
@@ -2182,12 +2188,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000136E  83 7D 08 09	   *	    cmp    holeNumber, 009h
  00001372  0F 85 00000362  *	    jne    @C010B
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001378  FF 35 00000305 R *	    push   hNormalSilaghi
+ 00001378  FF 35 00000309 R *	    push   hNormalSilaghi
  0000137E  6A 00	   *	    push   +000000000h
  00001380  68 00000172	   *	    push   +000000172h
- 00001385  FF 35 000002B1 R *	    push   hHole9
+ 00001385  FF 35 000002B5 R *	    push   hHole9
  0000138B  E8 00000000 E   *	    call   SendMessageA
- 00001390  C7 05 000002F9 R	            mov hole9Type, TYPE_NORMAL
+ 00001390  C7 05 000002FD R	            mov hole9Type, TYPE_NORMAL
 	   00000000
 				        .ENDIF
 				    .ELSEIF eax <= 9 && eax > 6
@@ -2201,12 +2207,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000013B1  83 7D 08 01	   *	    cmp    holeNumber, 001h
  000013B5  75 27	   *	    jne    @C0111
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 000013B7  FF 35 00000301 R *	    push   hBadSilaghi
+ 000013B7  FF 35 00000305 R *	    push   hBadSilaghi
  000013BD  6A 00	   *	    push   +000000000h
  000013BF  68 00000172	   *	    push   +000000172h
- 000013C4  FF 35 00000291 R *	    push   hHole1
+ 000013C4  FF 35 00000295 R *	    push   hHole1
  000013CA  E8 00000000 E   *	    call   SendMessageA
- 000013CF  C7 05 000002D9 R	            mov hole1Type, TYPE_EVIL
+ 000013CF  C7 05 000002DD R	            mov hole1Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 2
  000013D9  E9 000002FC	   *	    jmp    @C0113
@@ -2214,12 +2220,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000013DE  83 7D 08 02	   *	    cmp    holeNumber, 002h
  000013E2  75 27	   *	    jne    @C0114
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 000013E4  FF 35 00000301 R *	    push   hBadSilaghi
+ 000013E4  FF 35 00000305 R *	    push   hBadSilaghi
  000013EA  6A 00	   *	    push   +000000000h
  000013EC  68 00000172	   *	    push   +000000172h
- 000013F1  FF 35 00000295 R *	    push   hHole2
+ 000013F1  FF 35 00000299 R *	    push   hHole2
  000013F7  E8 00000000 E   *	    call   SendMessageA
- 000013FC  C7 05 000002DD R	            mov hole2Type, TYPE_EVIL
+ 000013FC  C7 05 000002E1 R	            mov hole2Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 3
  00001406  E9 000002CF	   *	    jmp    @C0116
@@ -2227,12 +2233,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000140B  83 7D 08 03	   *	    cmp    holeNumber, 003h
  0000140F  75 27	   *	    jne    @C0117
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001411  FF 35 00000301 R *	    push   hBadSilaghi
+ 00001411  FF 35 00000305 R *	    push   hBadSilaghi
  00001417  6A 00	   *	    push   +000000000h
  00001419  68 00000172	   *	    push   +000000172h
- 0000141E  FF 35 00000299 R *	    push   hHole3
+ 0000141E  FF 35 0000029D R *	    push   hHole3
  00001424  E8 00000000 E   *	    call   SendMessageA
- 00001429  C7 05 000002E1 R	            mov hole3Type, TYPE_EVIL
+ 00001429  C7 05 000002E5 R	            mov hole3Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 4
  00001433  E9 000002A2	   *	    jmp    @C0119
@@ -2240,12 +2246,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001438  83 7D 08 04	   *	    cmp    holeNumber, 004h
  0000143C  75 27	   *	    jne    @C011A
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 0000143E  FF 35 00000301 R *	    push   hBadSilaghi
+ 0000143E  FF 35 00000305 R *	    push   hBadSilaghi
  00001444  6A 00	   *	    push   +000000000h
  00001446  68 00000172	   *	    push   +000000172h
- 0000144B  FF 35 0000029D R *	    push   hHole4
+ 0000144B  FF 35 000002A1 R *	    push   hHole4
  00001451  E8 00000000 E   *	    call   SendMessageA
- 00001456  C7 05 000002E5 R	            mov hole4Type, TYPE_EVIL
+ 00001456  C7 05 000002E9 R	            mov hole4Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 5
  00001460  E9 00000275	   *	    jmp    @C011C
@@ -2253,12 +2259,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001465  83 7D 08 05	   *	    cmp    holeNumber, 005h
  00001469  75 27	   *	    jne    @C011D
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 0000146B  FF 35 00000301 R *	    push   hBadSilaghi
+ 0000146B  FF 35 00000305 R *	    push   hBadSilaghi
  00001471  6A 00	   *	    push   +000000000h
  00001473  68 00000172	   *	    push   +000000172h
- 00001478  FF 35 000002A1 R *	    push   hHole5
+ 00001478  FF 35 000002A5 R *	    push   hHole5
  0000147E  E8 00000000 E   *	    call   SendMessageA
- 00001483  C7 05 000002E9 R	            mov hole5Type, TYPE_EVIL
+ 00001483  C7 05 000002ED R	            mov hole5Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 6
  0000148D  E9 00000248	   *	    jmp    @C011F
@@ -2266,12 +2272,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001492  83 7D 08 06	   *	    cmp    holeNumber, 006h
  00001496  75 27	   *	    jne    @C0120
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001498  FF 35 00000301 R *	    push   hBadSilaghi
+ 00001498  FF 35 00000305 R *	    push   hBadSilaghi
  0000149E  6A 00	   *	    push   +000000000h
  000014A0  68 00000172	   *	    push   +000000172h
- 000014A5  FF 35 000002A5 R *	    push   hHole6
+ 000014A5  FF 35 000002A9 R *	    push   hHole6
  000014AB  E8 00000000 E   *	    call   SendMessageA
- 000014B0  C7 05 000002ED R	            mov hole6Type, TYPE_EVIL
+ 000014B0  C7 05 000002F1 R	            mov hole6Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 7
  000014BA  E9 0000021B	   *	    jmp    @C0122
@@ -2279,12 +2285,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000014BF  83 7D 08 07	   *	    cmp    holeNumber, 007h
  000014C3  75 27	   *	    jne    @C0123
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 000014C5  FF 35 00000301 R *	    push   hBadSilaghi
+ 000014C5  FF 35 00000305 R *	    push   hBadSilaghi
  000014CB  6A 00	   *	    push   +000000000h
  000014CD  68 00000172	   *	    push   +000000172h
- 000014D2  FF 35 000002A9 R *	    push   hHole7
+ 000014D2  FF 35 000002AD R *	    push   hHole7
  000014D8  E8 00000000 E   *	    call   SendMessageA
- 000014DD  C7 05 000002F1 R	            mov hole7Type, TYPE_EVIL
+ 000014DD  C7 05 000002F5 R	            mov hole7Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 8
  000014E7  E9 000001EE	   *	    jmp    @C0125
@@ -2292,12 +2298,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000014EC  83 7D 08 08	   *	    cmp    holeNumber, 008h
  000014F0  75 27	   *	    jne    @C0126
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 000014F2  FF 35 00000301 R *	    push   hBadSilaghi
+ 000014F2  FF 35 00000305 R *	    push   hBadSilaghi
  000014F8  6A 00	   *	    push   +000000000h
  000014FA  68 00000172	   *	    push   +000000172h
- 000014FF  FF 35 000002AD R *	    push   hHole8
+ 000014FF  FF 35 000002B1 R *	    push   hHole8
  00001505  E8 00000000 E   *	    call   SendMessageA
- 0000150A  C7 05 000002F5 R	            mov hole8Type, TYPE_EVIL
+ 0000150A  C7 05 000002F9 R	            mov hole8Type, TYPE_EVIL
 	   00000001
 				        .ELSEIF holeNumber == 9
  00001514  E9 000001C1	   *	    jmp    @C0128
@@ -2305,12 +2311,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001519  83 7D 08 09	   *	    cmp    holeNumber, 009h
  0000151D  0F 85 000001B7  *	    jne    @C0129
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
- 00001523  FF 35 00000301 R *	    push   hBadSilaghi
+ 00001523  FF 35 00000305 R *	    push   hBadSilaghi
  00001529  6A 00	   *	    push   +000000000h
  0000152B  68 00000172	   *	    push   +000000172h
- 00001530  FF 35 000002B1 R *	    push   hHole9
+ 00001530  FF 35 000002B5 R *	    push   hHole9
  00001536  E8 00000000 E   *	    call   SendMessageA
- 0000153B  C7 05 000002F9 R	            mov hole9Type, TYPE_EVIL
+ 0000153B  C7 05 000002FD R	            mov hole9Type, TYPE_EVIL
 	   00000001
 				        .ENDIF
 				    .ELSEIF eax == 10
@@ -2322,12 +2328,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001553  83 7D 08 01	   *	    cmp    holeNumber, 001h
  00001557  75 27	   *	    jne    @C012E
 				            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001559  FF 35 000002FD R *	    push   hGoodSilaghi
+ 00001559  FF 35 00000301 R *	    push   hGoodSilaghi
  0000155F  6A 00	   *	    push   +000000000h
  00001561  68 00000172	   *	    push   +000000172h
- 00001566  FF 35 00000291 R *	    push   hHole1
+ 00001566  FF 35 00000295 R *	    push   hHole1
  0000156C  E8 00000000 E   *	    call   SendMessageA
- 00001571  C7 05 000002D9 R	            mov hole1Type, TYPE_GOOD
+ 00001571  C7 05 000002DD R	            mov hole1Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 2
  0000157B  E9 0000015A	   *	    jmp    @C0130
@@ -2335,12 +2341,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001580  83 7D 08 02	   *	    cmp    holeNumber, 002h
  00001584  75 27	   *	    jne    @C0131
 				            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001586  FF 35 000002FD R *	    push   hGoodSilaghi
+ 00001586  FF 35 00000301 R *	    push   hGoodSilaghi
  0000158C  6A 00	   *	    push   +000000000h
  0000158E  68 00000172	   *	    push   +000000172h
- 00001593  FF 35 00000295 R *	    push   hHole2
+ 00001593  FF 35 00000299 R *	    push   hHole2
  00001599  E8 00000000 E   *	    call   SendMessageA
- 0000159E  C7 05 000002DD R	            mov hole2Type, TYPE_GOOD
+ 0000159E  C7 05 000002E1 R	            mov hole2Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 3
  000015A8  E9 0000012D	   *	    jmp    @C0133
@@ -2348,12 +2354,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000015AD  83 7D 08 03	   *	    cmp    holeNumber, 003h
  000015B1  75 27	   *	    jne    @C0134
 				            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000015B3  FF 35 000002FD R *	    push   hGoodSilaghi
+ 000015B3  FF 35 00000301 R *	    push   hGoodSilaghi
  000015B9  6A 00	   *	    push   +000000000h
  000015BB  68 00000172	   *	    push   +000000172h
- 000015C0  FF 35 00000299 R *	    push   hHole3
+ 000015C0  FF 35 0000029D R *	    push   hHole3
  000015C6  E8 00000000 E   *	    call   SendMessageA
- 000015CB  C7 05 000002E1 R	            mov hole3Type, TYPE_GOOD
+ 000015CB  C7 05 000002E5 R	            mov hole3Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 4
  000015D5  E9 00000100	   *	    jmp    @C0136
@@ -2361,12 +2367,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000015DA  83 7D 08 04	   *	    cmp    holeNumber, 004h
  000015DE  75 27	   *	    jne    @C0137
 				            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000015E0  FF 35 000002FD R *	    push   hGoodSilaghi
+ 000015E0  FF 35 00000301 R *	    push   hGoodSilaghi
  000015E6  6A 00	   *	    push   +000000000h
  000015E8  68 00000172	   *	    push   +000000172h
- 000015ED  FF 35 0000029D R *	    push   hHole4
+ 000015ED  FF 35 000002A1 R *	    push   hHole4
  000015F3  E8 00000000 E   *	    call   SendMessageA
- 000015F8  C7 05 000002E5 R	            mov hole4Type, TYPE_GOOD
+ 000015F8  C7 05 000002E9 R	            mov hole4Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 5
  00001602  E9 000000D3	   *	    jmp    @C0139
@@ -2374,12 +2380,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001607  83 7D 08 05	   *	    cmp    holeNumber, 005h
  0000160B  75 27	   *	    jne    @C013A
 				            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 0000160D  FF 35 000002FD R *	    push   hGoodSilaghi
+ 0000160D  FF 35 00000301 R *	    push   hGoodSilaghi
  00001613  6A 00	   *	    push   +000000000h
  00001615  68 00000172	   *	    push   +000000172h
- 0000161A  FF 35 000002A1 R *	    push   hHole5
+ 0000161A  FF 35 000002A5 R *	    push   hHole5
  00001620  E8 00000000 E   *	    call   SendMessageA
- 00001625  C7 05 000002E9 R	            mov hole5Type, TYPE_GOOD
+ 00001625  C7 05 000002ED R	            mov hole5Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 6
  0000162F  E9 000000A6	   *	    jmp    @C013C
@@ -2387,12 +2393,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001634  83 7D 08 06	   *	    cmp    holeNumber, 006h
  00001638  75 24	   *	    jne    @C013D
 				            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 0000163A  FF 35 000002FD R *	    push   hGoodSilaghi
+ 0000163A  FF 35 00000301 R *	    push   hGoodSilaghi
  00001640  6A 00	   *	    push   +000000000h
  00001642  68 00000172	   *	    push   +000000172h
- 00001647  FF 35 000002A5 R *	    push   hHole6
+ 00001647  FF 35 000002A9 R *	    push   hHole6
  0000164D  E8 00000000 E   *	    call   SendMessageA
- 00001652  C7 05 000002ED R	            mov hole6Type, TYPE_GOOD
+ 00001652  C7 05 000002F1 R	            mov hole6Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 7
  0000165C  EB 7C	   *	    jmp    @C013F
@@ -2400,12 +2406,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000165E  83 7D 08 07	   *	    cmp    holeNumber, 007h
  00001662  75 24	   *	    jne    @C0140
 				            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 00001664  FF 35 000002FD R *	    push   hGoodSilaghi
+ 00001664  FF 35 00000301 R *	    push   hGoodSilaghi
  0000166A  6A 00	   *	    push   +000000000h
  0000166C  68 00000172	   *	    push   +000000172h
- 00001671  FF 35 000002A9 R *	    push   hHole7
+ 00001671  FF 35 000002AD R *	    push   hHole7
  00001677  E8 00000000 E   *	    call   SendMessageA
- 0000167C  C7 05 000002F1 R	            mov hole7Type, TYPE_GOOD
+ 0000167C  C7 05 000002F5 R	            mov hole7Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 8
  00001686  EB 52	   *	    jmp    @C0142
@@ -2413,12 +2419,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00001688  83 7D 08 08	   *	    cmp    holeNumber, 008h
  0000168C  75 24	   *	    jne    @C0143
 				            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 0000168E  FF 35 000002FD R *	    push   hGoodSilaghi
+ 0000168E  FF 35 00000301 R *	    push   hGoodSilaghi
  00001694  6A 00	   *	    push   +000000000h
  00001696  68 00000172	   *	    push   +000000172h
- 0000169B  FF 35 000002AD R *	    push   hHole8
+ 0000169B  FF 35 000002B1 R *	    push   hHole8
  000016A1  E8 00000000 E   *	    call   SendMessageA
- 000016A6  C7 05 000002F5 R	            mov hole8Type, TYPE_GOOD
+ 000016A6  C7 05 000002F9 R	            mov hole8Type, TYPE_GOOD
 	   00000002
 				        .ELSEIF holeNumber == 9
  000016B0  EB 28	   *	    jmp    @C0145
@@ -2426,12 +2432,12 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000016B2  83 7D 08 09	   *	    cmp    holeNumber, 009h
  000016B6  75 22	   *	    jne    @C0146
 				            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
- 000016B8  FF 35 000002FD R *	    push   hGoodSilaghi
+ 000016B8  FF 35 00000301 R *	    push   hGoodSilaghi
  000016BE  6A 00	   *	    push   +000000000h
  000016C0  68 00000172	   *	    push   +000000172h
- 000016C5  FF 35 000002B1 R *	    push   hHole9
+ 000016C5  FF 35 000002B5 R *	    push   hHole9
  000016CB  E8 00000000 E   *	    call   SendMessageA
- 000016D0  C7 05 000002F9 R	            mov hole9Type, TYPE_GOOD
+ 000016D0  C7 05 000002FD R	            mov hole9Type, TYPE_GOOD
 	   00000002
 				        .ENDIF
 				    .ENDIF
@@ -2479,620 +2485,654 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000016F4  C3			    ret
  000016F5			RandomTimer ENDP
  000016F5			StartGame PROC
- 000016F5  C7 05 0000003A R	    mov showScore, 1
+				    INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
+ 000016F5  6A F0	   *	    push    -000000010h
+ 000016F7  FF 35 0000028D R *	    push   hMainWnd
+ 000016FD  E8 00000000 E   *	    call   GetWindowLongA
+ 00001702  A3 00000000 R	    mov savedWindowStyle, eax 
+ 00001707  25 FFFAFFFF		    and eax, NOT (WS_THICKFRAME OR WS_MAXIMIZEBOX)
+				    INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, eax
+ 0000170C  50		   *	    push   eax
+ 0000170D  6A F0	   *	    push    -000000010h
+ 0000170F  FF 35 0000028D R *	    push   hMainWnd
+ 00001715  E8 00000000 E   *	    call   SetWindowLongA
+				    INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
+ 0000171A  6A 37	   *	    push   +000000037h
+ 0000171C  6A 00	   *	    push   +000000000h
+ 0000171E  6A 00	   *	    push   +000000000h
+ 00001720  6A 00	   *	    push   +000000000h
+ 00001722  6A 00	   *	    push   +000000000h
+ 00001724  6A 00	   *	    push   +000000000h
+ 00001726  FF 35 0000028D R *	    push   hMainWnd
+ 0000172C  E8 00000000 E   *	    call   SetWindowPos
+ 00001731  C7 05 0000003E R	    mov showScore, 1
 	   00000001
- 000016FF  C7 05 00000078 R	    mov showTimer, 1
+ 0000173B  C7 05 0000007C R	    mov showTimer, 1
 	   00000001
- 00001709  C6 05 000001CF R	    mov showPlayButton, 0
+ 00001745  C6 05 000001D3 R	    mov showPlayButton, 0
 	   00
- 00001710  C7 05 000000BB R	    mov showHighScore, 0
+ 0000174C  C7 05 000000BF R	    mov showHighScore, 0
 	   00000000
- 0000171A  C7 05 000000BF R	    mov showTitle, 0
+ 00001756  C7 05 000000C3 R	    mov showTitle, 0
 	   00000000
- 00001724  C6 05 000001E4 R	    mov showhowtoPlayButton, 0
+ 00001760  C6 05 000001E8 R	    mov showhowtoPlayButton, 0
 	   00
 				    INVOKE InvalidateRect, hMainWnd, NULL, FALSE
- 0000172B  6A 00	   *	    push   +000000000h
- 0000172D  6A 00	   *	    push   +000000000h
- 0000172F  FF 35 00000289 R *	    push   hMainWnd
- 00001735  E8 00000000 E   *	    call   InvalidateRect
+ 00001767  6A 00	   *	    push   +000000000h
+ 00001769  6A 00	   *	    push   +000000000h
+ 0000176B  FF 35 0000028D R *	    push   hMainWnd
+ 00001771  E8 00000000 E   *	    call   InvalidateRect
 				    INVOKE ShowWindow, htempPlayButton, SW_HIDE
- 0000173A  6A 00	   *	    push   +000000000h
- 0000173C  FF 35 000000E7 R *	    push   htempPlayButton
- 00001742  E8 00000000 E   *	    call   ShowWindow
+ 00001776  6A 00	   *	    push   +000000000h
+ 00001778  FF 35 000000EB R *	    push   htempPlayButton
+ 0000177E  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, htempGameTitle, SW_HIDE
- 00001747  6A 00	   *	    push   +000000000h
- 00001749  FF 35 00000359 R *	    push   htempGameTitle
- 0000174F  E8 00000000 E   *	    call   ShowWindow
+ 00001783  6A 00	   *	    push   +000000000h
+ 00001785  FF 35 0000035D R *	    push   htempGameTitle
+ 0000178B  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hhighScore, SW_HIDE
- 00001754  6A 00	   *	    push   +000000000h
- 00001756  FF 35 00000377 R *	    push   hhighScore
- 0000175C  E8 00000000 E   *	    call   ShowWindow
+ 00001790  6A 00	   *	    push   +000000000h
+ 00001792  FF 35 0000037B R *	    push   hhighScore
+ 00001798  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hhighScoreMessage, SW_HIDE
- 00001761  6A 00	   *	    push   +000000000h
- 00001763  FF 35 0000037B R *	    push   hhighScoreMessage
- 00001769  E8 00000000 E   *	    call   ShowWindow
+ 0000179D  6A 00	   *	    push   +000000000h
+ 0000179F  FF 35 0000037F R *	    push   hhighScoreMessage
+ 000017A5  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole1, SW_HIDE
- 0000176E  6A 00	   *	    push   +000000000h
- 00001770  FF 35 00000291 R *	    push   hHole1
- 00001776  E8 00000000 E   *	    call   ShowWindow
+ 000017AA  6A 00	   *	    push   +000000000h
+ 000017AC  FF 35 00000295 R *	    push   hHole1
+ 000017B2  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole2, SW_HIDE
- 0000177B  6A 00	   *	    push   +000000000h
- 0000177D  FF 35 00000295 R *	    push   hHole2
- 00001783  E8 00000000 E   *	    call   ShowWindow
+ 000017B7  6A 00	   *	    push   +000000000h
+ 000017B9  FF 35 00000299 R *	    push   hHole2
+ 000017BF  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole3, SW_HIDE
- 00001788  6A 00	   *	    push   +000000000h
- 0000178A  FF 35 00000299 R *	    push   hHole3
- 00001790  E8 00000000 E   *	    call   ShowWindow
+ 000017C4  6A 00	   *	    push   +000000000h
+ 000017C6  FF 35 0000029D R *	    push   hHole3
+ 000017CC  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole4, SW_HIDE
- 00001795  6A 00	   *	    push   +000000000h
- 00001797  FF 35 0000029D R *	    push   hHole4
- 0000179D  E8 00000000 E   *	    call   ShowWindow
+ 000017D1  6A 00	   *	    push   +000000000h
+ 000017D3  FF 35 000002A1 R *	    push   hHole4
+ 000017D9  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole5, SW_HIDE
- 000017A2  6A 00	   *	    push   +000000000h
- 000017A4  FF 35 000002A1 R *	    push   hHole5
- 000017AA  E8 00000000 E   *	    call   ShowWindow
+ 000017DE  6A 00	   *	    push   +000000000h
+ 000017E0  FF 35 000002A5 R *	    push   hHole5
+ 000017E6  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole6, SW_HIDE
- 000017AF  6A 00	   *	    push   +000000000h
- 000017B1  FF 35 000002A5 R *	    push   hHole6
- 000017B7  E8 00000000 E   *	    call   ShowWindow
+ 000017EB  6A 00	   *	    push   +000000000h
+ 000017ED  FF 35 000002A9 R *	    push   hHole6
+ 000017F3  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole7, SW_HIDE
- 000017BC  6A 00	   *	    push   +000000000h
- 000017BE  FF 35 000002A9 R *	    push   hHole7
- 000017C4  E8 00000000 E   *	    call   ShowWindow
+ 000017F8  6A 00	   *	    push   +000000000h
+ 000017FA  FF 35 000002AD R *	    push   hHole7
+ 00001800  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole8, SW_HIDE
- 000017C9  6A 00	   *	    push   +000000000h
- 000017CB  FF 35 000002AD R *	    push   hHole8
- 000017D1  E8 00000000 E   *	    call   ShowWindow
+ 00001805  6A 00	   *	    push   +000000000h
+ 00001807  FF 35 000002B1 R *	    push   hHole8
+ 0000180D  E8 00000000 E   *	    call   ShowWindow
 				    INVOKE ShowWindow, hHole9, SW_HIDE
- 000017D6  6A 00	   *	    push   +000000000h
- 000017D8  FF 35 000002B1 R *	    push   hHole9
- 000017DE  E8 00000000 E   *	    call   ShowWindow
- 000017E3  C7 05 000002D9 R	    mov hole1Type, TYPE_NORMAL
+ 00001812  6A 00	   *	    push   +000000000h
+ 00001814  FF 35 000002B5 R *	    push   hHole9
+ 0000181A  E8 00000000 E   *	    call   ShowWindow
+ 0000181F  C7 05 000002DD R	    mov hole1Type, TYPE_NORMAL
 	   00000000
- 000017ED  C7 05 000002DD R	    mov hole2Type, TYPE_NORMAL
+ 00001829  C7 05 000002E1 R	    mov hole2Type, TYPE_NORMAL
 	   00000000
- 000017F7  C7 05 000002E1 R	    mov hole3Type, TYPE_NORMAL
+ 00001833  C7 05 000002E5 R	    mov hole3Type, TYPE_NORMAL
 	   00000000
- 00001801  C7 05 000002E5 R	    mov hole4Type, TYPE_NORMAL
+ 0000183D  C7 05 000002E9 R	    mov hole4Type, TYPE_NORMAL
 	   00000000
- 0000180B  C7 05 000002E9 R	    mov hole5Type, TYPE_NORMAL
+ 00001847  C7 05 000002ED R	    mov hole5Type, TYPE_NORMAL
 	   00000000
- 00001815  C7 05 000002ED R	    mov hole6Type, TYPE_NORMAL
+ 00001851  C7 05 000002F1 R	    mov hole6Type, TYPE_NORMAL
 	   00000000
- 0000181F  C7 05 000002F1 R	    mov hole7Type, TYPE_NORMAL
+ 0000185B  C7 05 000002F5 R	    mov hole7Type, TYPE_NORMAL
 	   00000000
- 00001829  C7 05 000002F5 R	    mov hole8Type, TYPE_NORMAL
+ 00001865  C7 05 000002F9 R	    mov hole8Type, TYPE_NORMAL
 	   00000000
- 00001833  C7 05 000002F9 R	    mov hole9Type, TYPE_NORMAL
+ 0000186F  C7 05 000002FD R	    mov hole9Type, TYPE_NORMAL
 	   00000000
- 0000183D  E8 FFFFFE9D		    call RandomTimer
+ 00001879  E8 FFFFFE61		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
- 00001842  6A 00	   *	    push   +000000000h
- 00001844  50		   *	    push   eax
- 00001845  6A 01	   *	    push   +000000001h
- 00001847  FF 35 00000289 R *	    push   hMainWnd
- 0000184D  E8 00000000 E   *	    call   SetTimer
- 00001852  E8 FFFFFE88		    call RandomTimer
+ 0000187E  6A 00	   *	    push   +000000000h
+ 00001880  50		   *	    push   eax
+ 00001881  6A 01	   *	    push   +000000001h
+ 00001883  FF 35 0000028D R *	    push   hMainWnd
+ 00001889  E8 00000000 E   *	    call   SetTimer
+ 0000188E  E8 FFFFFE4C		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE2RETURN, eax, NULL
- 00001857  6A 00	   *	    push   +000000000h
- 00001859  50		   *	    push   eax
- 0000185A  6A 02	   *	    push   +000000002h
- 0000185C  FF 35 00000289 R *	    push   hMainWnd
- 00001862  E8 00000000 E   *	    call   SetTimer
- 00001867  E8 FFFFFE73		    call RandomTimer
+ 00001893  6A 00	   *	    push   +000000000h
+ 00001895  50		   *	    push   eax
+ 00001896  6A 02	   *	    push   +000000002h
+ 00001898  FF 35 0000028D R *	    push   hMainWnd
+ 0000189E  E8 00000000 E   *	    call   SetTimer
+ 000018A3  E8 FFFFFE37		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE3RETURN, eax, NULL
- 0000186C  6A 00	   *	    push   +000000000h
- 0000186E  50		   *	    push   eax
- 0000186F  6A 03	   *	    push   +000000003h
- 00001871  FF 35 00000289 R *	    push   hMainWnd
- 00001877  E8 00000000 E   *	    call   SetTimer
- 0000187C  E8 FFFFFE5E		    call RandomTimer
+ 000018A8  6A 00	   *	    push   +000000000h
+ 000018AA  50		   *	    push   eax
+ 000018AB  6A 03	   *	    push   +000000003h
+ 000018AD  FF 35 0000028D R *	    push   hMainWnd
+ 000018B3  E8 00000000 E   *	    call   SetTimer
+ 000018B8  E8 FFFFFE22		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE4RETURN, eax, NULL
- 00001881  6A 00	   *	    push   +000000000h
- 00001883  50		   *	    push   eax
- 00001884  6A 04	   *	    push   +000000004h
- 00001886  FF 35 00000289 R *	    push   hMainWnd
- 0000188C  E8 00000000 E   *	    call   SetTimer
- 00001891  E8 FFFFFE49		    call RandomTimer
+ 000018BD  6A 00	   *	    push   +000000000h
+ 000018BF  50		   *	    push   eax
+ 000018C0  6A 04	   *	    push   +000000004h
+ 000018C2  FF 35 0000028D R *	    push   hMainWnd
+ 000018C8  E8 00000000 E   *	    call   SetTimer
+ 000018CD  E8 FFFFFE0D		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE5RETURN, eax, NULL
- 00001896  6A 00	   *	    push   +000000000h
- 00001898  50		   *	    push   eax
- 00001899  6A 05	   *	    push   +000000005h
- 0000189B  FF 35 00000289 R *	    push   hMainWnd
- 000018A1  E8 00000000 E   *	    call   SetTimer
- 000018A6  E8 FFFFFE34		    call RandomTimer
+ 000018D2  6A 00	   *	    push   +000000000h
+ 000018D4  50		   *	    push   eax
+ 000018D5  6A 05	   *	    push   +000000005h
+ 000018D7  FF 35 0000028D R *	    push   hMainWnd
+ 000018DD  E8 00000000 E   *	    call   SetTimer
+ 000018E2  E8 FFFFFDF8		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE6RETURN, eax, NULL
- 000018AB  6A 00	   *	    push   +000000000h
- 000018AD  50		   *	    push   eax
- 000018AE  6A 06	   *	    push   +000000006h
- 000018B0  FF 35 00000289 R *	    push   hMainWnd
- 000018B6  E8 00000000 E   *	    call   SetTimer
- 000018BB  E8 FFFFFE1F		    call RandomTimer
+ 000018E7  6A 00	   *	    push   +000000000h
+ 000018E9  50		   *	    push   eax
+ 000018EA  6A 06	   *	    push   +000000006h
+ 000018EC  FF 35 0000028D R *	    push   hMainWnd
+ 000018F2  E8 00000000 E   *	    call   SetTimer
+ 000018F7  E8 FFFFFDE3		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE7RETURN, eax, NULL
- 000018C0  6A 00	   *	    push   +000000000h
- 000018C2  50		   *	    push   eax
- 000018C3  6A 07	   *	    push   +000000007h
- 000018C5  FF 35 00000289 R *	    push   hMainWnd
- 000018CB  E8 00000000 E   *	    call   SetTimer
- 000018D0  E8 FFFFFE0A		    call RandomTimer
+ 000018FC  6A 00	   *	    push   +000000000h
+ 000018FE  50		   *	    push   eax
+ 000018FF  6A 07	   *	    push   +000000007h
+ 00001901  FF 35 0000028D R *	    push   hMainWnd
+ 00001907  E8 00000000 E   *	    call   SetTimer
+ 0000190C  E8 FFFFFDCE		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE8RETURN, eax, NULL
- 000018D5  6A 00	   *	    push   +000000000h
- 000018D7  50		   *	    push   eax
- 000018D8  6A 08	   *	    push   +000000008h
- 000018DA  FF 35 00000289 R *	    push   hMainWnd
- 000018E0  E8 00000000 E   *	    call   SetTimer
- 000018E5  E8 FFFFFDF5		    call RandomTimer
+ 00001911  6A 00	   *	    push   +000000000h
+ 00001913  50		   *	    push   eax
+ 00001914  6A 08	   *	    push   +000000008h
+ 00001916  FF 35 0000028D R *	    push   hMainWnd
+ 0000191C  E8 00000000 E   *	    call   SetTimer
+ 00001921  E8 FFFFFDB9		    call RandomTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_HOLE9RETURN, eax, NULL
- 000018EA  6A 00	   *	    push   +000000000h
- 000018EC  50		   *	    push   eax
- 000018ED  6A 09	   *	    push   +000000009h
- 000018EF  FF 35 00000289 R *	    push   hMainWnd
- 000018F5  E8 00000000 E   *	    call   SetTimer
+ 00001926  6A 00	   *	    push   +000000000h
+ 00001928  50		   *	    push   eax
+ 00001929  6A 09	   *	    push   +000000009h
+ 0000192B  FF 35 0000028D R *	    push   hMainWnd
+ 00001931  E8 00000000 E   *	    call   SetTimer
 				    INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
- 000018FA  6A 00	   *	    push   +000000000h
- 000018FC  68 000003E8	   *	    push   +0000003E8h
- 00001901  6A 0A	   *	    push   +00000000Ah
- 00001903  FF 35 00000289 R *	    push   hMainWnd
- 00001909  E8 00000000 E   *	    call   SetTimer
- 0000190E  C3			    ret
- 0000190F			StartGame ENDP
- 0000190F			CreateGame PROC uses eax 
+ 00001936  6A 00	   *	    push   +000000000h
+ 00001938  68 000003E8	   *	    push   +0000003E8h
+ 0000193D  6A 0A	   *	    push   +00000000Ah
+ 0000193F  FF 35 0000028D R *	    push   hMainWnd
+ 00001945  E8 00000000 E   *	    call   SetTimer
+ 0000194A  C3			    ret
+ 0000194B			StartGame ENDP
+ 0000194B			CreateGame PROC uses eax 
 				ScaleValue holeSize, 150
- 0000190F  50		   *	    push   eax
- 00001910  B8 00000096	     1	    mov eax, 150
- 00001915  F7 25 0000038F R  1	    mul scaleNum
- 0000191B  F7 35 00000393 R  1	    div scaleDen
- 00001921  A3 0000039B R     1	    mov holeSize, eax
+ 0000194B  50		   *	    push   eax
+ 0000194C  B8 00000096	     1	    mov eax, 150
+ 00001951  F7 25 00000393 R  1	    mul scaleNum
+ 00001957  F7 35 00000397 R  1	    div scaleDen
+ 0000195D  A3 0000039F R     1	    mov holeSize, eax
 				ScaleValue holeGapX, 225
- 00001926  B8 000000E1	     1	    mov eax, 225
- 0000192B  F7 25 0000038F R  1	    mul scaleNum
- 00001931  F7 35 00000393 R  1	    div scaleDen
- 00001937  A3 0000039F R     1	    mov holeGapX, eax
+ 00001962  B8 000000E1	     1	    mov eax, 225
+ 00001967  F7 25 00000393 R  1	    mul scaleNum
+ 0000196D  F7 35 00000397 R  1	    div scaleDen
+ 00001973  A3 000003A3 R     1	    mov holeGapX, eax
 				ScaleValue holeGapY, 300
- 0000193C  B8 0000012C	     1	    mov eax, 300
- 00001941  F7 25 0000038F R  1	    mul scaleNum
- 00001947  F7 35 00000393 R  1	    div scaleDen
- 0000194D  A3 000003A3 R     1	    mov holeGapY, eax
+ 00001978  B8 0000012C	     1	    mov eax, 300
+ 0000197D  F7 25 00000393 R  1	    mul scaleNum
+ 00001983  F7 35 00000397 R  1	    div scaleDen
+ 00001989  A3 000003A7 R     1	    mov holeGapY, eax
 				.IF holeSize == 0
- 00001952  83 3D 0000039B R
+ 0000198E  83 3D 0000039F R
 	   00		   *	    cmp    holeSize, 000h
- 00001959  75 0A	   *	    jne    @C0148
- 0000195B  C7 05 0000039B R	    mov holeSize, 1
+ 00001995  75 0A	   *	    jne    @C0148
+ 00001997  C7 05 0000039F R	    mov holeSize, 1
 	   00000001
 				.ENDIF
- 00001965		   *@C0148:
+ 000019A1		   *@C0148:
 				INVOKE GetClientRect, hMainWnd, ADDR rc
- 00001965  68 0000032D R   *	    push   OFFSET rc
- 0000196A  FF 35 00000289 R *	    push   hMainWnd
- 00001970  E8 00000000 E   *	    call   GetClientRect
- 00001975  8B 0D 0000039B R	mov ecx, holeSize
- 0000197B  D1 E9		shr ecx, 1
- 0000197D  A1 00000335 R	mov eax, rc.right
- 00001982  D1 E8		shr eax, 1
- 00001984  2B C1		sub eax, ecx
- 00001986  A3 0000033D R	mov winWidth, eax
- 0000198B  A1 00000339 R	mov eax, rc.bottom
- 00001990  D1 E8		shr eax, 1
- 00001992  2B C1		sub eax, ecx
- 00001994  A3 00000341 R	mov winHeight, eax
+ 000019A1  68 00000331 R   *	    push   OFFSET rc
+ 000019A6  FF 35 0000028D R *	    push   hMainWnd
+ 000019AC  E8 00000000 E   *	    call   GetClientRect
+ 000019B1  8B 0D 0000039F R	mov ecx, holeSize
+ 000019B7  D1 E9		shr ecx, 1
+ 000019B9  A1 00000339 R	mov eax, rc.right
+ 000019BE  D1 E8		shr eax, 1
+ 000019C0  2B C1		sub eax, ecx
+ 000019C2  A3 00000341 R	mov winWidth, eax
+ 000019C7  A1 0000033D R	mov eax, rc.bottom
+ 000019CC  D1 E8		shr eax, 1
+ 000019CE  2B C1		sub eax, ecx
+ 000019D0  A3 00000345 R	mov winHeight, eax
 				INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
- 00001999  6A 10	   *	    push   +000000010h
- 0000199B  FF 35 0000039B R *	    push   holeSize
- 000019A1  FF 35 0000039B R *	    push   holeSize
- 000019A7  6A 00	   *	    push   +000000000h
- 000019A9  68 000000EB R   *	    push   OFFSET silaghiImage
- 000019AE  6A 00	   *	    push   +000000000h
- 000019B0  E8 00000000 E   *	    call   LoadImageA
- 000019B5  A3 00000305 R	mov hNormalSilaghi, eax
+ 000019D5  6A 10	   *	    push   +000000010h
+ 000019D7  FF 35 0000039F R *	    push   holeSize
+ 000019DD  FF 35 0000039F R *	    push   holeSize
+ 000019E3  6A 00	   *	    push   +000000000h
+ 000019E5  68 000000EF R   *	    push   OFFSET silaghiImage
+ 000019EA  6A 00	   *	    push   +000000000h
+ 000019EC  E8 00000000 E   *	    call   LoadImageA
+ 000019F1  A3 00000309 R	mov hNormalSilaghi, eax
 				INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
- 000019BA  6A 10	   *	    push   +000000010h
- 000019BC  FF 35 0000039B R *	    push   holeSize
- 000019C2  FF 35 0000039B R *	    push   holeSize
- 000019C8  6A 00	   *	    push   +000000000h
- 000019CA  68 0000012F R   *	    push   OFFSET goodSilaghiImage
- 000019CF  6A 00	   *	    push   +000000000h
- 000019D1  E8 00000000 E   *	    call   LoadImageA
- 000019D6  A3 000002FD R	mov hGoodSilaghi, eax
+ 000019F6  6A 10	   *	    push   +000000010h
+ 000019F8  FF 35 0000039F R *	    push   holeSize
+ 000019FE  FF 35 0000039F R *	    push   holeSize
+ 00001A04  6A 00	   *	    push   +000000000h
+ 00001A06  68 00000133 R   *	    push   OFFSET goodSilaghiImage
+ 00001A0B  6A 00	   *	    push   +000000000h
+ 00001A0D  E8 00000000 E   *	    call   LoadImageA
+ 00001A12  A3 00000301 R	mov hGoodSilaghi, eax
 				INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
- 000019DB  6A 10	   *	    push   +000000010h
- 000019DD  FF 35 0000039B R *	    push   holeSize
- 000019E3  FF 35 0000039B R *	    push   holeSize
- 000019E9  6A 00	   *	    push   +000000000h
- 000019EB  68 00000118 R   *	    push   OFFSET evilSilaghiImage
- 000019F0  6A 00	   *	    push   +000000000h
- 000019F2  E8 00000000 E   *	    call   LoadImageA
- 000019F7  A3 00000301 R	mov hBadSilaghi, eax
+ 00001A17  6A 10	   *	    push   +000000010h
+ 00001A19  FF 35 0000039F R *	    push   holeSize
+ 00001A1F  FF 35 0000039F R *	    push   holeSize
+ 00001A25  6A 00	   *	    push   +000000000h
+ 00001A27  68 0000011C R   *	    push   OFFSET evilSilaghiImage
+ 00001A2C  6A 00	   *	    push   +000000000h
+ 00001A2E  E8 00000000 E   *	    call   LoadImageA
+ 00001A33  A3 00000305 R	mov hBadSilaghi, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 5, hInstance, NULL
- 000019FC  6A 00	   *	    push   +000000000h
- 000019FE  FF 35 0000028D R *	    push   hInstance
- 00001A04  6A 05	   *	    push   +000000005h
- 00001A06  FF 35 00000289 R *	    push   hMainWnd
- 00001A0C  FF 35 0000039B R *	    push   holeSize
- 00001A12  FF 35 0000039B R *	    push   holeSize
- 00001A18  FF 35 00000341 R *	    push   winHeight
- 00001A1E  FF 35 0000033D R *	    push   winWidth
- 00001A24  68 5000010E	   *	    push   +05000010Eh
- 00001A29  6A 00	   *	    push   +000000000h
- 00001A2B  68 00000213 R   *	    push   OFFSET staticClass
- 00001A30  6A 00	   *	    push   +000000000h
- 00001A32  E8 00000000 E   *	    call   CreateWindowExA
- 00001A37  A3 000002A1 R	mov hHole5, eax
- 00001A3C  A1 000003A3 R	mov eax, holeGapY
- 00001A41  29 05 00000341 R	sub winHeight, eax
+ 00001A38  6A 00	   *	    push   +000000000h
+ 00001A3A  FF 35 00000291 R *	    push   hInstance
+ 00001A40  6A 05	   *	    push   +000000005h
+ 00001A42  FF 35 0000028D R *	    push   hMainWnd
+ 00001A48  FF 35 0000039F R *	    push   holeSize
+ 00001A4E  FF 35 0000039F R *	    push   holeSize
+ 00001A54  FF 35 00000345 R *	    push   winHeight
+ 00001A5A  FF 35 00000341 R *	    push   winWidth
+ 00001A60  68 5000010E	   *	    push   +05000010Eh
+ 00001A65  6A 00	   *	    push   +000000000h
+ 00001A67  68 00000217 R   *	    push   OFFSET staticClass
+ 00001A6C  6A 00	   *	    push   +000000000h
+ 00001A6E  E8 00000000 E   *	    call   CreateWindowExA
+ 00001A73  A3 000002A5 R	mov hHole5, eax
+ 00001A78  A1 000003A7 R	mov eax, holeGapY
+ 00001A7D  29 05 00000345 R	sub winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 2, hInstance, NULL
- 00001A47  6A 00	   *	    push   +000000000h
- 00001A49  FF 35 0000028D R *	    push   hInstance
- 00001A4F  6A 02	   *	    push   +000000002h
- 00001A51  FF 35 00000289 R *	    push   hMainWnd
- 00001A57  FF 35 0000039B R *	    push   holeSize
- 00001A5D  FF 35 0000039B R *	    push   holeSize
- 00001A63  FF 35 00000341 R *	    push   winHeight
- 00001A69  FF 35 0000033D R *	    push   winWidth
- 00001A6F  68 5000010E	   *	    push   +05000010Eh
- 00001A74  6A 00	   *	    push   +000000000h
- 00001A76  68 00000213 R   *	    push   OFFSET staticClass
- 00001A7B  6A 00	   *	    push   +000000000h
- 00001A7D  E8 00000000 E   *	    call   CreateWindowExA
- 00001A82  A3 00000295 R	mov hHole2, eax
- 00001A87  A1 0000039F R	mov eax, holeGapX
- 00001A8C  29 05 0000033D R	sub winWidth, eax
+ 00001A83  6A 00	   *	    push   +000000000h
+ 00001A85  FF 35 00000291 R *	    push   hInstance
+ 00001A8B  6A 02	   *	    push   +000000002h
+ 00001A8D  FF 35 0000028D R *	    push   hMainWnd
+ 00001A93  FF 35 0000039F R *	    push   holeSize
+ 00001A99  FF 35 0000039F R *	    push   holeSize
+ 00001A9F  FF 35 00000345 R *	    push   winHeight
+ 00001AA5  FF 35 00000341 R *	    push   winWidth
+ 00001AAB  68 5000010E	   *	    push   +05000010Eh
+ 00001AB0  6A 00	   *	    push   +000000000h
+ 00001AB2  68 00000217 R   *	    push   OFFSET staticClass
+ 00001AB7  6A 00	   *	    push   +000000000h
+ 00001AB9  E8 00000000 E   *	    call   CreateWindowExA
+ 00001ABE  A3 00000299 R	mov hHole2, eax
+ 00001AC3  A1 000003A3 R	mov eax, holeGapX
+ 00001AC8  29 05 00000341 R	sub winWidth, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 1, hInstance, NULL
- 00001A92  6A 00	   *	    push   +000000000h
- 00001A94  FF 35 0000028D R *	    push   hInstance
- 00001A9A  6A 01	   *	    push   +000000001h
- 00001A9C  FF 35 00000289 R *	    push   hMainWnd
- 00001AA2  FF 35 0000039B R *	    push   holeSize
- 00001AA8  FF 35 0000039B R *	    push   holeSize
- 00001AAE  FF 35 00000341 R *	    push   winHeight
- 00001AB4  FF 35 0000033D R *	    push   winWidth
- 00001ABA  68 5000010E	   *	    push   +05000010Eh
- 00001ABF  6A 00	   *	    push   +000000000h
- 00001AC1  68 00000213 R   *	    push   OFFSET staticClass
- 00001AC6  6A 00	   *	    push   +000000000h
- 00001AC8  E8 00000000 E   *	    call   CreateWindowExA
- 00001ACD  A3 00000291 R	mov hHole1, eax
- 00001AD2  A1 000003A3 R	mov eax, holeGapY
- 00001AD7  01 05 00000341 R	add winHeight, eax
+ 00001ACE  6A 00	   *	    push   +000000000h
+ 00001AD0  FF 35 00000291 R *	    push   hInstance
+ 00001AD6  6A 01	   *	    push   +000000001h
+ 00001AD8  FF 35 0000028D R *	    push   hMainWnd
+ 00001ADE  FF 35 0000039F R *	    push   holeSize
+ 00001AE4  FF 35 0000039F R *	    push   holeSize
+ 00001AEA  FF 35 00000345 R *	    push   winHeight
+ 00001AF0  FF 35 00000341 R *	    push   winWidth
+ 00001AF6  68 5000010E	   *	    push   +05000010Eh
+ 00001AFB  6A 00	   *	    push   +000000000h
+ 00001AFD  68 00000217 R   *	    push   OFFSET staticClass
+ 00001B02  6A 00	   *	    push   +000000000h
+ 00001B04  E8 00000000 E   *	    call   CreateWindowExA
+ 00001B09  A3 00000295 R	mov hHole1, eax
+ 00001B0E  A1 000003A7 R	mov eax, holeGapY
+ 00001B13  01 05 00000345 R	add winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 4, hInstance, NULL
- 00001ADD  6A 00	   *	    push   +000000000h
- 00001ADF  FF 35 0000028D R *	    push   hInstance
- 00001AE5  6A 04	   *	    push   +000000004h
- 00001AE7  FF 35 00000289 R *	    push   hMainWnd
- 00001AED  FF 35 0000039B R *	    push   holeSize
- 00001AF3  FF 35 0000039B R *	    push   holeSize
- 00001AF9  FF 35 00000341 R *	    push   winHeight
- 00001AFF  FF 35 0000033D R *	    push   winWidth
- 00001B05  68 5000010E	   *	    push   +05000010Eh
- 00001B0A  6A 00	   *	    push   +000000000h
- 00001B0C  68 00000213 R   *	    push   OFFSET staticClass
- 00001B11  6A 00	   *	    push   +000000000h
- 00001B13  E8 00000000 E   *	    call   CreateWindowExA
- 00001B18  A3 0000029D R	mov hHole4, eax
- 00001B1D  A1 000003A3 R	mov eax, holeGapY
- 00001B22  01 05 00000341 R	add winHeight, eax
+ 00001B19  6A 00	   *	    push   +000000000h
+ 00001B1B  FF 35 00000291 R *	    push   hInstance
+ 00001B21  6A 04	   *	    push   +000000004h
+ 00001B23  FF 35 0000028D R *	    push   hMainWnd
+ 00001B29  FF 35 0000039F R *	    push   holeSize
+ 00001B2F  FF 35 0000039F R *	    push   holeSize
+ 00001B35  FF 35 00000345 R *	    push   winHeight
+ 00001B3B  FF 35 00000341 R *	    push   winWidth
+ 00001B41  68 5000010E	   *	    push   +05000010Eh
+ 00001B46  6A 00	   *	    push   +000000000h
+ 00001B48  68 00000217 R   *	    push   OFFSET staticClass
+ 00001B4D  6A 00	   *	    push   +000000000h
+ 00001B4F  E8 00000000 E   *	    call   CreateWindowExA
+ 00001B54  A3 000002A1 R	mov hHole4, eax
+ 00001B59  A1 000003A7 R	mov eax, holeGapY
+ 00001B5E  01 05 00000345 R	add winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 7, hInstance, NULL
- 00001B28  6A 00	   *	    push   +000000000h
- 00001B2A  FF 35 0000028D R *	    push   hInstance
- 00001B30  6A 07	   *	    push   +000000007h
- 00001B32  FF 35 00000289 R *	    push   hMainWnd
- 00001B38  FF 35 0000039B R *	    push   holeSize
- 00001B3E  FF 35 0000039B R *	    push   holeSize
- 00001B44  FF 35 00000341 R *	    push   winHeight
- 00001B4A  FF 35 0000033D R *	    push   winWidth
- 00001B50  68 5000010E	   *	    push   +05000010Eh
- 00001B55  6A 00	   *	    push   +000000000h
- 00001B57  68 00000213 R   *	    push   OFFSET staticClass
- 00001B5C  6A 00	   *	    push   +000000000h
- 00001B5E  E8 00000000 E   *	    call   CreateWindowExA
- 00001B63  A3 000002A9 R	mov hHole7, eax
- 00001B68  A1 0000039F R	mov eax, holeGapX
- 00001B6D  01 05 0000033D R	add winWidth, eax
+ 00001B64  6A 00	   *	    push   +000000000h
+ 00001B66  FF 35 00000291 R *	    push   hInstance
+ 00001B6C  6A 07	   *	    push   +000000007h
+ 00001B6E  FF 35 0000028D R *	    push   hMainWnd
+ 00001B74  FF 35 0000039F R *	    push   holeSize
+ 00001B7A  FF 35 0000039F R *	    push   holeSize
+ 00001B80  FF 35 00000345 R *	    push   winHeight
+ 00001B86  FF 35 00000341 R *	    push   winWidth
+ 00001B8C  68 5000010E	   *	    push   +05000010Eh
+ 00001B91  6A 00	   *	    push   +000000000h
+ 00001B93  68 00000217 R   *	    push   OFFSET staticClass
+ 00001B98  6A 00	   *	    push   +000000000h
+ 00001B9A  E8 00000000 E   *	    call   CreateWindowExA
+ 00001B9F  A3 000002AD R	mov hHole7, eax
+ 00001BA4  A1 000003A3 R	mov eax, holeGapX
+ 00001BA9  01 05 00000341 R	add winWidth, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 8, hInstance, NULL
- 00001B73  6A 00	   *	    push   +000000000h
- 00001B75  FF 35 0000028D R *	    push   hInstance
- 00001B7B  6A 08	   *	    push   +000000008h
- 00001B7D  FF 35 00000289 R *	    push   hMainWnd
- 00001B83  FF 35 0000039B R *	    push   holeSize
- 00001B89  FF 35 0000039B R *	    push   holeSize
- 00001B8F  FF 35 00000341 R *	    push   winHeight
- 00001B95  FF 35 0000033D R *	    push   winWidth
- 00001B9B  68 5000010E	   *	    push   +05000010Eh
- 00001BA0  6A 00	   *	    push   +000000000h
- 00001BA2  68 00000213 R   *	    push   OFFSET staticClass
- 00001BA7  6A 00	   *	    push   +000000000h
- 00001BA9  E8 00000000 E   *	    call   CreateWindowExA
- 00001BAE  A3 000002AD R	mov hHole8, eax
- 00001BB3  A1 0000039F R	mov eax, holeGapX
- 00001BB8  01 05 0000033D R	add winWidth, eax
+ 00001BAF  6A 00	   *	    push   +000000000h
+ 00001BB1  FF 35 00000291 R *	    push   hInstance
+ 00001BB7  6A 08	   *	    push   +000000008h
+ 00001BB9  FF 35 0000028D R *	    push   hMainWnd
+ 00001BBF  FF 35 0000039F R *	    push   holeSize
+ 00001BC5  FF 35 0000039F R *	    push   holeSize
+ 00001BCB  FF 35 00000345 R *	    push   winHeight
+ 00001BD1  FF 35 00000341 R *	    push   winWidth
+ 00001BD7  68 5000010E	   *	    push   +05000010Eh
+ 00001BDC  6A 00	   *	    push   +000000000h
+ 00001BDE  68 00000217 R   *	    push   OFFSET staticClass
+ 00001BE3  6A 00	   *	    push   +000000000h
+ 00001BE5  E8 00000000 E   *	    call   CreateWindowExA
+ 00001BEA  A3 000002B1 R	mov hHole8, eax
+ 00001BEF  A1 000003A3 R	mov eax, holeGapX
+ 00001BF4  01 05 00000341 R	add winWidth, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 9, hInstance, NULL
- 00001BBE  6A 00	   *	    push   +000000000h
- 00001BC0  FF 35 0000028D R *	    push   hInstance
- 00001BC6  6A 09	   *	    push   +000000009h
- 00001BC8  FF 35 00000289 R *	    push   hMainWnd
- 00001BCE  FF 35 0000039B R *	    push   holeSize
- 00001BD4  FF 35 0000039B R *	    push   holeSize
- 00001BDA  FF 35 00000341 R *	    push   winHeight
- 00001BE0  FF 35 0000033D R *	    push   winWidth
- 00001BE6  68 5000010E	   *	    push   +05000010Eh
- 00001BEB  6A 00	   *	    push   +000000000h
- 00001BED  68 00000213 R   *	    push   OFFSET staticClass
- 00001BF2  6A 00	   *	    push   +000000000h
- 00001BF4  E8 00000000 E   *	    call   CreateWindowExA
- 00001BF9  A3 000002B1 R	mov hHole9, eax
- 00001BFE  A1 000003A3 R	mov eax, holeGapY 
- 00001C03  29 05 00000341 R	sub winHeight, eax
+ 00001BFA  6A 00	   *	    push   +000000000h
+ 00001BFC  FF 35 00000291 R *	    push   hInstance
+ 00001C02  6A 09	   *	    push   +000000009h
+ 00001C04  FF 35 0000028D R *	    push   hMainWnd
+ 00001C0A  FF 35 0000039F R *	    push   holeSize
+ 00001C10  FF 35 0000039F R *	    push   holeSize
+ 00001C16  FF 35 00000345 R *	    push   winHeight
+ 00001C1C  FF 35 00000341 R *	    push   winWidth
+ 00001C22  68 5000010E	   *	    push   +05000010Eh
+ 00001C27  6A 00	   *	    push   +000000000h
+ 00001C29  68 00000217 R   *	    push   OFFSET staticClass
+ 00001C2E  6A 00	   *	    push   +000000000h
+ 00001C30  E8 00000000 E   *	    call   CreateWindowExA
+ 00001C35  A3 000002B5 R	mov hHole9, eax
+ 00001C3A  A1 000003A7 R	mov eax, holeGapY 
+ 00001C3F  29 05 00000345 R	sub winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 6, hInstance, NULL
- 00001C09  6A 00	   *	    push   +000000000h
- 00001C0B  FF 35 0000028D R *	    push   hInstance
- 00001C11  6A 06	   *	    push   +000000006h
- 00001C13  FF 35 00000289 R *	    push   hMainWnd
- 00001C19  FF 35 0000039B R *	    push   holeSize
- 00001C1F  FF 35 0000039B R *	    push   holeSize
- 00001C25  FF 35 00000341 R *	    push   winHeight
- 00001C2B  FF 35 0000033D R *	    push   winWidth
- 00001C31  68 5000010E	   *	    push   +05000010Eh
- 00001C36  6A 00	   *	    push   +000000000h
- 00001C38  68 00000213 R   *	    push   OFFSET staticClass
- 00001C3D  6A 00	   *	    push   +000000000h
- 00001C3F  E8 00000000 E   *	    call   CreateWindowExA
- 00001C44  A3 000002A5 R	mov hHole6, eax
- 00001C49  A1 000003A3 R	mov eax, holeGapY 
- 00001C4E  29 05 00000341 R	sub winHeight, eax
+ 00001C45  6A 00	   *	    push   +000000000h
+ 00001C47  FF 35 00000291 R *	    push   hInstance
+ 00001C4D  6A 06	   *	    push   +000000006h
+ 00001C4F  FF 35 0000028D R *	    push   hMainWnd
+ 00001C55  FF 35 0000039F R *	    push   holeSize
+ 00001C5B  FF 35 0000039F R *	    push   holeSize
+ 00001C61  FF 35 00000345 R *	    push   winHeight
+ 00001C67  FF 35 00000341 R *	    push   winWidth
+ 00001C6D  68 5000010E	   *	    push   +05000010Eh
+ 00001C72  6A 00	   *	    push   +000000000h
+ 00001C74  68 00000217 R   *	    push   OFFSET staticClass
+ 00001C79  6A 00	   *	    push   +000000000h
+ 00001C7B  E8 00000000 E   *	    call   CreateWindowExA
+ 00001C80  A3 000002A9 R	mov hHole6, eax
+ 00001C85  A1 000003A7 R	mov eax, holeGapY 
+ 00001C8A  29 05 00000345 R	sub winHeight, eax
 				INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 3, hInstance, NULL
- 00001C54  6A 00	   *	    push   +000000000h
- 00001C56  FF 35 0000028D R *	    push   hInstance
- 00001C5C  6A 03	   *	    push   +000000003h
- 00001C5E  FF 35 00000289 R *	    push   hMainWnd
- 00001C64  FF 35 0000039B R *	    push   holeSize
- 00001C6A  FF 35 0000039B R *	    push   holeSize
- 00001C70  FF 35 00000341 R *	    push   winHeight
- 00001C76  FF 35 0000033D R *	    push   winWidth
- 00001C7C  68 5000010E	   *	    push   +05000010Eh
- 00001C81  6A 00	   *	    push   +000000000h
- 00001C83  68 00000213 R   *	    push   OFFSET staticClass
- 00001C88  6A 00	   *	    push   +000000000h
- 00001C8A  E8 00000000 E   *	    call   CreateWindowExA
- 00001C8F  A3 00000299 R	mov hHole3, eax
+ 00001C90  6A 00	   *	    push   +000000000h
+ 00001C92  FF 35 00000291 R *	    push   hInstance
+ 00001C98  6A 03	   *	    push   +000000003h
+ 00001C9A  FF 35 0000028D R *	    push   hMainWnd
+ 00001CA0  FF 35 0000039F R *	    push   holeSize
+ 00001CA6  FF 35 0000039F R *	    push   holeSize
+ 00001CAC  FF 35 00000345 R *	    push   winHeight
+ 00001CB2  FF 35 00000341 R *	    push   winWidth
+ 00001CB8  68 5000010E	   *	    push   +05000010Eh
+ 00001CBD  6A 00	   *	    push   +000000000h
+ 00001CBF  68 00000217 R   *	    push   OFFSET staticClass
+ 00001CC4  6A 00	   *	    push   +000000000h
+ 00001CC6  E8 00000000 E   *	    call   CreateWindowExA
+ 00001CCB  A3 0000029D R	mov hHole3, eax
 				INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001C94  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001C9A  6A 00	   *	    push   +000000000h
- 00001C9C  68 00000172	   *	    push   +000000172h
- 00001CA1  FF 35 00000291 R *	    push   hHole1
- 00001CA7  E8 00000000 E   *	    call   SendMessageA
+ 00001CD0  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001CD6  6A 00	   *	    push   +000000000h
+ 00001CD8  68 00000172	   *	    push   +000000172h
+ 00001CDD  FF 35 00000295 R *	    push   hHole1
+ 00001CE3  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001CAC  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001CB2  6A 00	   *	    push   +000000000h
- 00001CB4  68 00000172	   *	    push   +000000172h
- 00001CB9  FF 35 00000295 R *	    push   hHole2
- 00001CBF  E8 00000000 E   *	    call   SendMessageA
+ 00001CE8  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001CEE  6A 00	   *	    push   +000000000h
+ 00001CF0  68 00000172	   *	    push   +000000172h
+ 00001CF5  FF 35 00000299 R *	    push   hHole2
+ 00001CFB  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001CC4  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001CCA  6A 00	   *	    push   +000000000h
- 00001CCC  68 00000172	   *	    push   +000000172h
- 00001CD1  FF 35 00000299 R *	    push   hHole3
- 00001CD7  E8 00000000 E   *	    call   SendMessageA
+ 00001D00  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D06  6A 00	   *	    push   +000000000h
+ 00001D08  68 00000172	   *	    push   +000000172h
+ 00001D0D  FF 35 0000029D R *	    push   hHole3
+ 00001D13  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001CDC  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001CE2  6A 00	   *	    push   +000000000h
- 00001CE4  68 00000172	   *	    push   +000000172h
- 00001CE9  FF 35 0000029D R *	    push   hHole4
- 00001CEF  E8 00000000 E   *	    call   SendMessageA
+ 00001D18  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D1E  6A 00	   *	    push   +000000000h
+ 00001D20  68 00000172	   *	    push   +000000172h
+ 00001D25  FF 35 000002A1 R *	    push   hHole4
+ 00001D2B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001CF4  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001CFA  6A 00	   *	    push   +000000000h
- 00001CFC  68 00000172	   *	    push   +000000172h
- 00001D01  FF 35 000002A1 R *	    push   hHole5
- 00001D07  E8 00000000 E   *	    call   SendMessageA
+ 00001D30  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D36  6A 00	   *	    push   +000000000h
+ 00001D38  68 00000172	   *	    push   +000000172h
+ 00001D3D  FF 35 000002A5 R *	    push   hHole5
+ 00001D43  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001D0C  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001D12  6A 00	   *	    push   +000000000h
- 00001D14  68 00000172	   *	    push   +000000172h
- 00001D19  FF 35 000002A5 R *	    push   hHole6
- 00001D1F  E8 00000000 E   *	    call   SendMessageA
+ 00001D48  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D4E  6A 00	   *	    push   +000000000h
+ 00001D50  68 00000172	   *	    push   +000000172h
+ 00001D55  FF 35 000002A9 R *	    push   hHole6
+ 00001D5B  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001D24  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001D2A  6A 00	   *	    push   +000000000h
- 00001D2C  68 00000172	   *	    push   +000000172h
- 00001D31  FF 35 000002A9 R *	    push   hHole7
- 00001D37  E8 00000000 E   *	    call   SendMessageA
+ 00001D60  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D66  6A 00	   *	    push   +000000000h
+ 00001D68  68 00000172	   *	    push   +000000172h
+ 00001D6D  FF 35 000002AD R *	    push   hHole7
+ 00001D73  E8 00000000 E   *	    call   SendMessageA
 				INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001D3C  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001D42  6A 00	   *	    push   +000000000h
- 00001D44  68 00000172	   *	    push   +000000172h
- 00001D49  FF 35 000002AD R *	    push   hHole8
- 00001D4F  E8 00000000 E   *	    call   SendMessageA
-				INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
- 00001D54  FF 35 00000305 R *	    push   hNormalSilaghi
- 00001D5A  6A 00	   *	    push   +000000000h
- 00001D5C  68 00000172	   *	    push   +000000172h
- 00001D61  FF 35 000002B1 R *	    push   hHole9
- 00001D67  E8 00000000 E   *	    call   SendMessageA
-				INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
- 00001D6C  6A 00	   *	    push   +000000000h
- 00001D6E  68 00000000 R   *	    push   OFFSET scoreRect
- 00001D73  FF 35 00000289 R *	    push   hMainWnd
- 00001D79  E8 00000000 E   *	    call   InvalidateRect
-				INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
+ 00001D78  FF 35 00000309 R *	    push   hNormalSilaghi
  00001D7E  6A 00	   *	    push   +000000000h
- 00001D80  68 0000003E R   *	    push   OFFSET timerRect
- 00001D85  FF 35 00000289 R *	    push   hMainWnd
- 00001D8B  E8 00000000 E   *	    call   InvalidateRect
+ 00001D80  68 00000172	   *	    push   +000000172h
+ 00001D85  FF 35 000002B1 R *	    push   hHole8
+ 00001D8B  E8 00000000 E   *	    call   SendMessageA
+				INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+ 00001D90  FF 35 00000309 R *	    push   hNormalSilaghi
+ 00001D96  6A 00	   *	    push   +000000000h
+ 00001D98  68 00000172	   *	    push   +000000172h
+ 00001D9D  FF 35 000002B5 R *	    push   hHole9
+ 00001DA3  E8 00000000 E   *	    call   SendMessageA
+				INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
+ 00001DA8  6A 00	   *	    push   +000000000h
+ 00001DAA  68 00000004 R   *	    push   OFFSET scoreRect
+ 00001DAF  FF 35 0000028D R *	    push   hMainWnd
+ 00001DB5  E8 00000000 E   *	    call   InvalidateRect
+				INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
+ 00001DBA  6A 00	   *	    push   +000000000h
+ 00001DBC  68 00000042 R   *	    push   OFFSET timerRect
+ 00001DC1  FF 35 0000028D R *	    push   hMainWnd
+ 00001DC7  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00001D90  6A 05	   *	    push   +000000005h
- 00001D92  FF 35 00000289 R *	    push   hMainWnd
- 00001D98  E8 00000000 E   *	    call   ShowWindow
+ 00001DCC  6A 05	   *	    push   +000000005h
+ 00001DCE  FF 35 0000028D R *	    push   hMainWnd
+ 00001DD4  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 00001D9D  FF 35 00000289 R *	    push   hMainWnd
- 00001DA3  E8 00000000 E   *	    call   UpdateWindow
+ 00001DD9  FF 35 0000028D R *	    push   hMainWnd
+ 00001DDF  E8 00000000 E   *	    call   UpdateWindow
 				ret
- 00001DA8  58		   *	    pop    eax
- 00001DA9  C3		   *	    ret    00000h
- 00001DAA			CreateGame ENDP
- 00001DAA			EndGame PROC
- 00001DAA  C7 05 00000078 R	mov showTimer, 0
-	   00000000
- 00001DB4  C7 05 0000003A R	mov showScore, 0
-	   00000000
-				INVOKE InvalidateRect, hMainWnd, NULL, FALSE
- 00001DBE  6A 00	   *	    push   +000000000h
- 00001DC0  6A 00	   *	    push   +000000000h
- 00001DC2  FF 35 00000289 R *	    push   hMainWnd
- 00001DC8  E8 00000000 E   *	    call   InvalidateRect
-				INVOKE ShowWindow, hHole1, SW_HIDE
- 00001DCD  6A 00	   *	    push   +000000000h
- 00001DCF  FF 35 00000291 R *	    push   hHole1
- 00001DD5  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hHole2, SW_HIDE
- 00001DDA  6A 00	   *	    push   +000000000h
- 00001DDC  FF 35 00000295 R *	    push   hHole2
- 00001DE2  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hHole3, SW_HIDE
- 00001DE7  6A 00	   *	    push   +000000000h
- 00001DE9  FF 35 00000299 R *	    push   hHole3
- 00001DEF  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hHole4, SW_HIDE
- 00001DF4  6A 00	   *	    push   +000000000h
- 00001DF6  FF 35 0000029D R *	    push   hHole4
- 00001DFC  E8 00000000 E   *	    call   ShowWindow
-				INVOKE ShowWindow, hHole5, SW_HIDE
+ 00001DE4  58		   *	    pop    eax
+ 00001DE5  C3		   *	    ret    00000h
+ 00001DE6			CreateGame ENDP
+ 00001DE6			EndGame PROC
+				INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, savedWindowStyle
+ 00001DE6  FF 35 00000000 R *	    push   savedWindowStyle
+ 00001DEC  6A F0	   *	    push    -000000010h
+ 00001DEE  FF 35 0000028D R *	    push   hMainWnd
+ 00001DF4  E8 00000000 E   *	    call   SetWindowLongA
+				INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
+ 00001DF9  6A 37	   *	    push   +000000037h
+ 00001DFB  6A 00	   *	    push   +000000000h
+ 00001DFD  6A 00	   *	    push   +000000000h
+ 00001DFF  6A 00	   *	    push   +000000000h
  00001E01  6A 00	   *	    push   +000000000h
- 00001E03  FF 35 000002A1 R *	    push   hHole5
- 00001E09  E8 00000000 E   *	    call   ShowWindow
+ 00001E03  6A 00	   *	    push   +000000000h
+ 00001E05  FF 35 0000028D R *	    push   hMainWnd
+ 00001E0B  E8 00000000 E   *	    call   SetWindowPos
+ 00001E10  C7 05 0000007C R	mov showTimer, 0
+	   00000000
+ 00001E1A  C7 05 0000003E R	mov showScore, 0
+	   00000000
+				INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+ 00001E24  6A 00	   *	    push   +000000000h
+ 00001E26  6A 00	   *	    push   +000000000h
+ 00001E28  FF 35 0000028D R *	    push   hMainWnd
+ 00001E2E  E8 00000000 E   *	    call   InvalidateRect
+				INVOKE ShowWindow, hHole1, SW_HIDE
+ 00001E33  6A 00	   *	    push   +000000000h
+ 00001E35  FF 35 00000295 R *	    push   hHole1
+ 00001E3B  E8 00000000 E   *	    call   ShowWindow
+				INVOKE ShowWindow, hHole2, SW_HIDE
+ 00001E40  6A 00	   *	    push   +000000000h
+ 00001E42  FF 35 00000299 R *	    push   hHole2
+ 00001E48  E8 00000000 E   *	    call   ShowWindow
+				INVOKE ShowWindow, hHole3, SW_HIDE
+ 00001E4D  6A 00	   *	    push   +000000000h
+ 00001E4F  FF 35 0000029D R *	    push   hHole3
+ 00001E55  E8 00000000 E   *	    call   ShowWindow
+				INVOKE ShowWindow, hHole4, SW_HIDE
+ 00001E5A  6A 00	   *	    push   +000000000h
+ 00001E5C  FF 35 000002A1 R *	    push   hHole4
+ 00001E62  E8 00000000 E   *	    call   ShowWindow
+				INVOKE ShowWindow, hHole5, SW_HIDE
+ 00001E67  6A 00	   *	    push   +000000000h
+ 00001E69  FF 35 000002A5 R *	    push   hHole5
+ 00001E6F  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole6, SW_HIDE
- 00001E0E  6A 00	   *	    push   +000000000h
- 00001E10  FF 35 000002A5 R *	    push   hHole6
- 00001E16  E8 00000000 E   *	    call   ShowWindow
+ 00001E74  6A 00	   *	    push   +000000000h
+ 00001E76  FF 35 000002A9 R *	    push   hHole6
+ 00001E7C  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole7, SW_HIDE
- 00001E1B  6A 00	   *	    push   +000000000h
- 00001E1D  FF 35 000002A9 R *	    push   hHole7
- 00001E23  E8 00000000 E   *	    call   ShowWindow
+ 00001E81  6A 00	   *	    push   +000000000h
+ 00001E83  FF 35 000002AD R *	    push   hHole7
+ 00001E89  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole8, SW_HIDE
- 00001E28  6A 00	   *	    push   +000000000h
- 00001E2A  FF 35 000002AD R *	    push   hHole8
- 00001E30  E8 00000000 E   *	    call   ShowWindow
+ 00001E8E  6A 00	   *	    push   +000000000h
+ 00001E90  FF 35 000002B1 R *	    push   hHole8
+ 00001E96  E8 00000000 E   *	    call   ShowWindow
 				INVOKE ShowWindow, hHole9, SW_HIDE
- 00001E35  6A 00	   *	    push   +000000000h
- 00001E37  FF 35 000002B1 R *	    push   hHole9
- 00001E3D  E8 00000000 E   *	    call   ShowWindow
+ 00001E9B  6A 00	   *	    push   +000000000h
+ 00001E9D  FF 35 000002B5 R *	    push   hHole9
+ 00001EA3  E8 00000000 E   *	    call   ShowWindow
 				INVOKE KillTimer, hMainWnd, TIMER_GAME
- 00001E42  6A 0A	   *	    push   +00000000Ah
- 00001E44  FF 35 00000289 R *	    push   hMainWnd
- 00001E4A  E8 00000000 E   *	    call   KillTimer
+ 00001EA8  6A 0A	   *	    push   +00000000Ah
+ 00001EAA  FF 35 0000028D R *	    push   hMainWnd
+ 00001EB0  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 00001E4F  6A 01	   *	    push   +000000001h
- 00001E51  FF 35 00000289 R *	    push   hMainWnd
- 00001E57  E8 00000000 E   *	    call   KillTimer
+ 00001EB5  6A 01	   *	    push   +000000001h
+ 00001EB7  FF 35 0000028D R *	    push   hMainWnd
+ 00001EBD  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 00001E5C  6A 01	   *	    push   +000000001h
- 00001E5E  FF 35 00000289 R *	    push   hMainWnd
- 00001E64  E8 00000000 E   *	    call   KillTimer
+ 00001EC2  6A 01	   *	    push   +000000001h
+ 00001EC4  FF 35 0000028D R *	    push   hMainWnd
+ 00001ECA  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2RETURN
- 00001E69  6A 02	   *	    push   +000000002h
- 00001E6B  FF 35 00000289 R *	    push   hMainWnd
- 00001E71  E8 00000000 E   *	    call   KillTimer
+ 00001ECF  6A 02	   *	    push   +000000002h
+ 00001ED1  FF 35 0000028D R *	    push   hMainWnd
+ 00001ED7  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3RETURN
- 00001E76  6A 03	   *	    push   +000000003h
- 00001E78  FF 35 00000289 R *	    push   hMainWnd
- 00001E7E  E8 00000000 E   *	    call   KillTimer
+ 00001EDC  6A 03	   *	    push   +000000003h
+ 00001EDE  FF 35 0000028D R *	    push   hMainWnd
+ 00001EE4  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4RETURN
- 00001E83  6A 04	   *	    push   +000000004h
- 00001E85  FF 35 00000289 R *	    push   hMainWnd
- 00001E8B  E8 00000000 E   *	    call   KillTimer
+ 00001EE9  6A 04	   *	    push   +000000004h
+ 00001EEB  FF 35 0000028D R *	    push   hMainWnd
+ 00001EF1  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5RETURN
- 00001E90  6A 05	   *	    push   +000000005h
- 00001E92  FF 35 00000289 R *	    push   hMainWnd
- 00001E98  E8 00000000 E   *	    call   KillTimer
+ 00001EF6  6A 05	   *	    push   +000000005h
+ 00001EF8  FF 35 0000028D R *	    push   hMainWnd
+ 00001EFE  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6RETURN
- 00001E9D  6A 06	   *	    push   +000000006h
- 00001E9F  FF 35 00000289 R *	    push   hMainWnd
- 00001EA5  E8 00000000 E   *	    call   KillTimer
+ 00001F03  6A 06	   *	    push   +000000006h
+ 00001F05  FF 35 0000028D R *	    push   hMainWnd
+ 00001F0B  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7RETURN
- 00001EAA  6A 07	   *	    push   +000000007h
- 00001EAC  FF 35 00000289 R *	    push   hMainWnd
- 00001EB2  E8 00000000 E   *	    call   KillTimer
+ 00001F10  6A 07	   *	    push   +000000007h
+ 00001F12  FF 35 0000028D R *	    push   hMainWnd
+ 00001F18  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8RETURN
- 00001EB7  6A 08	   *	    push   +000000008h
- 00001EB9  FF 35 00000289 R *	    push   hMainWnd
- 00001EBF  E8 00000000 E   *	    call   KillTimer
+ 00001F1D  6A 08	   *	    push   +000000008h
+ 00001F1F  FF 35 0000028D R *	    push   hMainWnd
+ 00001F25  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9RETURN
- 00001EC4  6A 09	   *	    push   +000000009h
- 00001EC6  FF 35 00000289 R *	    push   hMainWnd
- 00001ECC  E8 00000000 E   *	    call   KillTimer
+ 00001F2A  6A 09	   *	    push   +000000009h
+ 00001F2C  FF 35 0000028D R *	    push   hMainWnd
+ 00001F32  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1LEAVE
- 00001ED1  6A 0B	   *	    push   +00000000Bh
- 00001ED3  FF 35 00000289 R *	    push   hMainWnd
- 00001ED9  E8 00000000 E   *	    call   KillTimer
+ 00001F37  6A 0B	   *	    push   +00000000Bh
+ 00001F39  FF 35 0000028D R *	    push   hMainWnd
+ 00001F3F  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2LEAVE
- 00001EDE  6A 0C	   *	    push   +00000000Ch
- 00001EE0  FF 35 00000289 R *	    push   hMainWnd
- 00001EE6  E8 00000000 E   *	    call   KillTimer
+ 00001F44  6A 0C	   *	    push   +00000000Ch
+ 00001F46  FF 35 0000028D R *	    push   hMainWnd
+ 00001F4C  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3LEAVE
- 00001EEB  6A 0D	   *	    push   +00000000Dh
- 00001EED  FF 35 00000289 R *	    push   hMainWnd
- 00001EF3  E8 00000000 E   *	    call   KillTimer
+ 00001F51  6A 0D	   *	    push   +00000000Dh
+ 00001F53  FF 35 0000028D R *	    push   hMainWnd
+ 00001F59  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4LEAVE
- 00001EF8  6A 0E	   *	    push   +00000000Eh
- 00001EFA  FF 35 00000289 R *	    push   hMainWnd
- 00001F00  E8 00000000 E   *	    call   KillTimer
+ 00001F5E  6A 0E	   *	    push   +00000000Eh
+ 00001F60  FF 35 0000028D R *	    push   hMainWnd
+ 00001F66  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5LEAVE
- 00001F05  6A 0F	   *	    push   +00000000Fh
- 00001F07  FF 35 00000289 R *	    push   hMainWnd
- 00001F0D  E8 00000000 E   *	    call   KillTimer
+ 00001F6B  6A 0F	   *	    push   +00000000Fh
+ 00001F6D  FF 35 0000028D R *	    push   hMainWnd
+ 00001F73  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
- 00001F12  6A 10	   *	    push   +000000010h
- 00001F14  FF 35 00000289 R *	    push   hMainWnd
- 00001F1A  E8 00000000 E   *	    call   KillTimer
+ 00001F78  6A 10	   *	    push   +000000010h
+ 00001F7A  FF 35 0000028D R *	    push   hMainWnd
+ 00001F80  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
- 00001F1F  6A 11	   *	    push   +000000011h
- 00001F21  FF 35 00000289 R *	    push   hMainWnd
- 00001F27  E8 00000000 E   *	    call   KillTimer
+ 00001F85  6A 11	   *	    push   +000000011h
+ 00001F87  FF 35 0000028D R *	    push   hMainWnd
+ 00001F8D  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
- 00001F2C  6A 12	   *	    push   +000000012h
- 00001F2E  FF 35 00000289 R *	    push   hMainWnd
- 00001F34  E8 00000000 E   *	    call   KillTimer
+ 00001F92  6A 12	   *	    push   +000000012h
+ 00001F94  FF 35 0000028D R *	    push   hMainWnd
+ 00001F9A  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
- 00001F39  6A 13	   *	    push   +000000013h
- 00001F3B  FF 35 00000289 R *	    push   hMainWnd
- 00001F41  E8 00000000 E   *	    call   KillTimer
- 00001F46  A0 00000319 R	mov al, score
+ 00001F9F  6A 13	   *	    push   +000000013h
+ 00001FA1  FF 35 0000028D R *	    push   hMainWnd
+ 00001FA7  E8 00000000 E   *	    call   KillTimer
+ 00001FAC  A0 0000031D R	mov al, score
 				.IF al > highScore
- 00001F4B  3A 05 0000036A R *	    cmp    al, highScore
- 00001F51  76 05	   *	    jbe    @C014A
- 00001F53  A2 0000036A R	    mov highScore, al
+ 00001FB1  3A 05 0000036E R *	    cmp    al, highScore
+ 00001FB7  76 05	   *	    jbe    @C014A
+ 00001FB9  A2 0000036E R	    mov highScore, al
 				.ENDIF
- 00001F58		   *@C014A:
- 00001F58  C6 05 00000319 R	mov score, 0
+ 00001FBE		   *@C014A:
+ 00001FBE  C6 05 0000031D R	mov score, 0
 	   00
- 00001F5F  C7 05 000002B5 R	mov TIMER_GAME_COUNT, 5
+ 00001FC5  C7 05 000002B9 R	mov TIMER_GAME_COUNT, 5
 	   00000005
- 00001F69  C3			ret
- 00001F6A			EndGame ENDP
- 00001F6A			CreateStartMenu PROC
- 00001F6A  C6 05 000001CF R	mov showPlayButton, 1
+ 00001FCF  C3			ret
+ 00001FD0			EndGame ENDP
+ 00001FD0			CreateStartMenu PROC
+ 00001FD0  C6 05 000001D3 R	mov showPlayButton, 1
 	   01
- 00001F71  C7 05 000000BB R	mov showHighScore, 1
+ 00001FD7  C7 05 000000BF R	mov showHighScore, 1
 	   00000001
- 00001F7B  C7 05 000000BF R	mov showTitle, 1
+ 00001FE1  C7 05 000000C3 R	mov showTitle, 1
 	   00000001
- 00001F85  C6 05 000001E4 R	mov showhowtoPlayButton, 1
+ 00001FEB  C6 05 000001E8 R	mov showhowtoPlayButton, 1
 	   01
 				INVOKE InvalidateRect, hMainWnd, NULL, FALSE
- 00001F8C  6A 00	   *	    push   +000000000h
- 00001F8E  6A 00	   *	    push   +000000000h
- 00001F90  FF 35 00000289 R *	    push   hMainWnd
- 00001F96  E8 00000000 E   *	    call   InvalidateRect
+ 00001FF2  6A 00	   *	    push   +000000000h
+ 00001FF4  6A 00	   *	    push   +000000000h
+ 00001FF6  FF 35 0000028D R *	    push   hMainWnd
+ 00001FFC  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00001F9B  6A 05	   *	    push   +000000005h
- 00001F9D  FF 35 00000289 R *	    push   hMainWnd
- 00001FA3  E8 00000000 E   *	    call   ShowWindow
+ 00002001  6A 05	   *	    push   +000000005h
+ 00002003  FF 35 0000028D R *	    push   hMainWnd
+ 00002009  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 00001FA8  FF 35 00000289 R *	    push   hMainWnd
- 00001FAE  E8 00000000 E   *	    call   UpdateWindow
- 00001FB3  C3			ret
- 00001FB4			CreateStartMenu ENDP
+ 0000200E  FF 35 0000028D R *	    push   hMainWnd
+ 00002014  E8 00000000 E   *	    call   UpdateWindow
+ 00002019  C3			ret
+ 0000201A			CreateStartMenu ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 19:48:01
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 19:51:32
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -3226,8 +3266,8 @@ Segments and Groups:
 
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
-_DATA  . . . . . . . . . . . . .	32 Bit	 000003A7 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00001FB4 DWord	  Public  'CODE'	
+_DATA  . . . . . . . . . . . . .	32 Bit	 000003AB DWord	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 0000201A DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -3243,9 +3283,9 @@ Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CreateCompatibleDC . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-CreateGame . . . . . . . . . . .	P Near	 0000190F _TEXT	Length= 0000049B Public STDCALL
+CreateGame . . . . . . . . . . .	P Near	 0000194B _TEXT	Length= 0000049B Public STDCALL
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-CreateStartMenu  . . . . . . . .	P Near	 00001F6A _TEXT	Length= 0000004A Public STDCALL
+CreateStartMenu  . . . . . . . .	P Near	 00001FD0 _TEXT	Length= 0000004A Public STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DefWindowProcA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -3256,7 +3296,7 @@ DispatchMessageA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 DrawTextA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-EndGame  . . . . . . . . . . . .	P Near	 00001DAA _TEXT	Length= 000001C0 Public STDCALL
+EndGame  . . . . . . . . . . . .	P Near	 00001DE6 _TEXT	Length= 000001EA Public STDCALL
 EndPaint . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -3286,6 +3326,7 @@ GetSystemTime  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 GetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetTickCount . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetWindowDC  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetWindowLongA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 GetWindowRect  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Gotoxy . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 HeapAlloc  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -3342,12 +3383,13 @@ SetFilePointer . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetTimer . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetWindowLongA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetWindowPos . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 SetWindowTextA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ShowWindow . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-StartGame  . . . . . . . . . . .	P Near	 000016F5 _TEXT	Length= 0000021A Public STDCALL
+StartGame  . . . . . . . . . . .	P Near	 000016F5 _TEXT	Length= 00000256 Public STDCALL
 StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -3462,6 +3504,7 @@ GENERIC_ALL  . . . . . . . . . .	Number	 10000000h
 GENERIC_EXECUTE  . . . . . . . .	Number	 20000000h   
 GENERIC_READ . . . . . . . . . .	Number	 -80000000h   
 GENERIC_WRITE  . . . . . . . . .	Number	 40000000h   
+GWL_STYLE  . . . . . . . . . . .	Number	 -00000010h   
 GetCommandLine . . . . . . . . .	Text   	 GetCommandLineA
 GetMessage . . . . . . . . . . .	Text   	 GetMessageA
 GetModuleHandle  . . . . . . . .	Text   	 GetModuleHandleA
@@ -3524,7 +3567,7 @@ MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h
 MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
 MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
 MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
-MainWin  . . . . . . . . . . . .	WNDCLASS  00000235 _DATA	
+MainWin  . . . . . . . . . . . .	WNDCLASS  00000239 _DATA	
 MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
 NULL . . . . . . . . . . . . . .	Number	 00000000h   
 NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
@@ -3551,9 +3594,9 @@ SW_HIDE  . . . . . . . . . . . .	Number	 00000000h
 SW_SHOW  . . . . . . . . . . . .	Number	 00000005h   
 SetConsoleTitle  . . . . . . . .	Text   	 SetConsoleTitleA
 TAB  . . . . . . . . . . . . . .	Number	 00000009h   
-TIMER_GAME_COUNT_TEXT  . . . . .	Byte	 000002CD _DATA	
-TIMER_GAME_COUNT . . . . . . . .	DWord	 000002B5 _DATA	
-TIMER_GAME_MESSAGE . . . . . . .	Byte	 000002BD _DATA	
+TIMER_GAME_COUNT_TEXT  . . . . .	Byte	 000002D1 _DATA	
+TIMER_GAME_COUNT . . . . . . . .	DWord	 000002B9 _DATA	
+TIMER_GAME_MESSAGE . . . . . . .	Byte	 000002C1 _DATA	
 TIMER_GAME . . . . . . . . . . .	Number	 0000000Ah   
 TIMER_HOLE1LEAVE . . . . . . . .	Number	 0000000Bh   
 TIMER_HOLE1RETURN  . . . . . . .	Number	 00000001h   
@@ -3678,82 +3721,82 @@ WS_OVERLAPPED  . . . . . . . . .	Number	 00000000h
 WS_SYSMENU . . . . . . . . . . .	Number	 00080000h   
 WS_THICKFRAME  . . . . . . . . .	Number	 00040000h   
 WS_VISIBLE . . . . . . . . . . .	Number	 10000000h   
-WindowName . . . . . . . . . . .	Byte	 0000021E _DATA	
+WindowName . . . . . . . . . . .	Byte	 00000222 _DATA	
 WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
 WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
-backgroundHeight . . . . . . . .	DWord	 000000D7 _DATA	
-backgroundImage  . . . . . . . .	Byte	 00000146 _DATA	
-backgroundWidth  . . . . . . . .	DWord	 000000D3 _DATA	
+backgroundHeight . . . . . . . .	DWord	 000000DB _DATA	
+backgroundImage  . . . . . . . .	Byte	 0000014A _DATA	
+backgroundWidth  . . . . . . . .	DWord	 000000D7 _DATA	
 black  . . . . . . . . . . . . .	Number	 00000000h   
 blue . . . . . . . . . . . . . .	Number	 00000001h   
 brown  . . . . . . . . . . . . .	Number	 00000006h   
-buttonClass  . . . . . . . . . .	Byte	 000000E0 _DATA	
-className  . . . . . . . . . . .	Byte	 0000022E _DATA	
+buttonClass  . . . . . . . . . .	Byte	 000000E4 _DATA	
+className  . . . . . . . . . . .	Byte	 00000232 _DATA	
 cyan . . . . . . . . . . . . . .	Number	 00000003h   
-evilSilaghiImage . . . . . . . .	Byte	 00000118 _DATA	
+evilSilaghiImage . . . . . . . .	Byte	 0000011C _DATA	
 exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
-fontName . . . . . . . . . . . .	Byte	 000001E5 _DATA	
-gameFont . . . . . . . . . . . .	Byte	 0000015C _DATA	
-goodSilaghiImage . . . . . . . .	Byte	 0000012F _DATA	
+fontName . . . . . . . . . . . .	Byte	 000001E9 _DATA	
+gameFont . . . . . . . . . . . .	Byte	 00000160 _DATA	
+goodSilaghiImage . . . . . . . .	Byte	 00000133 _DATA	
 gray . . . . . . . . . . . . . .	Number	 00000008h   
 green  . . . . . . . . . . . . .	Number	 00000002h   
-hBadSilaghi  . . . . . . . . . .	DWord	 00000301 _DATA	
-hBitmap  . . . . . . . . . . . .	DWord	 0000021A _DATA	
-hFont  . . . . . . . . . . . . .	DWord	 00000345 _DATA	
-hGoodSilaghi . . . . . . . . . .	DWord	 000002FD _DATA	
-hHole1 . . . . . . . . . . . . .	DWord	 00000291 _DATA	
-hHole2 . . . . . . . . . . . . .	DWord	 00000295 _DATA	
-hHole3 . . . . . . . . . . . . .	DWord	 00000299 _DATA	
-hHole4 . . . . . . . . . . . . .	DWord	 0000029D _DATA	
-hHole5 . . . . . . . . . . . . .	DWord	 000002A1 _DATA	
-hHole6 . . . . . . . . . . . . .	DWord	 000002A5 _DATA	
-hHole7 . . . . . . . . . . . . .	DWord	 000002A9 _DATA	
-hHole8 . . . . . . . . . . . . .	DWord	 000002AD _DATA	
-hHole9 . . . . . . . . . . . . .	DWord	 000002B1 _DATA	
-hInstance  . . . . . . . . . . .	DWord	 0000028D _DATA	
-hMainWnd . . . . . . . . . . . .	DWord	 00000289 _DATA	
-hNormalSilaghi . . . . . . . . .	DWord	 00000305 _DATA	
-hScoreMessage  . . . . . . . . .	DWord	 00000329 _DATA	
-hTIMER_GAME_COUNT  . . . . . . .	DWord	 000002B9 _DATA	
-hTIMER_GAME_MESSAGE  . . . . . .	DWord	 000002C9 _DATA	
-hTitleImage  . . . . . . . . . .	DWord	 00000309 _DATA	
-hammer . . . . . . . . . . . . .	Byte	 000001F3 _DATA	
-hbackgroundImage . . . . . . . .	DWord	 000001EF _DATA	
-hhamer . . . . . . . . . . . . .	DWord	 0000020F _DATA	
-hhighScoreMessage  . . . . . . .	DWord	 0000037B _DATA	
-hhighScore . . . . . . . . . . .	DWord	 00000377 _DATA	
-hhowtoplayButton . . . . . . . .	DWord	 000001E0 _DATA	
-highScoreDrawFormat  . . . . . .	Byte	 0000008C _DATA	
-highScoreDrawText  . . . . . . .	Byte	 0000009B _DATA	
-highScoreHeight  . . . . . . . .	DWord	 0000038B _DATA	
-highScoreMessage . . . . . . . .	Byte	 0000035D _DATA	
-highScoreRect  . . . . . . . . .	RECT	 0000007C _DATA	
-highScoreText  . . . . . . . . .	Byte	 0000036B _DATA	
-highScoreWidth . . . . . . . . .	DWord	 00000387 _DATA	
-highScoreX . . . . . . . . . . .	DWord	 0000037F _DATA	
-highScoreY . . . . . . . . . . .	DWord	 00000383 _DATA	
-highScore  . . . . . . . . . . .	Byte	 0000036A _DATA	
-hole1Type  . . . . . . . . . . .	DWord	 000002D9 _DATA	
-hole2Type  . . . . . . . . . . .	DWord	 000002DD _DATA	
-hole3Type  . . . . . . . . . . .	DWord	 000002E1 _DATA	
-hole4Type  . . . . . . . . . . .	DWord	 000002E5 _DATA	
-hole5Type  . . . . . . . . . . .	DWord	 000002E9 _DATA	
-hole6Type  . . . . . . . . . . .	DWord	 000002ED _DATA	
-hole7Type  . . . . . . . . . . .	DWord	 000002F1 _DATA	
-hole8Type  . . . . . . . . . . .	DWord	 000002F5 _DATA	
-hole9Type  . . . . . . . . . . .	DWord	 000002F9 _DATA	
-holeGapX . . . . . . . . . . . .	DWord	 0000039F _DATA	
-holeGapY . . . . . . . . . . . .	DWord	 000003A3 _DATA	
-holeSize . . . . . . . . . . . .	DWord	 0000039B _DATA	
-howToPlayButtonImage . . . . . .	Byte	 000001A0 _DATA	
-howtoplayButtonHeight  . . . . .	DWord	 000001DC _DATA	
-howtoplayButtonWidth . . . . . .	DWord	 000001D8 _DATA	
-howtoplayButtonX . . . . . . . .	DWord	 000001D0 _DATA	
-howtoplayButtonY . . . . . . . .	DWord	 000001D4 _DATA	
-hplayButton  . . . . . . . . . .	DWord	 000001CB _DATA	
-hscore . . . . . . . . . . . . .	DWord	 0000031D _DATA	
-htempGameTitle . . . . . . . . .	DWord	 00000359 _DATA	
-htempPlayButton  . . . . . . . .	DWord	 000000E7 _DATA	
+hBadSilaghi  . . . . . . . . . .	DWord	 00000305 _DATA	
+hBitmap  . . . . . . . . . . . .	DWord	 0000021E _DATA	
+hFont  . . . . . . . . . . . . .	DWord	 00000349 _DATA	
+hGoodSilaghi . . . . . . . . . .	DWord	 00000301 _DATA	
+hHole1 . . . . . . . . . . . . .	DWord	 00000295 _DATA	
+hHole2 . . . . . . . . . . . . .	DWord	 00000299 _DATA	
+hHole3 . . . . . . . . . . . . .	DWord	 0000029D _DATA	
+hHole4 . . . . . . . . . . . . .	DWord	 000002A1 _DATA	
+hHole5 . . . . . . . . . . . . .	DWord	 000002A5 _DATA	
+hHole6 . . . . . . . . . . . . .	DWord	 000002A9 _DATA	
+hHole7 . . . . . . . . . . . . .	DWord	 000002AD _DATA	
+hHole8 . . . . . . . . . . . . .	DWord	 000002B1 _DATA	
+hHole9 . . . . . . . . . . . . .	DWord	 000002B5 _DATA	
+hInstance  . . . . . . . . . . .	DWord	 00000291 _DATA	
+hMainWnd . . . . . . . . . . . .	DWord	 0000028D _DATA	
+hNormalSilaghi . . . . . . . . .	DWord	 00000309 _DATA	
+hScoreMessage  . . . . . . . . .	DWord	 0000032D _DATA	
+hTIMER_GAME_COUNT  . . . . . . .	DWord	 000002BD _DATA	
+hTIMER_GAME_MESSAGE  . . . . . .	DWord	 000002CD _DATA	
+hTitleImage  . . . . . . . . . .	DWord	 0000030D _DATA	
+hammer . . . . . . . . . . . . .	Byte	 000001F7 _DATA	
+hbackgroundImage . . . . . . . .	DWord	 000001F3 _DATA	
+hhamer . . . . . . . . . . . . .	DWord	 00000213 _DATA	
+hhighScoreMessage  . . . . . . .	DWord	 0000037F _DATA	
+hhighScore . . . . . . . . . . .	DWord	 0000037B _DATA	
+hhowtoplayButton . . . . . . . .	DWord	 000001E4 _DATA	
+highScoreDrawFormat  . . . . . .	Byte	 00000090 _DATA	
+highScoreDrawText  . . . . . . .	Byte	 0000009F _DATA	
+highScoreHeight  . . . . . . . .	DWord	 0000038F _DATA	
+highScoreMessage . . . . . . . .	Byte	 00000361 _DATA	
+highScoreRect  . . . . . . . . .	RECT	 00000080 _DATA	
+highScoreText  . . . . . . . . .	Byte	 0000036F _DATA	
+highScoreWidth . . . . . . . . .	DWord	 0000038B _DATA	
+highScoreX . . . . . . . . . . .	DWord	 00000383 _DATA	
+highScoreY . . . . . . . . . . .	DWord	 00000387 _DATA	
+highScore  . . . . . . . . . . .	Byte	 0000036E _DATA	
+hole1Type  . . . . . . . . . . .	DWord	 000002DD _DATA	
+hole2Type  . . . . . . . . . . .	DWord	 000002E1 _DATA	
+hole3Type  . . . . . . . . . . .	DWord	 000002E5 _DATA	
+hole4Type  . . . . . . . . . . .	DWord	 000002E9 _DATA	
+hole5Type  . . . . . . . . . . .	DWord	 000002ED _DATA	
+hole6Type  . . . . . . . . . . .	DWord	 000002F1 _DATA	
+hole7Type  . . . . . . . . . . .	DWord	 000002F5 _DATA	
+hole8Type  . . . . . . . . . . .	DWord	 000002F9 _DATA	
+hole9Type  . . . . . . . . . . .	DWord	 000002FD _DATA	
+holeGapX . . . . . . . . . . . .	DWord	 000003A3 _DATA	
+holeGapY . . . . . . . . . . . .	DWord	 000003A7 _DATA	
+holeSize . . . . . . . . . . . .	DWord	 0000039F _DATA	
+howToPlayButtonImage . . . . . .	Byte	 000001A4 _DATA	
+howtoplayButtonHeight  . . . . .	DWord	 000001E0 _DATA	
+howtoplayButtonWidth . . . . . .	DWord	 000001DC _DATA	
+howtoplayButtonX . . . . . . . .	DWord	 000001D4 _DATA	
+howtoplayButtonY . . . . . . . .	DWord	 000001D8 _DATA	
+hplayButton  . . . . . . . . . .	DWord	 000001CF _DATA	
+hscore . . . . . . . . . . . . .	DWord	 00000321 _DATA	
+htempGameTitle . . . . . . . . .	DWord	 0000035D _DATA	
+htempPlayButton  . . . . . . . .	DWord	 000000EB _DATA	
 lightBlue  . . . . . . . . . . .	Number	 00000009h   
 lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
 lightGray  . . . . . . . . . . .	Number	 00000007h   
@@ -3761,46 +3804,47 @@ lightGreen . . . . . . . . . . .	Number	 0000000Ah
 lightMagenta . . . . . . . . . .	Number	 0000000Dh   
 lightRed . . . . . . . . . . . .	Number	 0000000Ch   
 magenta  . . . . . . . . . . . .	Number	 00000005h   
-msg  . . . . . . . . . . . . . .	MSGStruct  0000025D _DATA	
-playButtonHeight . . . . . . . .	DWord	 000001C7 _DATA	
-playButtonImage  . . . . . . . .	Byte	 0000018A _DATA	
-playButtonWidth  . . . . . . . .	DWord	 000001C3 _DATA	
-playButtonX  . . . . . . . . . .	DWord	 000001BB _DATA	
-playButtonY  . . . . . . . . . .	DWord	 000001BF _DATA	
-rc . . . . . . . . . . . . . . .	RECT	 0000032D _DATA	
+msg  . . . . . . . . . . . . . .	MSGStruct  00000261 _DATA	
+playButtonHeight . . . . . . . .	DWord	 000001CB _DATA	
+playButtonImage  . . . . . . . .	Byte	 0000018E _DATA	
+playButtonWidth  . . . . . . . .	DWord	 000001C7 _DATA	
+playButtonX  . . . . . . . . . .	DWord	 000001BF _DATA	
+playButtonY  . . . . . . . . . .	DWord	 000001C3 _DATA	
+rc . . . . . . . . . . . . . . .	RECT	 00000331 _DATA	
 red  . . . . . . . . . . . . . .	Number	 00000004h   
-scaleDen . . . . . . . . . . . .	DWord	 00000393 _DATA	
-scaleNum . . . . . . . . . . . .	DWord	 0000038F _DATA	
-scaledFontSize . . . . . . . . .	DWord	 00000397 _DATA	
-scoreDrawFormat  . . . . . . . .	Byte	 00000010 _DATA	
-scoreDrawText  . . . . . . . . .	Byte	 0000001A _DATA	
-scoreFormat  . . . . . . . . . .	Byte	 0000031A _DATA	
-scoreMessage . . . . . . . . . .	Byte	 00000321 _DATA	
-scoreRect  . . . . . . . . . . .	RECT	 00000000 _DATA	
-scoreText  . . . . . . . . . . .	Byte	 0000030D _DATA	
-score  . . . . . . . . . . . . .	Byte	 00000319 _DATA	
-showHighScore  . . . . . . . . .	DWord	 000000BB _DATA	
-showPlayButton . . . . . . . . .	Byte	 000001CF _DATA	
-showScore  . . . . . . . . . . .	DWord	 0000003A _DATA	
-showTimer  . . . . . . . . . . .	DWord	 00000078 _DATA	
-showTitle  . . . . . . . . . . .	DWord	 000000BF _DATA	
-showhowtoPlayButton  . . . . . .	Byte	 000001E4 _DATA	
-silaghiImage . . . . . . . . . .	Byte	 000000EB _DATA	
-staticClass  . . . . . . . . . .	Byte	 00000213 _DATA	
-tempGameTitle  . . . . . . . . .	Byte	 00000349 _DATA	
-tempPlayButtonText . . . . . . .	Byte	 000000DB _DATA	
-timerDrawFormat  . . . . . . . .	Byte	 0000004E _DATA	
-timerDrawText  . . . . . . . . .	Byte	 00000058 _DATA	
-timerRect  . . . . . . . . . . .	RECT	 0000003E _DATA	
-titleHeight  . . . . . . . . . .	DWord	 000000CF _DATA	
-titleImage . . . . . . . . . . .	Byte	 00000179 _DATA	
-titleWidth . . . . . . . . . . .	DWord	 000000CB _DATA	
-titleX . . . . . . . . . . . . .	DWord	 000000C3 _DATA	
-titleY . . . . . . . . . . . . .	DWord	 000000C7 _DATA	
+savedWindowStyle . . . . . . . .	DWord	 00000000 _DATA	
+scaleDen . . . . . . . . . . . .	DWord	 00000397 _DATA	
+scaleNum . . . . . . . . . . . .	DWord	 00000393 _DATA	
+scaledFontSize . . . . . . . . .	DWord	 0000039B _DATA	
+scoreDrawFormat  . . . . . . . .	Byte	 00000014 _DATA	
+scoreDrawText  . . . . . . . . .	Byte	 0000001E _DATA	
+scoreFormat  . . . . . . . . . .	Byte	 0000031E _DATA	
+scoreMessage . . . . . . . . . .	Byte	 00000325 _DATA	
+scoreRect  . . . . . . . . . . .	RECT	 00000004 _DATA	
+scoreText  . . . . . . . . . . .	Byte	 00000311 _DATA	
+score  . . . . . . . . . . . . .	Byte	 0000031D _DATA	
+showHighScore  . . . . . . . . .	DWord	 000000BF _DATA	
+showPlayButton . . . . . . . . .	Byte	 000001D3 _DATA	
+showScore  . . . . . . . . . . .	DWord	 0000003E _DATA	
+showTimer  . . . . . . . . . . .	DWord	 0000007C _DATA	
+showTitle  . . . . . . . . . . .	DWord	 000000C3 _DATA	
+showhowtoPlayButton  . . . . . .	Byte	 000001E8 _DATA	
+silaghiImage . . . . . . . . . .	Byte	 000000EF _DATA	
+staticClass  . . . . . . . . . .	Byte	 00000217 _DATA	
+tempGameTitle  . . . . . . . . .	Byte	 0000034D _DATA	
+tempPlayButtonText . . . . . . .	Byte	 000000DF _DATA	
+timerDrawFormat  . . . . . . . .	Byte	 00000052 _DATA	
+timerDrawText  . . . . . . . . .	Byte	 0000005C _DATA	
+timerRect  . . . . . . . . . . .	RECT	 00000042 _DATA	
+titleHeight  . . . . . . . . . .	DWord	 000000D3 _DATA	
+titleImage . . . . . . . . . . .	Byte	 0000017D _DATA	
+titleWidth . . . . . . . . . . .	DWord	 000000CF _DATA	
+titleX . . . . . . . . . . . . .	DWord	 000000C7 _DATA	
+titleY . . . . . . . . . . . . .	DWord	 000000CB _DATA	
 white  . . . . . . . . . . . . .	Number	 0000000Fh   
-winHeight  . . . . . . . . . . .	DWord	 00000341 _DATA	
-winRect  . . . . . . . . . . . .	RECT	 00000279 _DATA	
-winWidth . . . . . . . . . . . .	DWord	 0000033D _DATA	
+winHeight  . . . . . . . . . . .	DWord	 00000345 _DATA	
+winRect  . . . . . . . . . . . .	RECT	 0000027D _DATA	
+winWidth . . . . . . . . . . . .	DWord	 00000341 _DATA	
 wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 
