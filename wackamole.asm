@@ -151,6 +151,17 @@ howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 moleHillImage BYTE "assets/moleHill.bmp", 0
 pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
+whackSoundFilename BYTE "assets/Whack.wav", 0
+whackSoundBuffer BYTE 131072 DUP(?)
+whackSoundBytes DWORD 0
+whackFormat HitWaveFormat <>
+pwhackSamples DWORD 0
+whackAudioBytes DWORD 0
+whackParseOK DWORD 0
+whackVoices DWORD 4 DUP(0)
+whackVoicesCreated DWORD 0
+whackVoiceResult DWORD 80004005h
+whackPlayResult DWORD 0
 hpressedPlayButtonImage DWORD ?
 hmoleHillImage DWORD ?
 moleHillTitleImageX DWORD ?
@@ -306,6 +317,12 @@ mov hitSoundBytes, eax
 .IF hitParseOK != 0 && pMasterVoice != 0
     INVOKE CreateSoundVoices,ADDR hitFormat,ADDR hitVoices,LENGTHOF hitVoices,ADDR hitVoicesCreated
     mov hitVoiceResult, eax
+.ENDIF
+INVOKE LoadWavFile,ADDR whackSoundFilename, ADDR whackSoundBuffer,SIZEOF whackSoundBuffer
+mov whackSoundBytes, eax
+.IF whackSoundBytes != 0
+    INVOKE ParseWavSound,ADDR whackSoundBuffer, whackSoundBytes, ADDR whackFormat, ADDR pWhackSamples, ADDR WhackAudioBytes
+    mov whackParseOK, eax
 .ENDIF
 call Randomize
 INVOKE GetModuleHandle, NULL
