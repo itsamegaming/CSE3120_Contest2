@@ -156,7 +156,7 @@ pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 whackSoundFilename BYTE "assets/Whack.wav", 0
 howtoPlayButtonPressedImage BYTE "assets/howToPlayButtonPressed"
-hhowtoPlayButtonPressedImage DWORD
+hhowtoPlayButtonPressedImage DWORD ?
 whackSoundBuffer BYTE 131072 DUP(?)
 whackSoundBytes DWORD 0
 whackFormat HitWaveFormat <>
@@ -477,6 +477,25 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov playButtonPressed, 1
                 INVOKE InvalidateRect, hWnd, NULL, FALSE
                 INVOKE SetTimer, hWnd, TIMER_START_GAME, 100, NULL
+            .ENDIF
+            .ENDIF
+        .ENDIF
+    .ENDIF
+    .ENDIF
+    .IF showHowtoplayButton != 0
+    movsx eax, WORD PTR lParam
+    movsx edx, WORD PTR lParam[2]
+    .IF eax >= howtoplayButtonX && edx >= howtoplayButtonY
+        mov ecx, howtoplaybuttonX
+        add ecx, howtoplayButtonWidth
+        .IF eax < ecx
+            mov ecx, howtoplayButtonY
+            add ecx, howtoplayButtonHeight
+            .IF edx < ecx
+            .IF howtoplayButtonPressed == 0
+                mov howtoplayButtonPressed, 1
+                INVOKE InvalidateRect, hWnd, NULL, FALSE
+                INVOKE SetTimer, hWnd, TIMER_HOWTOPLAY_MENU, 100, NULL
             .ENDIF
             .ENDIF
         .ENDIF
