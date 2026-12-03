@@ -1,0 +1,1340 @@
+
+.386
+.model flat,stdcall
+.stack 4096
+ExitProcess proto,dwExitCode:dword
+INCLUDE Irvine32.inc
+INCLUDE GraphWin.inc
+INCLUDELIB User32.lib
+INCLUDELIB Gdi32.lib
+INCLUDELIB Msimg32.lib
+INCLUDELIB Xaudio2.lib
+INCLUDELIB Ole32.lib
+LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
+GetClientRect PROTO :DWORD, :PTR RECT
+CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+SetWindowTextA PROTO :DWORD, :PTR BYTE
+SetTimer PROTO :DWORD, :DWORD, :DWORD, :DWORD
+KillTimer PROTO :DWORD, :DWORD
+SetCursor PROTO STDCALL :DWORD
+SetWindowPos PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+BeginPaint         PROTO :DWORD, :DWORD
+EndPaint           PROTO :DWORD, :DWORD
+CreateCompatibleDC PROTO :DWORD
+SelectObject       PROTO :DWORD, :DWORD
+DeleteDC           PROTO :DWORD
+BitBlt             PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+SetBkMode          PROTO :DWORD, :DWORD
+DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
+AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
+TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DeleteObject PROTO :DWORD
+GetWindowLongA PROTO :DWORD, :DWORD
+SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
+DestroyWindow PROTO :DWORD
+CoInitializeEx PROTO :DWORD, :DWORD
+XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
+ParseHitSound PROTO
+CreateHitVoices PROTO
+IMAGE_CURSOR EQU 2
+RandomPicture PROTO, holeNumber:DWORD
+GamePaint STRUCT
+    paintDC     DWORD ?
+    eraseFlag   DWORD ?
+    paintArea   RECT <>
+    restoreFlag DWORD ?
+    updateFlag  DWORD ?
+    reserved    BYTE 32 DUP(?)
+GamePaint ENDS
+ScaleValue MACRO destination, original
+    mov eax, original
+    mul scaleNum
+    div scaleDen
+    mov destination, eax
+ENDM
+HitWaveFormat STRUCT 1
+    formatTag       WORD 0
+    channels        WORD 0
+    samplesPerSec   DWORD 0
+    avgBytesPerSec  DWORD 0
+    blockAlign      WORD 0
+    bitsPerSample   WORD 0
+    extraSize       WORD 0
+HitWaveFormat ENDS
+.data
+hitFormat     HitWaveFormat <>
+pHitSamples   DWORD 0
+hitAudioBytes DWORD 0
+hitParseOK    DWORD 0
+hitSoundBuffer BYTE 131072 DUP(?)
+hitSoundFile   DWORD ?
+hitSoundBytes  DWORD 0
+COINIT_MULTITHREADED      EQU 0
+XAUDIO2_DEFAULT_PROCESSOR EQU 1 
+pXAudio2 DWORD 0
+audioInitResult DWORD ?
+molecenterX DWORD ?
+molecenterY DWORD ?
+GWL_STYLE       EQU -16
+WS_THICKFRAME   EQU 00040000h
+WS_MAXIMIZEBOX  EQU 00010000h
+WM_SIZE EQU 0005h
+SIZE_MINIMIZED EQU 1
+savedWindowStyle DWORD ?
+scoreRect RECT <600, 30, 780, 80>
+scoreDrawFormat BYTE "Score: %u",0
+scoreDrawText   BYTE 32 DUP(0)
+showScore       DWORD 0
+timerRect RECT <600, 90, 900, 140>
+timerDrawFormat BYTE "Timer: %u", 0
+timerDrawText   BYTE 32 DUP(0)
+showTimer       DWORD 0
+highScoreRect RECT <600, 90, 900, 140>
+highScoreDrawFormat BYTE "High Score: %u", 0
+highScoreDrawText   BYTE 32 DUP(0)
+showHighScore       DWORD 0
+showTitle DWORD 0
+titleX DWORD ?
+titleY DWORD ?
+titleWidth DWORD ?
+titleHeight DWORD ?
+WM_PAINT EQU 000Fh
+backgroundWidth  DWORD 0
+backgroundHeight DWORD 0
+FR_PRIVATE EQU 0010h
+WS_CLIPCHILDREN EQU 02000000h
+WS_CLIPSIBLINGS EQU 04000000h
+BS_PUSHBUTTON equ 0h
+WM_TIMER EQU 0113h
+SW_HIDE EQU 0
+SW_SHOW EQU 5
+WM_COMMAND EQU 0111h       
+STN_CLICKED EQU 0
+SS_NOTIFY EQU 0100h
+WM_SETFONT EQU 0030h
+WM_SETCURSOR EQU 0020h
+tempPlayButtonText BYTE "PLAY", 0
+buttonClass BYTE "Button", 0
+htempPlayButton DWORD ?
+ID_PLAY EQU 100
+silaghiImage BYTE "assets/2022_Silaghi_R1_L3362_smalls_bmp3.bmp", 0
+evilSilaghiImage BYTE "assets/evilSilaghi.bmp", 0
+goodSilaghiImage BYTE "assets/goodSilaghi.bmp",0
+backgroundImage BYTE "assets/background.bmp",0
+gameFont BYTE "assets/Pixelfont-Regular.ttf", 0
+titleImage BYTE "assets/title.bmp", 0
+playButtonImage BYTE "assets/playButton.bmp", 0
+howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
+moleHillImage BYTE "assets/moleHill.bmp", 0
+pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
+hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
+hpressedPlayButtonImage DWORD ?
+hmoleHillImage DWORD ?
+moleHillTitleImageX DWORD ?
+moleHillTitleImageY DWORD ?
+moleHillImageWidth DWORD ?
+moleHillImageHeight DWORD ?
+showTitlemoleHillImage BYTE 0
+showGamemoleHillImage BYTE 0
+playButtonX DWORD ?
+playButtonY DWORD ?
+playButtonWidth DWORD ?
+playButtonHeight DWORD ?
+hplayButton DWORD ?
+showPlayButton BYTE 0
+howtoplayButtonX DWORD ?
+howtoplayButtonY DWORD ?
+howtoplayButtonWidth DWORD ?
+howtoplayButtonHeight DWORD ?
+hhowtoplayButton DWORD ?
+showhowtoPlayButton BYTE 0
+fontName BYTE "Pixelfont", 0
+hbackgroundImage DWORD ?
+hammer BYTE "assets/hammer_left_face.cur", 0
+hhamer DWORD ?
+staticClass BYTE "STATIC",0
+hBitmap DWORD ?
+WindowName  BYTE "Whack A Silaghi",0
+className   BYTE "ASMWin",0
+MainWin WNDCLASS <NULL,WinProc,NULL,NULL,NULL,NULL,NULL, \
+	COLOR_WINDOW,NULL,className>
+msg	      MSGStruct <>
+winRect   RECT <>
+hMainWnd  DWORD ?
+hInstance DWORD ?
+IMAGE_BITMAP   EQU 0
+LR_LOADFROMFILE EQU 0010h
+WS_CHILD EQU 40000000h
+STM_SETIMAGE EQU 0172h
+SS_BITMAP EQU 0Eh
+hHole1 DWORD ?
+hHole2 DWORD ?
+hHole3 DWORD ?
+hHole4 DWORD ?
+hHole5 DWORD ?
+hHole6 DWORD ?
+hHole7 DWORD ?
+hHole8 DWORD ?
+hHole9 DWORD ?
+TIMER_HOLE1RETURN EQU 1
+TIMER_HOLE2RETURN EQU 2
+TIMER_HOLE3RETURN EQU 3
+TIMER_HOLE4RETURN EQU 4
+TIMER_HOLE5RETURN EQU 5
+TIMER_HOLE6RETURN EQU 6
+TIMER_HOLE7RETURN EQU 7
+TIMER_HOLE8RETURN EQU 8
+TIMER_HOLE9RETURN EQU 9
+TIMER_HOLE1LEAVE EQU 11
+TIMER_HOLE2LEAVE EQU 12
+TIMER_HOLE3LEAVE EQU 13
+TIMER_HOLE4LEAVE EQU 14
+TIMER_HOLE5LEAVE EQU 15
+TIMER_HOLE6LEAVE EQU 16
+TIMER_HOLE7LEAVE EQU 17
+TIMER_HOLE8LEAVE EQU 18
+TIMER_HOLE9LEAVE EQU 19
+TIMER_GAME EQU 10
+TIMER_GAME_COUNT DWORD 5
+playButtonPressed BYTE 0
+TIMER_START_GAME EQU 20
+hTIMER_GAME_COUNT DWORD ?
+TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
+hTIMER_GAME_MESSAGE DWORD ?
+TIMER_GAME_COUNT_TEXT BYTE 12 DUP(?)
+TYPE_NORMAL EQU 0
+TYPE_EVIL   EQU 1
+TYPE_GOOD   EQU 2
+hole1Type DWORD TYPE_NORMAL
+hole2Type DWORD TYPE_NORMAL
+hole3Type DWORD TYPE_NORMAL
+hole4Type DWORD TYPE_NORMAL
+hole5Type DWORD TYPE_NORMAL
+hole6Type DWORD TYPE_NORMAL
+hole7Type DWORD TYPE_NORMAL
+hole8Type DWORD TYPE_NORMAL
+hole9Type DWORD TYPE_NORMAL
+hGoodSilaghi DWORD ?
+hBadSilaghi DWORD ?
+hNormalSilaghi DWORD ?
+hTitleImage DWORD ?
+scoreText BYTE 12 DUP(?)
+score DWORD 0
+scoreFormat BYTE "%u",0
+hscore DWORD ?
+scoreMessage BYTE "Score: ",0
+hScoreMessage DWORD ?
+rc RECT <>
+winWidth  DWORD ?
+winHeight DWORD ?
+hFont    DWORD ?
+tempGameTitle BYTE "Whack A Silaghi",0
+htempGameTitle DWORD ?
+highScoreMessage BYTE "High Score: ",0
+highScore DWORD 0
+highScoreText BYTE 12 DUP(?)
+hhighScore DWORD ?
+hhighScoreMessage DWORD ?
+highScoreX DWORD ?
+highScoreY DWORD ?
+highScoreWidth DWORD ?
+highScoreHeight DWORD ?
+scaleNum DWORD ?
+scaleDen DWORD ?
+scaledFontSize DWORD ?
+holeSize   DWORD ?
+holeGapX   DWORD ?
+holeGapY   DWORD ?
+gameRunning DWORD 0
+pMasterVoice DWORD 0
+masterVoiceResult DWORD ?
+HIT_VOICE_COUNT EQU 8
+hitVoices DWORD HIT_VOICE_COUNT DUP(0)
+hitVoicesCreated DWORD 0
+hitVoiceResult DWORD 80004005h
+.code 
+main proc
+INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
+mov audioInitResult, eax
+.IF SDWORD PTR audioInitResult >= 0
+    INVOKE XAudio2Create, ADDR pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR
+    mov audioInitResult, eax
+.ENDIF
+.IF audioInitResult == 0 && pXAudio2 != 0
+    mov ecx, pXAudio2
+    mov eax, [ecx]          
+    push 6                  
+    push 0                  
+    push 0                  
+    push 0                  
+    push 0               
+    push 0                  
+    push OFFSET pMasterVoice
+    push ecx               
+    call DWORD PTR [eax + 28]
+    mov masterVoiceResult, eax
+.ENDIF
+mov hitSoundBytes, 0
+mov edx, OFFSET hitSoundEffect
+    call OpenInputFile
+    cmp eax, -1
+    je loadSoundFinished
+    mov hitSoundFile, eax
+    mov edx, OFFSET hitSoundBuffer
+    mov ecx, SIZEOF hitSoundBuffer
+    call ReadFromFile
+    jc closeSoundFile
+    test eax, eax
+    jz closeSoundFile
+    cmp eax, SIZEOF hitSoundBuffer
+    jae closeSoundFile
+    mov hitSoundBytes, eax
+closeSoundFile:
+    mov eax, hitSoundFile
+    call CloseFile
+loadSoundFinished:
+    mov eax, hitSoundBytes
+.IF eax != 0
+    call ParseHitSound
+    mov hitParseOK, eax
+.ENDIF
+.IF hitParseOK != 0 && pMasterVoice != 0
+    call CreateHitVoices
+    mov hitVoiceResult, eax
+.ENDIF
+call Randomize
+INVOKE GetModuleHandle, NULL
+mov hInstance, eax
+mov MainWin.hInstance, eax
+INVOKE LoadIcon, NULL, IDI_APPLICATION
+mov MainWin.hIcon, eax
+INVOKE LoadCursor, NULL, IDC_ARROW
+mov MainWin.hCursor, eax
+INVOKE RegisterClass, ADDR MainWin
+.IF eax == 0
+jmp Exit_Program
+.ENDIF
+INVOKE CreateWindowEx, 0, ADDR className,
+	  ADDR WindowName,MAIN_WINDOW_STYLE OR WS_CLIPCHILDREN,
+	  CW_USEDEFAULT,CW_USEDEFAULT,CW_USEDEFAULT,
+	  CW_USEDEFAULT,NULL,NULL,hInstance,NULL
+mov hMainWnd,eax
+INVOKE LOADImageA, NULL, ADDR hammer, IMAGE_CURSOR, 0,0, LR_LOADFROMFILE
+mov hhamer, eax
+INVOKE LoadImageA, NULL, ADDR backgroundImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hbackgroundImage, eax
+INVOKE LoadImageA, NULL, ADDR titleImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hTitleImage, eax
+INVOKE LoadImageA, NULL, ADDR playButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hplayButton, eax
+INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hhowtoplayButton, eax
+INVOKE LoadImageA, NULL, ADDR moleHillImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hmoleHillimage, eax
+INVOKE LoadImageA, NULL, ADDR pressedPlayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hpressedPlayButtonImage, eax
+INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
+INVOKE GetClientRect, hMainWnd, ADDR rc
+mov eax, rc.right
+imul eax, 1080
+mov edx, rc.bottom
+imul edx, 1920
+.IF eax <= edx
+    mov eax, rc.right
+    mov scaleNum, eax
+    mov scaleDen, 1920
+.ELSE
+    mov eax, rc.bottom
+    mov scaleNum, eax
+    mov scaleDen, 1080
+.ENDIF
+ScaleValue scaledFontSize, 80
+.IF scaledFontSize == 0
+    mov scaledFontSize, 1
+.ENDIF
+mov eax, scaledFontSize
+neg eax
+INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+mov hFont, eax
+Call CreateStartMenu
+Message_Loop:
+	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
+	.IF eax == 0
+	  jmp Exit_Program
+	.ENDIF
+	INVOKE DispatchMessage, ADDR msg
+    jmp Message_Loop
+Exit_Program:
+INVOKE ExitProcess,0
+main endp
+WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+    LOCAL ps:GamePaint
+    LOCAL memoryDC:DWORD
+    LOCAL oldBitmap:DWORD
+    LOCAL oldFont:DWORD
+    .IF uMsg == WM_CLOSE
+        INVOKE PostQuitMessage, 0
+        xor eax, eax
+    .ELSEIF uMsg == WM_SIZE
+        .IF wParam != 1      
+            INVOKE GetClientRect, hWnd, ADDR rc
+            .IF rc.right != 0 && rc.bottom != 0
+                mov eax, rc.right
+                imul eax, 1080
+                mov edx, rc.bottom
+                imul edx, 1920
+                .IF eax <= edx
+                    mov eax, rc.right
+                    mov scaleNum, eax
+                    mov scaleDen, 1920
+                .ELSE
+                    mov eax, rc.bottom
+                    mov scaleNum, eax
+                    mov scaleDen, 1080
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, NULL, TRUE
+                .IF hFont != 0
+                    INVOKE DeleteObject, hFont
+                    mov hFont, 0
+                .ENDIF
+                ScaleValue scaledFontSize, 80
+                .IF scaledFontSize == 0
+                    mov scaledFontSize, 1
+                .ENDIF
+                mov eax, scaledFontSize
+                neg eax
+                INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+                mov hFont, eax
+            .ENDIF
+        .ENDIF
+    xor eax, eax
+    ret
+    .ELSEIF uMsg == WM_LBUTTONDOWN
+    .IF showPlayButton != 0
+    movsx eax, WORD PTR lParam
+    movsx edx, WORD PTR lParam[2]
+    .IF eax >= playButtonX && edx >= playButtonY
+        mov ecx, playButtonX
+        add ecx, playButtonWidth
+        .IF eax < ecx
+            mov ecx, playButtonY
+            add ecx, playButtonHeight
+            .IF edx < ecx
+            .IF playButtonPressed == 0
+                mov playButtonPressed, 1
+                INVOKE InvalidateRect, hWnd, NULL, FALSE
+                INVOKE SetTimer, hWnd, TIMER_START_GAME, 100, NULL
+            .ENDIF
+            .ENDIF
+        .ENDIF
+    .ENDIF
+    .ENDIF
+    xor eax, eax
+    ret
+    .ELSEIF uMsg == WM_PAINT
+        INVOKE BeginPaint, hWnd, ADDR ps
+        .IF hbackgroundImage != 0
+            INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE GetClientRect, hWnd, ADDR rc
+                mov eax, rc.right
+                mov backgroundWidth, eax
+                mov eax, rc.bottom
+                mov backgroundHeight, eax
+                INVOKE SelectObject, memoryDC, hbackgroundImage
+                mov oldBitmap, eax
+               INVOKE StretchBlt, ps.paintDC, 0, 0, backgroundWidth, backgroundHeight, memoryDC, 0, 0, 1920, 1080, 00CC0020h
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+        .ENDIF
+    .ENDIF
+
+    .IF showScore != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR scoreRect
+        ScaleValue scoreRect.top, 30
+        ScaleValue scoreRect.bottom, 110
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+        INVOKE SetBkMode, ps.paintDC, 1
+        mov eax, score
+        INVOKE wsprintfA, ADDR scoreDrawText, ADDR scoreDrawFormat, eax
+        INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
+        ADDR scoreRect, 0021h
+        INVOKE SelectObject, ps.paintDC, oldFont
+    .ENDIF
+    .IF showTimer != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR timerRect
+        ScaleValue timerRect.top, 130
+        mov eax, timerRect.bottom
+        sub eax, timerRect.top
+        mov timerRect.top, eax
+        ScaleValue timerRect.bottom, 80
+        mov eax, timerRect.top
+        add eax, timerRect.bottom
+        mov timerRect.bottom, eax
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+        INVOKE SetBkMode, ps.paintDC, 1
+        mov eax, TIMER_GAME_COUNT
+        INVOKE wsprintfA, ADDR timerDrawText, ADDR timerDrawFormat, eax
+        INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
+        ADDR timerRect, 0021h
+        INVOKE SelectObject, ps.paintDC, oldFont  
+    .ENDIF
+    .IF showHighScore != 0 && hFont != 0
+        INVOKE GetClientRect, hWnd, ADDR highScoreRect
+        ScaleValue highScoreRect.top, 580
+        ScaleValue highScoreRect.bottom, 640
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+        INVOKE SetBkMode, ps.paintDC, 1
+        mov eax, highScore
+        INVOKE wsprintfA, ADDR highScoreDrawText, ADDR highScoreDrawFormat, eax
+        INVOKE DrawTextA, ps.paintDC, ADDR highScoreDrawText, -1,
+        ADDR highScoreRect, 0021h
+        INVOKE SelectObject, ps.paintDC, oldFont  
+    .ENDIF
+    .IF showTitleMoleHillImage != 0 && hmoleHillImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, hmoleHillImage
+                mov oldBitmap, eax
+                ScaleValue moleHilltitleImageY, 650
+                ScaleValue moleHilltitleImageX, 300
+                ScaleValue moleHillImageWidth, 280
+                ScaleValue moleHillImageHeight, 190
+                INVOKE TransparentBlt, ps.paintDC, moleHilltitleImageX, moleHilltitleImageY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
+            .ENDIF
+     .ENDIF
+     .IF showGameMoleHillImage != 0 && hmoleHillImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, hmoleHillImage
+                mov oldBitmap, eax
+                ScaleValue moleHillImageWidth, 190
+                ScaleValue moleHillImageHeight, 100
+                INVOKE GetClientRect, hMainWnd, ADDR rc
+                mov eax, rc.right
+                sub eax, holeSize
+                shr eax, 1
+                mov molecenterX, eax
+                mov eax, rc.bottom
+                sub eax, holeSize
+                shr eax, 1
+                add eax, 20
+                mov molecenterY, eax
+                INVOKE TransparentBlt, ps.paintDC, moleCenterX, moleCenterY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                sub ebx, holeGapY
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                sub eax, holeGapX
+                sub ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                add eax, holegapx
+                sub ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                sub eax, holegapx
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add eax, holegapx
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                sub eax, holegapx
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add eax, holegapx
+                add ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
+            .ENDIF
+     .ENDIF
+     .IF showTitle != 0 && hTitleImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, htitleImage
+                mov oldBitmap, eax
+                ScaleValue titleY, 50
+                ScaleValue titleWidth, 880
+                ScaleValue titleHeight, 490
+                INVOKE GetClientRect, hWnd, ADDR rc
+                mov eax, rc.right
+                sub eax, titleWidth
+                shr eax, 1
+                mov titleX, eax
+                INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 880, 490, 00000000h
+            .ENDIF
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+            .IF showPlayButton != 0 && hPlayButton != 0
+                INVOKE CreateCompatibleDC, ps.paintDC
+                mov memoryDC, eax
+                .IF memoryDC != 0
+                    INVOKE SelectObject, memoryDC, hplayButton
+                    .IF playButtonPressed != 0
+                        INVOKE SelectObject, memoryDC, hpressedPlayButtonImage
+                    .ELSE
+                        INVOKE SelectObject, memoryDC, hplayButton
+                    .ENDIF
+                    mov oldBitmap, eax
+                    ScaleValue playButtonY, 660
+                    ScaleValue playButtonWidth, 270
+                    ScaleValue playButtonHeight, 110
+                    INVOKE GetClientRect, hWnd, ADDR rc
+                    mov eax, rc.right
+                    sub eax, playButtonWidth
+                    shr eax, 1
+                    mov playButtonX, eax
+                    INVOKE TransparentBlt, ps.paintDC, playButtonX, playButtonY, playButtonWidth, playButtonHeight,memoryDC, 0, 0, 270, 110, 00000000h
+                    INVOKE SelectObject, memoryDC, oldBitmap
+                    INVOKE DeleteDC, memoryDC
+                .ENDIF
+            .ENDIF
+            .IF showhowtoPlayButton != 0 && hhowtoPlayButton != 0
+                INVOKE CreateCompatibleDC, ps.paintDC
+                mov memoryDC, eax
+                .IF memoryDC != 0
+                    INVOKE SelectObject, memoryDC, hhowtoplayButton
+                    mov oldBitmap, eax
+                    ScaleValue howtoplayButtonY, 810
+                    ScaleValue howtoplayButtonWidth, 450
+                    ScaleValue howtoplayButtonHeight, 110
+                    INVOKE GetClientRect, hWnd, ADDR rc
+                    mov eax, rc.right
+                    sub eax, howtoplayButtonWidth
+                    shr eax, 1
+                    mov howtoplayButtonX, eax
+                    INVOKE TransparentBlt, ps.paintDC, howtoplayButtonX, howtoplayButtonY, howtoplayButtonWidth, howtoplayButtonHeight,memoryDC, 0, 0, 450, 110, 00000000h
+                    INVOKE SelectObject, memoryDC, oldBitmap
+                    INVOKE DeleteDC, memoryDC
+                .ENDIF
+            .ENDIF
+        .ENDIF
+        INVOKE EndPaint, hWnd, ADDR ps
+        xor eax, eax
+        ret
+    .ELSEIF uMsg == WM_SETCURSOR
+        mov eax, lParam
+        and eax, 0FFFFH
+            .IF hhamer != 0
+                INVOKE SetCursor, hhamer
+                mov eax, TRUE
+                ret
+            .ENDIF
+    .ELSEIF uMsg == WM_COMMAND
+        mov eax, wParam
+        shr eax, 16
+        .IF ax == STN_CLICKED
+            mov eax, wParam
+            and eax, 0FFFFh 
+            .IF eax == ID_PLAY
+                INVOKE ShowWindow, htempPlayButton, SW_HIDE
+                INVOKE ShowWindow, htempGameTitle, SW_HIDE
+                call createGame
+                call startGame
+            .ELSEIF eax == 1
+                .IF hole1Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole1Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole1, SW_HIDE
+                INVOKE RandomPicture, 1
+                INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, 3000, NULL
+            .ELSEIF eax == 2
+                .IF hole2Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole2Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole2, SW_HIDE
+                INVOKE RandomPicture, 2
+                INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, 3000, NULL
+            .ELSEIF eax == 3
+                .IF hole3Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole3Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole3, SW_HIDE
+                INVOKE RandomPicture, 3
+                INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, 3000, NULL
+            .ELSEIF eax == 4
+                .IF hole4Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole4Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole4, SW_HIDE
+                INVOKE RandomPicture, 4
+                INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, 3000, NULL
+            .ELSEIF eax == 5
+                .IF hole5Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole5Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole5, SW_HIDE
+                INVOKE RandomPicture, 5
+                INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, 3000, NULL
+            .ELSEIF eax == 6
+                .IF hole6Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole6Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+               INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole6, SW_HIDE
+                INVOKE RandomPicture, 6
+                INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, 3000, NULL
+            .ELSEIF eax == 7
+                .IF hole7Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole7Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole7, SW_HIDE
+                INVOKE RandomPicture, 7
+                INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, 3000, NULL
+            .ELSEIF eax == 8
+                .IF hole8Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole8Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole8, SW_HIDE
+                INVOKE RandomPicture, 8
+                INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, 3000, NULL
+            .ELSEIF eax == 9
+                .IF hole9Type == TYPE_EVIL
+                    .IF score > 0
+                        dec score
+                    .ENDIF
+                .ELSEIF hole9Type == TYPE_GOOD
+                    add score, 10
+                .ELSE
+                    inc score
+                .ENDIF
+                INVOKE InvalidateRect, hWnd, ADDR scoreRect, FALSE
+                INVOKE ShowWindow, hHole9, SW_HIDE
+                INVOKE RandomPicture, 9
+                INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
+                INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, 3000, NULL
+            .ENDIF
+            xor eax, eax
+        .ENDIF
+    .ELSEIF uMsg == WM_TIMER
+        .IF wParam == TIMER_START_GAME
+            INVOKE KillTimer, hWnd, TIMER_START_GAME
+            mov playButtonPressed, 0
+            call CreateGame
+            call StartGame
+        .ENDIF
+        .IF gameRunning == 0
+            xor eax, eax
+            ret
+        .ENDIF
+        .IF wParam == TIMER_HOLE1RETURN
+            INVOKE ShowWindow, hHole1, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE1LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE2RETURN
+            INVOKE ShowWindow, hHole2, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE2RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE2LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE3RETURN
+            INVOKE ShowWindow, hHole3, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE3RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE3LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE4RETURN
+            INVOKE ShowWindow, hHole4, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE4RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE4LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE5RETURN
+            INVOKE ShowWindow, hHole5, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE5RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE5LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE6RETURN
+            INVOKE ShowWindow, hHole6, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE6RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE6LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE7RETURN
+            INVOKE ShowWindow, hHole7, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE7RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE7LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE8RETURN
+            INVOKE ShowWindow, hHole8, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE8RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE8LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE9RETURN
+            INVOKE ShowWindow, hHole9, SW_SHOW
+            INVOKE KillTimer, hWnd, TIMER_HOLE9RETURN
+            INVOKE SetTimer, hWnd, TIMER_HOLE9LEAVE, 1000, NULL
+        .ELSEIF wParam == TIMER_HOLE1LEAVE
+            INVOKE ShowWindow, hHole1, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE1LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 1
+            INVOKE SetTimer, hWnd, TIMER_HOLE1RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE2LEAVE
+            INVOKE ShowWindow, hHole2, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE2LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 2
+            INVOKE SetTimer, hWnd, TIMER_HOLE2RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE3LEAVE
+            INVOKE ShowWindow, hHole3, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE3LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 3
+            INVOKE SetTimer, hWnd, TIMER_HOLE3RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE4LEAVE
+            INVOKE ShowWindow, hHole4, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE4LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 4
+            INVOKE SetTimer, hWnd, TIMER_HOLE4RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE5LEAVE
+            INVOKE ShowWindow, hHole5, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE5LEAVE
+            Call RandomTimer
+            INVOKE RandomPicture, 5
+            INVOKE SetTimer, hWnd, TIMER_HOLE5RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE6LEAVE
+            INVOKE ShowWindow, hHole6, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE6LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 6
+            INVOKE SetTimer, hWnd, TIMER_HOLE6RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE7LEAVE
+            INVOKE ShowWindow, hHole7, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE7LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 7
+            INVOKE SetTimer, hWnd, TIMER_HOLE7RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE8LEAVE
+            INVOKE ShowWindow, hHole8, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE8LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 8
+            INVOKE SetTimer, hWnd, TIMER_HOLE8RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_HOLE9LEAVE
+            INVOKE ShowWindow, hHole9, SW_HIDE
+            INVOKE KillTimer, hWnd, TIMER_HOLE9LEAVE
+            call RandomTimer
+            INVOKE RandomPicture, 9
+            INVOKE SetTimer, hWnd, TIMER_HOLE9RETURN, eax, NULL
+        .ELSEIF wParam == TIMER_GAME
+            dec TIMER_GAME_COUNT
+            INVOKE InvalidateRect, hWnd, ADDR timerRect, FALSE
+            .IF TIMER_GAME_COUNT <= 0
+                Call EndGame
+                Call CreateStartMenu
+            .ENDIF
+        .ENDIF
+    xor eax, eax
+    .ELSE
+        INVOKE DefWindowProc, hWnd, uMsg, wParam, lParam
+    .ENDIF
+    ret
+WinProc ENDP
+RandomPicture PROC, holeNumber:DWORD 
+    push EAX
+    mov eax, 10
+    call RandomRange
+    inc eax
+    .IF eax <= 6
+        .IF holeNumber == 1
+            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole1Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 2
+            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole2Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 3
+            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole3Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 4
+            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole4Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 5
+            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole5Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 6
+            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole6Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 7
+            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole7Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 8
+            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole8Type, TYPE_NORMAL
+        .ELSEIF holeNumber == 9
+            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+            mov hole9Type, TYPE_NORMAL
+        .ENDIF
+    .ELSEIF eax <= 9 && eax > 6
+        .IF holeNumber == 1
+            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole1Type, TYPE_EVIL
+        .ELSEIF holeNumber == 2
+            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole2Type, TYPE_EVIL
+        .ELSEIF holeNumber == 3
+            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole3Type, TYPE_EVIL
+        .ELSEIF holeNumber == 4
+            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole4Type, TYPE_EVIL
+        .ELSEIF holeNumber == 5
+            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole5Type, TYPE_EVIL
+        .ELSEIF holeNumber == 6
+            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole6Type, TYPE_EVIL
+        .ELSEIF holeNumber == 7
+            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole7Type, TYPE_EVIL
+        .ELSEIF holeNumber == 8
+            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole8Type, TYPE_EVIL
+        .ELSEIF holeNumber == 9
+            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hBadSilaghi
+            mov hole9Type, TYPE_EVIL
+        .ENDIF
+    .ELSEIF eax == 10
+        .IF holeNumber == 1
+            INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole1Type, TYPE_GOOD
+        .ELSEIF holeNumber == 2
+            INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole2Type, TYPE_GOOD
+        .ELSEIF holeNumber == 3
+            INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole3Type, TYPE_GOOD
+        .ELSEIF holeNumber == 4
+            INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole4Type, TYPE_GOOD
+        .ELSEIF holeNumber == 5
+            INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole5Type, TYPE_GOOD
+        .ELSEIF holeNumber == 6
+            INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole6Type, TYPE_GOOD
+        .ELSEIF holeNumber == 7
+            INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole7Type, TYPE_GOOD
+        .ELSEIF holeNumber == 8
+            INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole8Type, TYPE_GOOD
+        .ELSEIF holeNumber == 9
+            INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hGoodSilaghi
+            mov hole9Type, TYPE_GOOD
+        .ENDIF
+    .ENDIF
+pop EAX
+ret
+RandomPicture ENDP
+RandomTimer PROC
+    mov eax, 3000
+    sub eax, 500
+    inc eax
+    call RandomRange
+    add eax, 500
+    ret
+RandomTimer ENDP
+StartGame PROC
+    mov showScore, 1
+    mov showTimer, 1
+    mov showGameMoleHillImage, 1
+    mov gamerunning, 1
+    mov showPlayButton, 0
+    mov showHighScore, 0
+    mov showTitle, 0
+    mov showhowtoPlayButton, 0
+    mov showTitleMoleHillImage, 0
+    INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+    INVOKE ShowWindow, htempPlayButton, SW_HIDE
+    INVOKE ShowWindow, htempGameTitle, SW_HIDE
+    INVOKE ShowWindow, hhighScore, SW_HIDE
+    INVOKE ShowWindow, hhighScoreMessage, SW_HIDE
+    INVOKE ShowWindow, hHole1, SW_HIDE
+    INVOKE ShowWindow, hHole2, SW_HIDE
+    INVOKE ShowWindow, hHole3, SW_HIDE
+    INVOKE ShowWindow, hHole4, SW_HIDE
+    INVOKE ShowWindow, hHole5, SW_HIDE
+    INVOKE ShowWindow, hHole6, SW_HIDE
+    INVOKE ShowWindow, hHole7, SW_HIDE
+    INVOKE ShowWindow, hHole8, SW_HIDE
+    INVOKE ShowWindow, hHole9, SW_HIDE
+    mov hole1Type, TYPE_NORMAL
+    mov hole2Type, TYPE_NORMAL
+    mov hole3Type, TYPE_NORMAL
+    mov hole4Type, TYPE_NORMAL
+    mov hole5Type, TYPE_NORMAL
+    mov hole6Type, TYPE_NORMAL
+    mov hole7Type, TYPE_NORMAL
+    mov hole8Type, TYPE_NORMAL
+    mov hole9Type, TYPE_NORMAL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE1RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE2RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE3RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE4RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE5RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE6RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE7RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE8RETURN, eax, NULL
+    call RandomTimer
+    INVOKE SetTimer, hMainWnd, TIMER_HOLE9RETURN, eax, NULL
+    INVOKE SetTimer, hMainWnd, TIMER_GAME, 1000, NULL
+    ret
+StartGame ENDP
+CreateGame PROC uses eax 
+INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
+mov savedWindowStyle, eax 
+and eax, NOT (WS_THICKFRAME OR WS_MAXIMIZEBOX)
+INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, eax
+INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
+ScaleValue holeSize, 150
+ScaleValue holeGapX, 225
+ScaleValue holeGapY, 300
+.IF holeSize == 0
+    mov holeSize, 1
+.ENDIF
+INVOKE GetClientRect, hMainWnd, ADDR rc
+mov ecx, holeSize
+shr ecx, 1
+mov eax, rc.right
+shr eax, 1
+sub eax, ecx
+mov winWidth, eax
+mov eax, rc.bottom
+shr eax, 1
+sub eax, ecx
+mov winHeight, eax
+INVOKE LoadImageA, NULL, ADDR silaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
+mov hNormalSilaghi, eax
+INVOKE LoadImageA, NULL, ADDR goodSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
+mov hGoodSilaghi, eax
+INVOKE LoadImageA, NULL, ADDR evilSilaghiImage, IMAGE_BITMAP, holeSize, holeSize, LR_LOADFROMFILE
+mov hBadSilaghi, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 5, hInstance, NULL
+mov hHole5, eax
+mov eax, holeGapY
+sub winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 2, hInstance, NULL
+mov hHole2, eax
+mov eax, holeGapX
+sub winWidth, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 1, hInstance, NULL
+mov hHole1, eax
+mov eax, holeGapY
+add winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 4, hInstance, NULL
+mov hHole4, eax
+mov eax, holeGapY
+add winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 7, hInstance, NULL
+mov hHole7, eax
+mov eax, holeGapX
+add winWidth, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 8, hInstance, NULL
+mov hHole8, eax
+mov eax, holeGapX
+add winWidth, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 9, hInstance, NULL
+mov hHole9, eax
+mov eax, holeGapY 
+sub winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 6, hInstance, NULL
+mov hHole6, eax
+mov eax, holeGapY 
+sub winHeight, eax
+INVOKE CreateWindowEx, 0, ADDR staticClass, NULL, WS_CHILD OR WS_VISIBLE OR SS_BITMAP OR SS_NOTIFY, winWidth, winHeight, holeSize, holeSize, hMainWnd, 3, hInstance, NULL
+mov hHole3, eax
+INVOKE SendMessageA, hHole1, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole2, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole3, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole4, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole5, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole6, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole7, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole8, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE SendMessageA, hHole9, STM_SETIMAGE, IMAGE_BITMAP, hNormalSilaghi
+INVOKE InvalidateRect, hMainWnd, ADDR scoreRect, FALSE
+INVOKE InvalidateRect, hMainWnd, ADDR timerRect, FALSE
+INVOKE ShowWindow, hMainWnd, SW_SHOW
+INVOKE UpdateWindow, hMainWnd
+ret
+CreateGame ENDP
+EndGame PROC
+INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, savedWindowStyle
+INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
+mov showTimer, 0
+mov showScore, 0
+mov showGameMoleHillImage, 0
+mov gamerunning, 0
+INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+.IF hHole1 != 0
+    INVOKE DestroyWindow, hHole1
+    mov hHole1, 0
+.ENDIF
+.IF hHole2 != 0
+    INVOKE DestroyWindow, hHole2
+    mov hHole2, 0
+.ENDIF
+.IF hHole3 != 0
+    INVOKE DestroyWindow, hHole3
+    mov hHole3, 0
+.ENDIF
+.IF hHole4 != 0
+    INVOKE DestroyWindow, hHole4
+    mov hHole4, 0
+.ENDIF
+.IF hHole5 != 0
+    INVOKE DestroyWindow, hHole5
+    mov hHole5, 0
+.ENDIF
+.IF hHole6 != 0
+    INVOKE DestroyWindow, hHole6
+    mov hHole6, 0
+.ENDIF
+.IF hHole7 != 0
+    INVOKE DestroyWindow, hHole7
+    mov hHole7, 0
+.ENDIF
+.IF hHole8 != 0
+    INVOKE DestroyWindow, hHole8
+    mov hHole8, 0
+.ENDIF
+.IF hHole9 != 0
+    INVOKE DestroyWindow, hHole9
+    mov hHole9, 0
+.ENDIF
+INVOKE KillTimer, hMainWnd, TIMER_GAME
+INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE2RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE3RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE4RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE5RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE6RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE7RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE8RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE9RETURN
+INVOKE KillTimer, hMainWnd, TIMER_HOLE1LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE2LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE3LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE4LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE5LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
+INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
+mov eax, score
+.IF eax > highScore
+    mov highScore, eax
+.ENDIF
+mov score, 0
+mov TIMER_GAME_COUNT, 5
+ret
+EndGame ENDP
+CreateStartMenu PROC
+mov showPlayButton, 1
+mov showHighScore, 1
+mov showTitle, 1
+mov showhowtoPlayButton, 1
+mov showTitleMoleHillImage, 1
+INVOKE InvalidateRect, hMainWnd, NULL, FALSE
+INVOKE ShowWindow, hMainWnd, SW_SHOW
+INVOKE UpdateWindow, hMainWnd
+ret
+CreateStartMenu ENDP
+ParseHitSound PROC USES ebx esi edi
+    LOCAL formatFound:DWORD
+    mov formatFound, 0
+    mov pHitSamples, 0
+    mov hitAudioBytes, 0
+    cmp hitSoundBytes, 12
+    jb parseFailed
+    mov esi, OFFSET hitSoundBuffer
+    cmp DWORD PTR [esi], 46464952h
+    jne parseFailed
+    cmp DWORD PTR [esi + 8], 45564157h
+    jne parseFailed
+    mov eax, [esi + 4]
+    add eax, 8
+    jc parseFailed
+    cmp eax, hitSoundBytes
+    ja parseFailed
+    cmp eax, 12
+    mov ebx, esi
+    add ebx, eax
+    add esi, 12
+nextWavChunk:
+    cmp esi, ebx
+    je chunksFinished
+    ja parseFailed
+    mov eax, ebx
+    sub eax, esi
+    cmp eax, 8
+    jb parseFailed
+    mov edx, [esi + 4]
+    lea edi, [esi + 8]
+    mov eax, ebx
+    sub eax, edi
+    cmp edx, eax
+    ja parseFailed
+    .IF DWORD PTR [esi] == 20746D66h
+        cmp edx, 16
+        jb parseFailed
+        mov eax, [edi]
+        mov DWORD PTR hitFormat[0], eax
+        mov eax, [edi + 4]
+        mov DWORD PTR hitFormat[4], eax
+        mov eax, [edi + 8]
+        mov DWORD PTR hitFormat[8], eax
+        mov eax, [edi + 12]
+        mov DWORD PTR hitFormat[12], eax
+        mov hitFormat.extraSize, 0
+        mov formatFound, 1
+     .ELSEIF DWORD PTR [esi] == 61746164h
+        mov pHitSamples, edi
+        mov hitAudioBytes, edx
+    .ENDIF
+    mov eax, edx
+    inc eax
+    jc parseFailed
+    and eax, 0FFFFFFFEh
+    add esi, 8
+    add esi, eax
+    jmp nextWavChunk
+    chunksFinished:
+    cmp formatFound, 1
+    jne parseFailed
+    cmp hitAudioBytes, 0
+    je parseFailed
+    cmp hitFormat.formatTag, 1
+    jne parseFailed
+    cmp hitFormat.bitsPerSample, 16
+    jne parseFailed
+    cmp hitFormat.channels, 0
+    je parseFailed
+    cmp hitFormat.samplesPerSec, 0
+    je parseFailed
+    mov eax, 1
+    ret
+parseFailed:
+    xor eax, eax
+    ret
+ParseHitSound ENDP
+CreateHitVoices PROC USES ebx esi edi
+    .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
+        mov eax, 80004005h
+        ret
+    .ENDIF
+    mov ebx, pXAudio2
+    mov edi, OFFSET hitVoices
+    mov esi, HIT_VOICE_COUNT
+    mov hitVoicesCreated, 0
+createNextHitVoice:
+    mov eax, [ebx]
+    push 0                     
+    push 0                     
+    push 0      
+    push 40000000h             
+    push 0                     
+    push OFFSET hitFormat      
+    push edi                  
+    push ebx                  
+    call DWORD PTR [eax + 20] 
+    test eax, eax
+    js hitVoiceCreationFailed
+    inc hitVoicesCreated
+    add edi, 4
+    dec esi
+    jnz createNextHitVoice
+    xor eax, eax
+    ret
+hitVoiceCreationFailed:
+    ret
+CreateHitVoices ENDP
+end main

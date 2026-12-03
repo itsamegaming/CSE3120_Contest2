@@ -297,6 +297,14 @@ closeSoundFile:
     call CloseFile
 loadSoundFinished:
     mov eax, hitSoundBytes
+.IF eax != 0
+    call ParseHitSound
+    mov hitParseOK, eax
+.ENDIF
+.IF hitParseOK != 0 && pMasterVoice != 0
+    call CreateHitVoices
+    mov hitVoiceResult, eax
+.ENDIF
 call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
