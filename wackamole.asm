@@ -49,6 +49,8 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
+centerX DWORD ?
+centerY DWORD ?
 GWL_STYLE       EQU -16
 WS_THICKFRAME   EQU 00040000h
 WS_MAXIMIZEBOX  EQU 00010000h
@@ -396,6 +398,21 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
     .IF showTitleMoleHillImage != 0 && hmoleHillImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, hmoleHillImage
+                mov oldBitmap, eax
+                ScaleValue moleHilltitleImageY, 650
+                ScaleValue moleHilltitleImageX, 300
+                ScaleValue moleHillImageWidth, 280
+                ScaleValue moleHillImageHeight, 190
+                INVOKE TransparentBlt, ps.paintDC, moleHilltitleImageX, moleHilltitleImageY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+            .ENDIF
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+     .ENDIF
+     .IF showGameMoleHillImage != 0 && hmoleHillImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
             .IF memoryDC != 0
