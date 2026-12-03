@@ -5,20 +5,39 @@
 ExitProcess proto,dwExitCode:dword
 INCLUDE Irvine32.inc
 INCLUDE GraphWin.inc
+;links the Windows GUI, GDI drawing, transparent bitmap, audio, COM and multimedia libraries
 INCLUDELIB User32.lib
 INCLUDELIB Gdi32.lib
 INCLUDELIB Msimg32.lib
 INCLUDELIB Xaudio2.lib
 INCLUDELIB Ole32.lib
 INCLUDELIB Winmm.lib
+;loads a bitmap, icon or cursor. Returns its handle in eax
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-loadimagea
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;sends a message directly to a window. Used to change the silaghi bitmap
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagea
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
+;gets the drawable window size. right is the width and bottom is the height
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclientrect
 GetClientRect PROTO :DWORD, :PTR RECT
+;creates a font with the size and name passed in. Returns the font handle
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createfonta
 CreateFontA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;changes the text of a window or text control
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowtexta
 SetWindowTextA PROTO :DWORD, :PTR BYTE
+;starts a timer or resets an existing one. Sends WM_TIMER when the interval passes
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-settimer
 SetTimer PROTO :DWORD, :DWORD, :DWORD, :DWORD
+;stops the timer with the matching window and timer id
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-killtimer
 KillTimer PROTO :DWORD, :DWORD
+;changes the mouse pointer to the cursor handle passed in
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setcursor
 SetCursor PROTO STDCALL :DWORD
+;changes window position, size or stacking order. Also used to refresh the window frame
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos
 SetWindowPos PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 BeginPaint         PROTO :DWORD, :DWORD
 EndPaint           PROTO :DWORD, :DWORD
