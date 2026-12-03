@@ -46,6 +46,8 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
+WM_SIZE EQU 0005h
+SIZE_MINIMIZED EQU 1
 scoreRect RECT <600, 30, 780, 80>
 scoreDrawFormat BYTE "Score: %u",0
 scoreDrawText   BYTE 32 DUP(0)
@@ -823,9 +825,9 @@ StartGame PROC
     ret
 StartGame ENDP
 CreateGame PROC uses eax 
-ScaleValue holeSize, 175
-ScaleValue holeGapX, 150
-ScaleValue holeGapY, 200
+ScaleValue holeSize, 150
+ScaleValue holeGapX, 225
+ScaleValue holeGapY, 300
 .IF holeSize == 0
     mov holeSize, 1
 .ENDIF
