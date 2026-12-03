@@ -1414,6 +1414,11 @@ submitSoundEffect:
     mov eax, [ebx]
     lea edx, soundBuffer
     push 0
+    push edx
+    push ebx
+    call DWORD PTR [eax + 84]
+    test eax, eax
+    js soundEffectFinished
     mov eax, [ebx]
     push 0
     push 0

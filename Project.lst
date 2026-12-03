@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 02:05:26
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 02:08:46
 wackamole.asm						     Page 1 - 1
 
 
@@ -483,7 +483,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000005E  68 00020000	   *	    push   +000020000h
  00000063  68 00000046 R   *	    push   OFFSET hitSoundBuffer
  00000068  68 0002024E R   *	    push   OFFSET hitSoundEffect
- 0000006D  E8 00002864	   *	    call   LoadWavFile
+ 0000006D  E8 0000286D	   *	    call   LoadWavFile
  00000072  A3 0002004A R	mov hitSoundBytes, eax
 				.IF hitSoundBytes != 0
  00000077  83 3D 0002004A R
@@ -4028,54 +4028,59 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000028BE  8B 03		    mov eax, [ebx]
  000028C0  8D 55 CC		    lea edx, soundBuffer
  000028C3  6A 00		    push 0
- 000028C5  8B 03		    mov eax, [ebx]
- 000028C7  6A 00		    push 0
- 000028C9  6A 00		    push 0
- 000028CB  53			    push ebx
- 000028CC  FF 50 4C		    call DWORD PTR [eax + 76]
- 000028CF			soundEffectFinished:
+ 000028C5  52			    push edx
+ 000028C6  53			    push ebx
+ 000028C7  FF 50 54		    call DWORD PTR [eax + 84]
+ 000028CA  85 C0		    test eax, eax
+ 000028CC  78 0A		    js soundEffectFinished
+ 000028CE  8B 03		    mov eax, [ebx]
+ 000028D0  6A 00		    push 0
+ 000028D2  6A 00		    push 0
+ 000028D4  53			    push ebx
+ 000028D5  FF 50 4C		    call DWORD PTR [eax + 76]
+ 000028D8			soundEffectFinished:
 				    ret
- 000028CF  5F		   *	    pop    edi
- 000028D0  5E		   *	    pop    esi
- 000028D1  5B		   *	    pop    ebx
- 000028D2  C9		   *	    leave  
- 000028D3  C2 0010	   *	    ret    00010h
- 000028D6			PlaySoundEffect ENDP
- 000028D6			LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
+ 000028D8  5F		   *	    pop    edi
+ 000028D9  5E		   *	    pop    esi
+ 000028DA  5B		   *	    pop    ebx
+ 000028DB  C9		   *	    leave  
+ 000028DC  C2 0010	   *	    ret    00010h
+ 000028DF			PlaySoundEffect ENDP
+ 000028DF			LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
 				    LOCAL inputHandle:DWORD 
 				    LOCAL bytesLoaded:DWORD
- 000028D6  55		   *	    push   ebp
- 000028D7  8B EC	   *	    mov    ebp, esp
- 000028D9  83 C4 F8	   *	    add    esp, 0FFFFFFF8h
- 000028DC  C7 45 F8		    mov bytesLoaded, 0
+ 000028DF  55		   *	    push   ebp
+ 000028E0  8B EC	   *	    mov    ebp, esp
+ 000028E2  83 C4 F8	   *	    add    esp, 0FFFFFFF8h
+ 000028E5  C7 45 F8		    mov bytesLoaded, 0
 	   00000000
- 000028E3  83 7D 10 00		    cmp bufferCapacity, 0
- 000028E7  74 32		    je wavLoadFinished
- 000028E9  8B 55 08		    mov edx, pFilename
- 000028EC  E8 00000000 E	    call OpenInputFile
- 000028F1  83 F8 FF		    cmp eax, -1
- 000028F4  74 25		    je wavLoadFinished
- 000028F6  89 45 FC		    mov inputHandle, eax
- 000028F9  8B 45 FC		    mov eax, inputHandle
- 000028FC  8B 55 0C		    mov edx, pBuffer
- 000028FF  8B 4D 10		    mov ecx, bufferCapacity
- 00002902  E8 00000000 E	    call ReadFromFile
- 00002907  72 0A		    jc wavCloseInput
- 00002909  85 C0		    test eax, eax
- 0000290B  3B 45 10		    cmp eax, bufferCapacity
- 0000290E  73 03		    jae wavCloseInput
- 00002910  89 45 F8		    mov bytesLoaded, eax
- 00002913			    wavCloseInput:
- 00002913  8B 45 FC		    mov eax, inputHandle
- 00002916  E8 00000000 E	    call CloseFile
- 0000291B			    wavLoadFinished:
- 0000291B  8B 45 F8		    mov eax, bytesLoaded
+ 000028EC  83 7D 10 00		    cmp bufferCapacity, 0
+ 000028F0  74 32		    je wavLoadFinished
+ 000028F2  8B 55 08		    mov edx, pFilename
+ 000028F5  E8 00000000 E	    call OpenInputFile
+ 000028FA  83 F8 FF		    cmp eax, -1
+ 000028FD  74 25		    je wavLoadFinished
+ 000028FF  89 45 FC		    mov inputHandle, eax
+ 00002902  8B 45 FC		    mov eax, inputHandle
+ 00002905  8B 55 0C		    mov edx, pBuffer
+ 00002908  8B 4D 10		    mov ecx, bufferCapacity
+ 0000290B  E8 00000000 E	    call ReadFromFile
+ 00002910  72 0A		    jc wavCloseInput
+ 00002912  85 C0		    test eax, eax
+ 00002914  3B 45 10		    cmp eax, bufferCapacity
+ 00002917  73 03		    jae wavCloseInput
+ 00002919  89 45 F8		    mov bytesLoaded, eax
+ 0000291C			    wavCloseInput:
+ 0000291C  8B 45 FC		    mov eax, inputHandle
+ 0000291F  E8 00000000 E	    call CloseFile
+ 00002924			    wavLoadFinished:
+ 00002924  8B 45 F8		    mov eax, bytesLoaded
 				    ret
- 0000291E  C9		   *	    leave  
- 0000291F  C2 000C	   *	    ret    0000Ch
- 00002922			LoadWavFile ENDP
+ 00002927  C9		   *	    leave  
+ 00002928  C2 000C	   *	    ret    0000Ch
+ 0000292B			LoadWavFile ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 02:05:26
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 02:08:46
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -4232,7 +4237,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 000204B3 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00002922 DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 0000292B DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -4314,14 +4319,14 @@ KillTimer  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 LoadCursorA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LoadIconA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 LoadImageA . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-LoadWavFile  . . . . . . . . . .	P Near	 000028D6 _TEXT	Length= 0000004C Public STDCALL
+LoadWavFile  . . . . . . . . . .	P Near	 000028DF _TEXT	Length= 0000004C Public STDCALL
   pFilename  . . . . . . . . . .	DWord	 bp + 00000008
   pBuffer  . . . . . . . . . . .	DWord	 bp + 0000000C
   bufferCapacity . . . . . . . .	DWord	 bp + 00000010
   inputHandle  . . . . . . . . .	DWord	 bp - 00000004
   bytesLoaded  . . . . . . . . .	DWord	 bp - 00000008
-  wavCloseInput  . . . . . . . .	L Near	 00002913 _TEXT	
-  wavLoadFinished  . . . . . . .	L Near	 0000291B _TEXT	
+  wavCloseInput  . . . . . . . .	L Near	 0000291C _TEXT	
+  wavLoadFinished  . . . . . . .	L Near	 00002924 _TEXT	
 LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -4340,7 +4345,7 @@ ParseWavSound  . . . . . . . . .	P Near	 0000264A _TEXT	Length= 00000149 Public 
   genericChunksFinished  . . . .	L Near	 00002741 _TEXT	
   wavParseFailed . . . . . . . .	L Near	 00002778 _TEXT	
 PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-PlaySoundEffect  . . . . . . . .	P Near	 00002832 _TEXT	Length= 000000A4 Public STDCALL
+PlaySoundEffect  . . . . . . . .	P Near	 00002832 _TEXT	Length= 000000AD Public STDCALL
   pVoices  . . . . . . . . . . .	DWord	 bp + 00000008
   voiceCount . . . . . . . . . .	DWord	 bp + 0000000C
   pSamples . . . . . . . . . . .	DWord	 bp + 00000010
@@ -4350,7 +4355,7 @@ PlaySoundEffect  . . . . . . . .	P Near	 00002832 _TEXT	Length= 000000A4 Public 
   checkNextSoundVoice  . . . . .	L Near	 00002870 _TEXT	
   advanceSoundVoice  . . . . . .	L Near	 0000288C _TEXT	
   submitSoundEffect  . . . . . .	L Near	 0000289E _TEXT	
-  soundEffectFinished  . . . . .	L Near	 000028CF _TEXT	
+  soundEffectFinished  . . . . .	L Near	 000028D8 _TEXT	
 PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 RandomPicture  . . . . . . . . .	P Near	 00001752 _TEXT	Length= 000004F1 Public STDCALL
