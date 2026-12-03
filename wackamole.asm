@@ -103,6 +103,8 @@ titleImage BYTE "assets/title.bmp", 0
 playButtonImage BYTE "assets/playButton.bmp", 0
 howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 moleHillImage BYTE "assets/moleHill.bmp", 0
+pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
+hpressedPlayButtonImage DWORD ?
 hmoleHillImage DWORD ?
 moleHillTitleImageX DWORD ?
 moleHillTitleImageY DWORD ?
@@ -170,6 +172,8 @@ TIMER_HOLE8LEAVE EQU 18
 TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
 TIMER_GAME_COUNT DWORD 5
+playButtonPressed BYTE 0
+TIMER_START_GAME EQU 20
 hTIMER_GAME_COUNT DWORD ?
 TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
 hTIMER_GAME_MESSAGE DWORD ?
@@ -249,6 +253,8 @@ INVOKE LoadImageA, NULL, ADDR howtoplayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFR
 mov hhowtoplayButton, eax
 INVOKE LoadImageA, NULL, ADDR moleHillImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hmoleHillimage, eax
+INVOKE LoadImageA, NULL, ADDR pressedPlayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hpressedPlayButtonImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
@@ -336,8 +342,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             mov ecx, playButtonY
             add ecx, playButtonHeight
             .IF edx < ecx
-            call createGame
-            Call StartGame
+            .IF playButtonPressed == 0
+                mov playButtonPressed, 1
+                INVOKE InvalidateRect, hWnd, NULL, FALSE
+                INVOKE SetTimer, hWnd, TIMER_START_GAME, 100, NULL
+            .ENDIF
             .ENDIF
         .ENDIF
     .ENDIF
@@ -362,6 +371,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE DeleteDC, memoryDC
         .ENDIF
     .ENDIF
+
     .IF showScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR scoreRect
         ScaleValue scoreRect.top, 30
@@ -504,6 +514,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov memoryDC, eax
                 .IF memoryDC != 0
                     INVOKE SelectObject, memoryDC, hplayButton
+                    .IF playButtonPressed != 0
+                        INVOKE SelectObject, memoryDC, hpressedPlayButtonImage
+                    .ELSE
+                        INVOKE SelectObject, memoryDC, hplayButton
+                    .ENDIF
                     mov oldBitmap, eax
                     ScaleValue playButtonY, 660
                     ScaleValue playButtonWidth, 270
@@ -699,6 +714,8 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             xor eax, eax
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
+        .IF wParam == TIMER_START_GAME
+        .ENDIF
         .IF gameRunning == 0
             xor eax, eax
             ret
