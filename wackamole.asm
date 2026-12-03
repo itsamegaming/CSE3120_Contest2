@@ -1262,48 +1262,51 @@ ParseWavSound PROC USES ebx esi edi, pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, 
     jb wavParseFailed
     mov esi, pWav
     cmp DWORD PTR [esi], 46464952h
+    jne wavParseFailed
     cmp DWORD PTR [esi + 8], 45564157h
+    jne wavParseFailed
     mov eax, [esi + 4]
     add eax, 8
-    jc parseFailed
-    cmp eax, hitSoundBytes
-    ja parseFailed
+    jc wavParseFailed
+    cmp eax, wavBytes
+    ja wavParseFailed
     cmp eax, 12
+    jb wavParseFailed
     mov ebx, esi
     add ebx, eax
     add esi, 12
-nextWavChunk:
+nextGenericWavChunk:
     cmp esi, ebx
-    je chunksFinished
-    ja parseFailed
+    je genericChunksFinished
+    ja wavParseFailed
     mov eax, ebx
     sub eax, esi
     cmp eax, 8
-    jb parseFailed
+    jb wavParseFailed
     mov edx, [esi + 4]
     lea edi, [esi + 8]
     mov eax, ebx
     sub eax, edi
     cmp edx, eax
-    ja parseFailed
+    ja wavParseFailed
     .IF DWORD PTR [esi] == 20746D66h
         cmp edx, 16
-        jb parseFailed
+        jb wavParseFailed
+        mov ecx, pFormat
         mov eax, [edi]
-        mov DWORD PTR hitFormat[0], eax
+        mov [ecx], eax
         mov eax, [edi + 4]
-        mov DWORD PTR hitFormat[4], eax
+        mov [ecx + 4], eax
         mov eax, [edi + 8]
-        mov DWORD PTR hitFormat[8], eax
+        mov [ecx + 8], eax
         mov eax, [edi + 12]
-        mov DWORD PTR hitFormat[12], eax
-        mov hitFormat.extraSize, 0
+        mov [ecx + 12], eax
+        mov WORD PTR [ecx + 16], 0
         mov formatFound, 1
-     .ELSEIF DWORD PTR [esi] == 61746164h
-        mov pHitSamples, edi
-        mov hitAudioBytes, edx
+    .ELSEIF DWORD PTR [esi] == 61746164h
+        mov ecx, ppSamples
+        mov [ecx], edi
     .ENDIF
-    mov eax, edx
     inc eax
     jc parseFailed
     and eax, 0FFFFFFFEh
