@@ -593,6 +593,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE InvalidateRect, hWnd, NULL, FALSE
             INVOKE SetTimer, hWnd, TIMER_BACK_MENU, 100, NULL
 .ENDIF
+ ;checks play only when the main menu is showing it
         .ENDIF
     .ENDIF
     xor eax, eax
@@ -617,6 +618,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         .ENDIF
     .ENDIF
     .ENDIF
+    ;checks the how to play button only while it is visible
     .IF showHowtoplayButton != 0
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
@@ -638,6 +640,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .ENDIF
     xor eax, eax
     ret
+    ;draws the background first, then whichever screen assets are enabled
     .ELSEIF uMsg == WM_PAINT
         INVOKE BeginPaint, hWnd, ADDR ps
         .IF hbackgroundImage != 0
@@ -656,7 +659,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             INVOKE DeleteDC, memoryDC
         .ENDIF
     .ENDIF
-
+    ;draws the live score with the custom font and no solid text background
     .IF showScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR scoreRect
         ScaleValue scoreRect.top, 30
@@ -670,6 +673,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR scoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont
     .ENDIF
+     ;draws the live score with the custom font and no solid text background
     .IF showTimer != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR timerRect
         ScaleValue timerRect.top, 130
@@ -689,6 +693,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR timerRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
+    ;draws the saved high score on the menu
     .IF showHighScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR highScoreRect
         ScaleValue highScoreRect.top, 580
@@ -702,6 +707,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR highScoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
+    ;draws the decorative menu hill
     .IF showTitleMoleHillImage != 0 && hmoleHillImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
@@ -717,6 +723,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE DeleteDC, memoryDC
             .ENDIF
      .ENDIF
+     ;draws the nine hills behind the clickable target controls
      .IF showGameMoleHillImage != 0 && hmoleHillImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
@@ -776,6 +783,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 INVOKE DeleteDC, memoryDC
             .ENDIF
      .ENDIF
+     ;draws the centered title bitmap
      .IF showTitle != 0 && hTitleImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
@@ -794,6 +802,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
+            ;draws the normal or pressed play sprite
             .IF showPlayButton != 0 && hPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
@@ -817,6 +826,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     INVOKE DeleteDC, memoryDC
                 .ENDIF
             .ENDIF
+            ;draws the normal or pressed how to play sprite
             .IF showhowtoPlayButton != 0 && hhowtoPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
                 mov memoryDC, eax
@@ -841,6 +851,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ENDIF
             .ENDIF
         .ENDIF
+         ;how to play page drawing
             .IF showHowToPage != 0
                 ScaleValue helpImageSize, 220
                 ScaleValue helpImageY, 320
@@ -883,6 +894,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         mov oldFont, eax
     .ENDIF
     INVOKE SetBkMode, ps.paintDC, 1
+    ;sets the vertical text area below the images. Each label gets its image column width
     ScaleValue helpRect.top, 580
     ScaleValue helpRect.bottom, 690
     mov eax, helpNormalX
@@ -910,6 +922,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     sub eax, backWidth
     shr eax, 1
     mov backX, eax
+    ;draws the help page back button
     .IF hBackImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
         mov memoryDC, eax
@@ -938,6 +951,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov eax, TRUE
                 ret
             .ENDIF
+            ;handles click notifications from the silaghi child controls
     .ELSEIF uMsg == WM_COMMAND
         mov eax, wParam
         shr eax, 16
@@ -1084,7 +1098,9 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .ENDIF
             xor eax, eax
         .ENDIF
+        ;handles menu animations first, then gameplay timers
     .ELSEIF uMsg == WM_TIMER
+    ;back animation finished. Stops its timer and returns to the menu if still on the help page
         .IF wParam == TIMER_BACK_MENU
             INVOKE KillTimer, hWnd, TIMER_BACK_MENU
         .IF showHowToPage != 0 && backButtonPressed != 0
@@ -1094,6 +1110,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
 .ENDIF
+;play animation finished. Starts a game only if play is still active and no game is running
         .IF wParam == TIMER_START_GAME
         INVOKE KillTimer, hWnd, TIMER_START_GAME
         .IF gameRunning == 0 && showPlayButton != 0 && playButtonPressed != 0
@@ -1104,6 +1121,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
 .ENDIF
+;how to play animation finished. Opens the page only if its menu button is still active
         .IF wParam == TIMER_HOWTOPLAY_MENU
         INVOKE KillTimer, hWnd, TIMER_HOWTOPLAY_MENU
         .IF gameRunning == 0 && showHowToPlayButton != 0
@@ -1112,6 +1130,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
 .ENDIF
+;ignores all gameplay timer messages when outside a round
         .IF gameRunning == 0
             xor eax, eax
             ret
