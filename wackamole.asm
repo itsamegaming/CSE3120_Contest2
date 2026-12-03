@@ -54,6 +54,9 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
+hitSoundBuffer BYTE 131072 DUP(?)
+hitSoundFile   DWORD ?
+hitSoundBytes  DWORD 0
 COINIT_MULTITHREADED      EQU 0
 XAUDIO2_DEFAULT_PROCESSOR EQU 1 
 pXAudio2 DWORD 0
@@ -255,6 +258,23 @@ mov audioInitResult, eax
     call DWORD PTR [eax + 28]
     mov masterVoiceResult, eax
 .ENDIF
+mov hitSoundBytes, 0
+mov edx, OFFSET hitSoundEffect
+    call OpenInputFile
+    cmp eax, -1
+    mov hitSoundFile, eax
+    mov edx, OFFSET hitSoundBuffer
+    mov ecx, SIZEOF hitSoundBuffer
+    call ReadFromFile
+    test eax, eax
+    cmp eax, SIZEOF hitSoundBuffer
+    jae closeSoundFile
+    mov hitSoundBytes, eax
+closeSoundFile:
+    mov eax, hitSoundFile
+    call CloseFile
+loadSoundFinished:
+    mov eax, hitSoundBytes
 call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
