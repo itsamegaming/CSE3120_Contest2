@@ -1267,7 +1267,25 @@ nextWavChunk:
         mov pHitSamples, edi
         mov hitAudioBytes, edx
     .ENDIF
-    parseFailed:
+    mov eax, edx
+    inc eax
+    jc parseFailed
+    and eax, 0FFFFFFFEh
+    add esi, 8
+    add esi, eax
+    jmp nextWavChunk
     chunksFinished:
+    cmp formatFound, 1
+    jne parseFailed
+    cmp hitAudioBytes, 0
+    je parseFailed
+    cmp hitFormat.formatTag, 1
+    jne parseFailed
+    cmp hitFormat.bitsPerSample, 16
+    mov eax, 1
+    ret
+parseFailed:
+    xor eax, eax
+    ret
 ParseHitSound ENDP
 end main
