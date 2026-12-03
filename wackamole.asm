@@ -435,6 +435,25 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 mov ebx, moleCenterY
                 sub ebx, holeGapY
                 INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                sub eax, holeGapX
+                sub ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                add eax, holegapx
+                sub ebx, holegapy
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                sub eax, holegapx
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
+                mov ebx, molecentery
+                add eax, holegapx
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, molecenterx
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
