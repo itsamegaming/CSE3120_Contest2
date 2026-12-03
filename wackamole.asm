@@ -739,6 +739,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .ENDIF
             .ENDIF
         .ENDIF
+        .ENDIF
             .IF showHowToPage != 0
                 ScaleValue helpImageSize, 220
                 ScaleValue helpImageY, 320
@@ -756,8 +757,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 .IF hHelpNormal != 0
                 INVOKE SelectObject, memoryDC, hHelpNormal
                 mov oldBitmap, eax
-                INVOKE StretchBlt, ps.paintDC,helpNormalX, helpImageY, helpImageSize, helpImageSize,
-                memoryDC, 0, 0, 200, 200, 00CC0020h
+                INVOKE StretchBlt, ps.paintDC, helpNormalX, helpImageY, helpImageSize, helpImageSize, memoryDC, 0, 0, 200, 200, 00CC0020h
                 INVOKE SelectObject, memoryDC, oldBitmap
             .ENDIF
             .IF hHelpBad != 0
@@ -806,7 +806,19 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     sub eax, backWidth
     shr eax, 1
     mov backX, eax
-            .ENDIF
+    .IF hBackImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+        mov memoryDC, eax
+        .IF memoryDC != 0
+            INVOKE SelectObject, memoryDC, hBackImage
+            mov oldBitmap, eax
+            INVOKE TransparentBlt, ps.paintDC,backX, backY, backWidth, backHeight,memoryDC, 0, 0, 220, 110, 00000000h
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+        .ENDIF
+    .ENDIF
+.ENDIF
+         
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
         ret
@@ -970,6 +982,11 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             mov playButtonPressed, 0
             call CreateGame
             call StartGame
+        .ENDIF
+        .IF wParam == TIMER_HOWTOPLAY_MENU
+            call CreateHowToPlayMenu
+            xor eax, eax
+            ret
         .ENDIF
         .IF gameRunning == 0
             xor eax, eax
@@ -1388,6 +1405,7 @@ mov TIMER_GAME_COUNT, 5
 ret
 EndGame ENDP
 CreateStartMenu PROC
+mov showHowToPage, 0
 mov showPlayButton, 1
 mov showHighScore, 1
 mov showTitle, 1
