@@ -1386,6 +1386,26 @@ PlaySoundEffect PROC USES ebx esi edi,
     call DWORD PTR [eax + 100]
     cmp voiceState.buffersQueued, 0
     je submitSoundEffect
+    advanceSoundVoice:
+    inc esi
+    cmp esi, voiceCount
+    jb checkNextSoundVoice
+    mov eax, 1
+    ret
+submitSoundEffect:
+    lea edi, soundBuffer
+    mov ecx, SIZEOF HitAudioBuffer / 4
+    xor eax, eax
+    cld
+    rep stosd
+     mov soundBuffer.audioFlags, 40h
+    mov eax, audioBytes
+    mov soundBuffer.audioBytes, eax
+    mov eax, pSamples
+    mov soundBuffer.pAudioData, eax
+    mov eax, [ebx]
+    lea edx, soundBuffer
+    push 0
 LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
     LOCAL inputHandle:DWORD 
     LOCAL bytesLoaded:DWORD
