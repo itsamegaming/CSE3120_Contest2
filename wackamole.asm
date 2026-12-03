@@ -8,6 +8,8 @@ INCLUDE GraphWin.inc
 INCLUDELIB User32.lib
 INCLUDELIB Gdi32.lib
 INCLUDELIB Msimg32.lib
+INCLUDELIB Xaudio2.lib
+INCLUDELIB Ole32.lib
 LoadImageA PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 SendMessageA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 GetClientRect PROTO :DWORD, :PTR RECT
@@ -33,6 +35,8 @@ DeleteObject PROTO :DWORD
 GetWindowLongA PROTO :DWORD, :DWORD
 SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
 DestroyWindow PROTO :DWORD
+CoInitializeEx PROTO :DWORD, :DWORD
+XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -50,6 +54,10 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
+COINIT_MULTITHREADED      EQU 0
+XAUDIO2_DEFAULT_PROCESSOR EQU 1 
+pXAudio2 DWORD 0
+audioInitResult DWORD ?
 molecenterX DWORD ?
 molecenterY DWORD ?
 GWL_STYLE       EQU -16
@@ -104,6 +112,7 @@ playButtonImage BYTE "assets/playButton.bmp", 0
 howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 moleHillImage BYTE "assets/moleHill.bmp", 0
 pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
+hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 hpressedPlayButtonImage DWORD ?
 hmoleHillImage DWORD ?
 moleHillTitleImageX DWORD ?
@@ -224,6 +233,12 @@ holeGapY   DWORD ?
 gameRunning DWORD 0
 .code 
 main proc
+INVOKE CoInitializeEx, NULL, COINIT_MULTITHREADED
+mov audioInitResult, eax
+.IF SDWORD PTR audioInitResult >= 0
+    INVOKE XAudio2Create, ADDR pXAudio2, 0, XAUDIO2_DEFAULT_PROCESSOR
+    mov audioInitResult, eax
+.ENDIF
 call Randomize
 INVOKE GetModuleHandle, NULL
 mov hInstance, eax
