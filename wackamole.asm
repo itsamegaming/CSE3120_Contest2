@@ -216,6 +216,7 @@ scaledFontSize DWORD ?
 holeSize   DWORD ?
 holeGapX   DWORD ?
 holeGapY   DWORD ?
+gameRunning DWORD 0
 .code 
 main proc
 call Randomize
@@ -281,7 +282,7 @@ Message_Loop:
 Exit_Program:
 INVOKE ExitProcess,0
 main endp
-WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
+WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     LOCAL ps:GamePaint
     LOCAL memoryDC:DWORD
     LOCAL oldBitmap:DWORD
@@ -324,6 +325,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
     .ELSEIF uMsg == WM_LBUTTONDOWN
+    .IF showPlayButton != 0
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
     .IF eax >= playButtonX && edx >= playButtonY
@@ -337,6 +339,7 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             Call StartGame
             .ENDIF
         .ENDIF
+    .ENDIF
     .ENDIF
     xor eax, eax
     ret
@@ -370,7 +373,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE DrawTextA, ps.paintDC, ADDR scoreDrawText, -1,
         ADDR scoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont
-        INVOKE DeleteDC, memoryDC
     .ENDIF
     .IF showTimer != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR timerRect
@@ -390,7 +392,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         INVOKE DrawTextA, ps.paintDC, ADDR timerDrawText, -1,
         ADDR timerRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
-        INVOKE DeleteDC, memoryDC
     .ENDIF
     .IF showHighScore != 0 && hFont != 0
         INVOKE GetClientRect, hWnd, ADDR highScoreRect
@@ -416,9 +417,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 ScaleValue moleHillImageWidth, 280
                 ScaleValue moleHillImageHeight, 190
                 INVOKE TransparentBlt, ps.paintDC, moleHilltitleImageX, moleHilltitleImageY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
             .ENDIF
-            INVOKE SelectObject, memoryDC, oldBitmap
-            INVOKE DeleteDC, memoryDC
      .ENDIF
      .IF showGameMoleHillImage != 0 && hmoleHillImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
@@ -475,9 +476,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                 add eax, holegapx
                 add ebx, holegapy
                 INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                INVOKE SelectObject, memoryDC, oldBitmap
+                INVOKE DeleteDC, memoryDC
             .ENDIF
-            INVOKE SelectObject, memoryDC, oldBitmap
-            INVOKE DeleteDC, memoryDC
      .ENDIF
      .IF showTitle != 0 && hTitleImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
@@ -512,9 +513,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     shr eax, 1
                     mov playButtonX, eax
                     INVOKE TransparentBlt, ps.paintDC, playButtonX, playButtonY, playButtonWidth, playButtonHeight,memoryDC, 0, 0, 270, 110, 00000000h
+                    INVOKE SelectObject, memoryDC, oldBitmap
+                    INVOKE DeleteDC, memoryDC
                 .ENDIF
-                INVOKE SelectObject, memoryDC, oldBitmap
-                INVOKE DeleteDC, memoryDC
             .ENDIF
             .IF showhowtoPlayButton != 0 && hPlayButton != 0
                 INVOKE CreateCompatibleDC, ps.paintDC
@@ -531,9 +532,9 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     shr eax, 1
                     mov howtoplayButtonX, eax
                     INVOKE TransparentBlt, ps.paintDC, howtoplayButtonX, howtoplayButtonY, howtoplayButtonWidth, howtoplayButtonHeight,memoryDC, 0, 0, 450, 110, 00000000h
+                    INVOKE SelectObject, memoryDC, oldBitmap
+                    INVOKE DeleteDC, memoryDC
                 .ENDIF
-                INVOKE SelectObject, memoryDC, oldBitmap
-                INVOKE DeleteDC, memoryDC
             .ENDIF
         .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
@@ -697,6 +698,10 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             xor eax, eax
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
+        .IF gameRunning == 0
+            xor eax, eax
+            ret
+        .ENDIF
         .IF wParam == TIMER_HOLE1RETURN
             INVOKE ShowWindow, hHole1, SW_SHOW
             INVOKE KillTimer, hWnd, TIMER_HOLE1RETURN
@@ -908,14 +913,10 @@ RandomTimer PROC
     ret
 RandomTimer ENDP
 StartGame PROC
-    INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
-    mov savedWindowStyle, eax 
-    and eax, NOT (WS_THICKFRAME OR WS_MAXIMIZEBOX)
-    INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, eax
-    INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
     mov showScore, 1
     mov showTimer, 1
     mov showGameMoleHillImage, 1
+    mov gamerunning, 1
     mov showPlayButton, 0
     mov showHighScore, 0
     mov showTitle, 0
@@ -966,6 +967,11 @@ StartGame PROC
     ret
 StartGame ENDP
 CreateGame PROC uses eax 
+INVOKE GetWindowLongA, hMainWnd, GWL_STYLE
+mov savedWindowStyle, eax 
+and eax, NOT (WS_THICKFRAME OR WS_MAXIMIZEBOX)
+INVOKE SetWindowLongA, hMainWnd, GWL_STYLE, eax
+INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
 ScaleValue holeSize, 150
 ScaleValue holeGapX, 225
 ScaleValue holeGapY, 300
@@ -1044,6 +1050,7 @@ INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
 mov showTimer, 0
 mov showScore, 0
 mov showGameMoleHillImage, 0
+mov gamerunning, 0
 INVOKE InvalidateRect, hMainWnd, NULL, FALSE
 INVOKE ShowWindow, hHole1, SW_HIDE
 INVOKE ShowWindow, hHole2, SW_HIDE
