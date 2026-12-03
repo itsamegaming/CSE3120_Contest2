@@ -1306,18 +1306,6 @@ nextGenericWavChunk:
     .ELSEIF DWORD PTR [esi] == 61746164h
         mov ecx, ppSamples
         mov [ecx], edi
-    .ENDIF
-    inc eax
-    jc parseFailed
-    and eax, 0FFFFFFFEh
-    add esi, 8
-    add esi, eax
-    jmp nextWavChunk
-    chunksFinished:
-    cmp formatFound, 1
-    .ELSEIF DWORD PTR [esi] == 61746164h
-        mov ecx, ppSamples
-        mov [ecx], edi
         mov ecx, pAudioBytes
         mov [ecx], edx
     .ENDIF
@@ -1328,14 +1316,31 @@ nextGenericWavChunk:
     add esi, 8
     add esi, eax
     jmp nextGenericWavChunk
-
 genericChunksFinished:
     cmp formatFound, 1
     jne wavParseFailed
     mov ecx, pAudioBytes
     cmp DWORD PTR [ecx], 0
     je wavParseFailed
-ParseHitSound ENDP
+    mov ecx, pFormat
+    cmp WORD PTR [ecx], 1       ; PCM
+    jne wavParseFailed
+    cmp WORD PTR [ecx + 14], 16 ; 16-bit samples
+    jne wavParseFailed
+    cmp WORD PTR [ecx + 2], 0   ; Channels
+    je wavParseFailed
+    cmp DWORD PTR [ecx + 4], 0  ; Sample rate
+    je wavParseFailed
+    mov eax, 1
+    ret
+    wavParseFailed:
+    mov ecx, ppSamples
+    mov DWORD PTR [ecx], 0
+    mov ecx, pAudioBytes
+    mov DWORD PTR [ecx], 0
+    xor eax, eax
+    ret
+ParseWavSound ENDP
 CreateHitVoices PROC USES ebx esi edi
     .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
         mov eax, 80004005h
