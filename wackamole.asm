@@ -1727,6 +1727,7 @@ createNextSoundVoice:
 soundVoiceCreationFailed:
     ret
 CreateSoundVoices ENDP
+;looks for a voice with no queued buffers and submits the sound to it so effects can overlap
 PlaySoundEffect PROC USES ebx esi edi,
     pVoices:DWORD, voiceCount:DWORD,
     pSamples:DWORD, audioBytes:DWORD
@@ -1742,6 +1743,7 @@ PlaySoundEffect PROC USES ebx esi edi,
     .ENDIF
     mov edi, pVoices
     xor esi, esi
+    ;checks each voice until one has no audio buffers queued
     checkNextSoundVoice:
     mov ebx, [edi + esi*4]
     test ebx, ebx
@@ -1760,6 +1762,7 @@ PlaySoundEffect PROC USES ebx esi edi,
     jb checkNextSoundVoice
     mov eax, 1
     ret
+    ;clears the local buffer description before setting the sound data
 submitSoundEffect:
     lea edi, soundBuffer
     mov ecx, SIZEOF HitAudioBuffer / 4
@@ -1776,6 +1779,7 @@ submitSoundEffect:
     push 0
     push edx
     push ebx
+    ;SubmitSourceBuffer at byte offset 84 queues the samples for this voice
     call DWORD PTR [eax + 84]
     test eax, eax
     js soundEffectFinished
@@ -1783,10 +1787,12 @@ submitSoundEffect:
     push 0
     push 0
     push ebx
+        ;Start at byte offset 76 starts processing the queued samples
     call DWORD PTR [eax + 76]
 soundEffectFinished:
     ret
 PlaySoundEffect ENDP
+;loads the file into the buffer passed in. Returns the number of bytes read or 0 if it fails
 LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
     LOCAL inputHandle:DWORD 
     LOCAL bytesLoaded:DWORD
@@ -1814,6 +1820,7 @@ LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD
     mov eax, bytesLoaded
     ret
 LoadWavFile ENDP
+;stops menu transition timers and sets the flags to show the how to play page
 CreateHowToPlayMenu PROC
     INVOKE KillTimer, hMainWnd, TIMER_BACK_MENU
     mov backButtonPressed, 0
