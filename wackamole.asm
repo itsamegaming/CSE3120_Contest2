@@ -66,15 +66,35 @@ DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 ;marks a rectangle or the whole window to be redrawn by WM_PAINT
 ;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-invalidaterect
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
+;loads a font file. FR_PRIVATE makes it available to this program
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-addfontresourceexa
 AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
+;draws and resizes a bitmap while skipping pixels matching the transparent color
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-transparentblt
 TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;copies a bitmap to another DC and stretches it to the destination size
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-stretchblt
 StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;deletes a bitmap or font when it is no longer being used
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-deleteobject
 DeleteObject PROTO :DWORD
+;gets a window setting. GWL_STYLE gets the current window style flags
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getwindowlonga
 GetWindowLongA PROTO :DWORD, :DWORD
+;changes a window setting. Used to turn resizing off during gameplay
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowlonga
 SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
+;destroys a window or child control when it is no longer needed
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-destroywindow
 DestroyWindow PROTO :DWORD
+;sets up COM on this thread using the threading mode passed in
+;https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex
 CoInitializeEx PROTO :DWORD, :DWORD
+;creates the XAudio2 engine and stores its interface pointer
+;https://learn.microsoft.com/en-us/windows/win32/api/xaudio2/nf-xaudio2-xaudio2create
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
+;sends a text command to MCI. Used to open, change volume and play the background music
+;https://learn.microsoft.com/en-us/previous-versions/dd757161(v=vs.85)
 mciSendStringA PROTO :DWORD, :DWORD, :DWORD, :DWORD
 LoadWavFile PROTO,pFilename:DWORD,pBuffer:DWORD,bufferCapacity:DWORD
 CreateSoundVoices PROTO,pFormat:DWORD, pVoices:DWORD,voiceCount:DWORD, pCreated:DWORD
