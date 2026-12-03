@@ -496,6 +496,21 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
     .ELSEIF uMsg == WM_LBUTTONDOWN
+    .IF showHowToPage != 0
+    movsx eax, WORD PTR lParam
+    movsx edx, WORD PTR lParam[2]
+    mov ecx, backX
+    add ecx, backWidth
+    mov ebx, backY
+    add ebx, backHeight
+    .IF eax >= backX && eax < ecx
+        .IF edx >= backY && edx < ebx
+            call CreateStartMenu
+        .ENDIF
+    .ENDIF
+    xor eax, eax
+    ret
+.ENDIF
     .IF showPlayButton != 0 
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
