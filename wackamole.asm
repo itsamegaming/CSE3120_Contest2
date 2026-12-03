@@ -270,6 +270,28 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     .IF uMsg == WM_CLOSE
         INVOKE PostQuitMessage, 0
         xor eax, eax
+    .ELSEIF uMsg == WM_SIZE
+        .IF wParam != 1      
+            INVOKE GetClientRect, hWnd, ADDR rc
+            .IF rc.right != 0 && rc.bottom != 0
+                mov eax, rc.right
+                imul eax, 1080
+                mov edx, rc.bottom
+                imul edx, 1920
+                .IF eax <= edx
+                    mov eax, rc.right
+                    mov scaleNum, eax
+                    mov scaleDen, 1920
+                .ELSE
+                    mov eax, rc.bottom
+                    mov scaleNum, eax
+                    mov scaleDen, 1080
+                .ENDIF
+             INVOKE InvalidateRect, hWnd, NULL, TRUE
+            .ENDIF
+        .ENDIF
+    xor eax, eax
+    ret
     .ELSEIF uMsg == WM_LBUTTONDOWN
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
@@ -285,8 +307,6 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .ENDIF
         .ENDIF
     .ENDIF
-    xor eax, eax
-    ret
     .ELSEIF uMsg == WM_PAINT
         INVOKE BeginPaint, hWnd, ADDR ps
         .IF hbackgroundImage != 0
