@@ -1233,6 +1233,24 @@ ParseHitSound PROC USES ebx esi edi
     cmp eax, hitSoundBytes
     ja parseFailed
     cmp eax, 12
+    mov ebx, esi
+    add ebx, eax
+    add esi, 12
+nextWavChunk:
+    cmp esi, ebx
+    je chunksFinished
+    ja parseFailed
+    mov eax, ebx
+    sub eax, esi
+    cmp eax, 8
+    jb parseFailed
+    mov edx, [esi + 4]
+    lea edi, [esi + 8]
+    mov eax, ebx
+    sub eax, edi
+    cmp edx, eax
+    ja parseFailed
     parseFailed:
+    chunksFinished:
 ParseHitSound ENDP
 end main
