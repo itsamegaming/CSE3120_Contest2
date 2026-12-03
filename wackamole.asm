@@ -100,6 +100,7 @@ titleImage BYTE "assets/title.bmp", 0
 playButtonImage BYTE "assets/playButton.bmp", 0
 howToPlayButtonImage BYTE "assets/howtoplaybutton.bmp", 0
 moleHillImage BYTE "assets/moleHill.bmp", 0
+hmoleHillImage DWORD ?
 moleHillTitleImageX DWORD ?
 moleHillTitleImageY DWORD ?
 moleHillImageWidth DWORD ?
@@ -392,6 +393,21 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
         ADDR highScoreRect, 0021h
         INVOKE SelectObject, ps.paintDC, oldFont  
     .ENDIF
+    .IF showTitleMoleHillImage != 0 && hmoleHillImage != 0
+        INVOKE CreateCompatibleDC, ps.paintDC
+            mov memoryDC, eax
+            .IF memoryDC != 0
+                INVOKE SelectObject, memoryDC, hmoleHillImage
+                mov oldBitmap, eax
+                ScaleValue moleHilltitleImageY, 650
+                ScaleValue moleHilltitleImageX, 300
+                ScaleValue moleHillImageWidth, 280
+                ScaleValue titleHeight, 190
+                INVOKE TransparentBlt, ps.paintDC, titleX, titleY, titleWidth, TitleHeight,memoryDC, 0, 0, 280, 190, 00000000h
+            .ENDIF
+            INVOKE SelectObject, memoryDC, oldBitmap
+            INVOKE DeleteDC, memoryDC
+     .ENDIF
      .IF showTitle != 0 && hTitleImage != 0
         INVOKE CreateCompatibleDC, ps.paintDC
             mov memoryDC, eax
