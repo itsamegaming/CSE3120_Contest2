@@ -38,7 +38,7 @@ DestroyWindow PROTO :DWORD
 CoInitializeEx PROTO :DWORD, :DWORD
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
 ParseHitSound PROTO
-CreateHitVoices PROTO
+LoadWavFile PROTO,pFilename:DWORD,pBuffer:DWORD,bufferCapacity:DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -316,10 +316,8 @@ closeSoundFile:
     call CloseFile
 loadSoundFinished:
     mov eax, hitSoundBytes
-.IF eax != 0
-    call ParseHitSound
-    mov hitParseOK, eax
-.ENDIF
+INVOKE ParseWavSound,ADDR hitSoundBuffer,hitSoundBytes,ADDR hitFormat,ADDR pHitSamples,ADDR hitAudioBytes
+mov hitParseOK, eax
 .IF hitParseOK != 0 && pMasterVoice != 0
     call CreateHitVoices
     mov hitVoiceResult, eax
@@ -1414,4 +1412,22 @@ checkNextHitVoice:
 playHitFinished:
     ret
 PlayHitSound ENDP
+LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
+    LOCAL inputHandle:DWORD 
+    LOCAL bytesLoaded:DWORD
+    mov bytesLoaded, 0
+    cmp bufferCapacity, 0
+    je wavLoadFinished
+    mov edx, pFilename
+    call OpenInputFile
+    cmp eax, -1
+    je wavLoadFinished
+    mov inputHandle, eax
+    mov eax, inputHandle
+    mov edx, pBuffer
+    mov ecx, bufferCapacity
+    call ReadFromFile
+    jc wavCloseInput
+    test eax, eax
+LoadWavFile ENDP
 end main
