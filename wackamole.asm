@@ -39,14 +39,32 @@ SetCursor PROTO STDCALL :DWORD
 ;changes window position, size or stacking order. Also used to refresh the window frame
 ;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowpos
 SetWindowPos PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;starts drawing for WM_PAINT and fills the paint structure with the drawing DC
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-beginpaint
 BeginPaint         PROTO :DWORD, :DWORD
+;finishes drawing and releases the DC obtained by BeginPaint
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-endpaint
 EndPaint           PROTO :DWORD, :DWORD
+;creates a memory DC so a bitmap can be selected into it and drawn from
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createcompatibledc
 CreateCompatibleDC PROTO :DWORD
+;selects a bitmap or font into a DC. Returns the old object so it can be restored
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-selectobject
 SelectObject       PROTO :DWORD, :DWORD
+;deletes a memory DC after it is finished being used
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-deletedc
 DeleteDC           PROTO :DWORD
+;copies part of a bitmap to another DC without resizing it
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-bitblt
 BitBlt             PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;sets how text backgrounds are drawn. TRANSPARENT keeps the background behind the text
+;https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-setbkmode
 SetBkMode          PROTO :DWORD, :DWORD
+;draws text inside a RECT using the alignment flags passed in
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-drawtexta
 DrawTextA          PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+;marks a rectangle or the whole window to be redrawn by WM_PAINT
+;https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-invalidaterect
 InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
 AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
 TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
