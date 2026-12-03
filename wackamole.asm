@@ -155,6 +155,8 @@ moleHillImage BYTE "assets/moleHill.bmp", 0
 pressedPlayButtonImage BYTE "assets/pressedPlayButton.bmp", 0
 hitSoundEffect BYTE "assets/Squeaky_Toy_Sound_Effect.wav", 0
 whackSoundFilename BYTE "assets/Whack.wav", 0
+howtoPlayButtonPressedImage BYTE "assets/howToPlayButtonPressed"
+hhowtoPlayButtonPressedImage DWORD
 whackSoundBuffer BYTE 131072 DUP(?)
 whackSoundBytes DWORD 0
 whackFormat HitWaveFormat <>
@@ -234,6 +236,7 @@ TIMER_HOLE9LEAVE EQU 19
 TIMER_GAME EQU 10
 TIMER_GAME_COUNT DWORD 5
 playButtonPressed BYTE 0
+howToPlayButtonPressed BYTE 0
 TIMER_START_GAME EQU 20
 hTIMER_GAME_COUNT DWORD ?
 TIMER_GAME_MESSAGE BYTE "Time Left: ", 0
@@ -370,6 +373,8 @@ INVOKE LoadImageA, NULL, ADDR moleHillImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hmoleHillimage, eax
 INVOKE LoadImageA, NULL, ADDR pressedPlayButtonImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
 mov hpressedPlayButtonImage, eax
+INVOKE LoadImageA, NULL, ADDR howtoPlayButtonPressedImage, IMAGE_BITMAP,0, 0, LR_LOADFROMFILE
+mov hhowtoPlayButtonPressedImage, eax
 INVOKE AddFontResourceExA, ADDR gameFont, FR_PRIVATE, NULL
 INVOKE GetClientRect, hMainWnd, ADDR rc
 mov eax, rc.right
@@ -458,7 +463,7 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
     xor eax, eax
     ret
     .ELSEIF uMsg == WM_LBUTTONDOWN
-    .IF showPlayButton != 0
+    .IF showPlayButton != 0 
     movsx eax, WORD PTR lParam
     movsx edx, WORD PTR lParam[2]
     .IF eax >= playButtonX && edx >= playButtonY
