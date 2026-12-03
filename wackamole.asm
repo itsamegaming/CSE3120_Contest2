@@ -1423,6 +1423,20 @@ INVOKE InvalidateRect, hMainWnd, NULL, FALSE
     INVOKE DestroyWindow, hHole9
     mov hHole9, 0
 .ENDIF
+.IF hNormalSilaghi != 0
+    INVOKE DeleteObject, hNormalSilaghi
+    mov hNormalSilaghi, 0
+.ENDIF
+
+.IF hGoodSilaghi != 0
+    INVOKE DeleteObject, hGoodSilaghi
+    mov hGoodSilaghi, 0
+.ENDIF
+
+.IF hBadSilaghi != 0
+    INVOKE DeleteObject, hBadSilaghi
+    mov hBadSilaghi, 0
+.ENDIF 
 INVOKE KillTimer, hMainWnd, TIMER_GAME
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
 INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
