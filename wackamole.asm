@@ -1008,12 +1008,25 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             xor eax, eax
         .ENDIF
     .ELSEIF uMsg == WM_TIMER
+        .IF wParam == TIMER_BACK_MENU
+            INVOKE KillTimer, hWnd, TIMER_BACK_MENU
+        .IF showHowToPage != 0 && backButtonPressed != 0
+            mov backButtonPressed, 0
+            call CreateStartMenu
+        .ENDIF
+    xor eax, eax
+    ret
+.ENDIF
         .IF wParam == TIMER_START_GAME
-            INVOKE KillTimer, hWnd, TIMER_START_GAME
+        INVOKE KillTimer, hWnd, TIMER_START_GAME
+        .IF gameRunning == 0 && showPlayButton != 0 && playButtonPressed != 0
             mov playButtonPressed, 0
             call CreateGame
             call StartGame
-        .ENDIF
+    .ENDIF
+    xor eax, eax
+    ret
+.ENDIF
         .IF wParam == TIMER_HOWTOPLAY_MENU
         INVOKE KillTimer, hWnd, TIMER_HOWTOPLAY_MENU
         .IF gameRunning == 0 && showHowToPlayButton != 0
@@ -1439,6 +1452,8 @@ mov TIMER_GAME_COUNT, 5
 ret
 EndGame ENDP
 CreateStartMenu PROC
+INVOKE KillTimer, hMainWnd, TIMER_BACK_MENU
+mov backButtonPressed, 0
 mov showHowToPage, 0
 mov showPlayButton, 1
 mov showHighScore, 1
@@ -1671,6 +1686,8 @@ LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD
     ret
 LoadWavFile ENDP
 CreateHowToPlayMenu PROC
+    INVOKE KillTimer, hMainWnd, TIMER_BACK_MENU
+    mov backButtonPressed, 0
     INVOKE KillTimer, hMainWnd, TIMER_START_GAME
     INVOKE KillTimer, hMainWnd, TIMER_HOWTOPLAY_MENU
     mov playButtonPressed, 0
