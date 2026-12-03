@@ -1372,5 +1372,23 @@ checkNextHitVoice:
     call DWORD PTR [eax + 100] 
     cmp voiceState.buffersQueued, 0
     je submitHitSound
+    inc esi
+    cmp esi, HIT_VOICE_COUNT
+    jb checkNextHitVoice
+    mov eax, 1                 
+    ret
+    submitHitSound:
+    mov eax, hitAudioBytes
+    mov hitBuffer.audioBytes, eax
+    mov eax, pHitSamples
+    mov hitBuffer.pAudioData, eax
+    mov eax, [ebx]
+    push 0                     
+    push OFFSET hitBuffer
+    push ebx
+    call DWORD PTR [eax + 84]  
+    test eax, eax
+    js playHitFinished
+
 PlayHitSound ENDP
 end main
