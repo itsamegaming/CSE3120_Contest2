@@ -1282,6 +1282,11 @@ nextWavChunk:
     cmp hitFormat.formatTag, 1
     jne parseFailed
     cmp hitFormat.bitsPerSample, 16
+    jne parseFailed
+    cmp hitFormat.channels, 0
+    je parseFailed
+    cmp hitFormat.samplesPerSec, 0
+    je parseFailed
     mov eax, 1
     ret
 parseFailed:

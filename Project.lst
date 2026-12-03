@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 00:59:11
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:00:23
 wackamole.asm						     Page 1 - 1
 
 
@@ -3688,18 +3688,18 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 	   00000000
  0000261C  83 3D 00020022 R	    cmp hitSoundBytes, 12
 	   0C
- 00002623  0F 82 00000100	    jb parseFailed
+ 00002623  0F 82 00000115	    jb parseFailed
  00002629  BE 0000001E R	    mov esi, OFFSET hitSoundBuffer
  0000262E  81 3E 46464952	    cmp DWORD PTR [esi], 46464952h
- 00002634  0F 85 000000EF	    jne parseFailed
+ 00002634  0F 85 00000104	    jne parseFailed
  0000263A  81 7E 08		    cmp DWORD PTR [esi + 8], 45564157h
 	   45564157
- 00002641  0F 85 000000E2	    jne parseFailed
+ 00002641  0F 85 000000F7	    jne parseFailed
  00002647  8B 46 04		    mov eax, [esi + 4]
  0000264A  83 C0 08		    add eax, 8
- 0000264D  0F 82 000000D6	    jc parseFailed
+ 0000264D  0F 82 000000EB	    jc parseFailed
  00002653  3B 05 00020022 R	    cmp eax, hitSoundBytes
- 00002659  0F 87 000000CA	    ja parseFailed
+ 00002659  0F 87 000000DF	    ja parseFailed
  0000265F  83 F8 0C		    cmp eax, 12
  00002662  8B DE		    mov ebx, esi
  00002664  03 D8		    add ebx, eax
@@ -3707,22 +3707,22 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00002669			nextWavChunk:
  00002669  3B F3		    cmp esi, ebx
  0000266B  0F 84 0000008D	    je chunksFinished
- 00002671  0F 87 000000B2	    ja parseFailed
+ 00002671  0F 87 000000C7	    ja parseFailed
  00002677  8B C3		    mov eax, ebx
  00002679  2B C6		    sub eax, esi
  0000267B  83 F8 08		    cmp eax, 8
- 0000267E  0F 82 000000A5	    jb parseFailed
+ 0000267E  0F 82 000000BA	    jb parseFailed
  00002684  8B 56 04		    mov edx, [esi + 4]
  00002687  8D 7E 08		    lea edi, [esi + 8]
  0000268A  8B C3		    mov eax, ebx
  0000268C  2B C7		    sub eax, edi
  0000268E  3B D0		    cmp edx, eax
- 00002690  0F 87 00000093	    ja parseFailed
+ 00002690  0F 87 000000A8	    ja parseFailed
 				    .IF DWORD PTR [esi] == 20746D66h
  00002696  81 3E 20746D66  *	    cmp    dword ptr [esi], 020746D66h
  0000269C  75 3A	   *	    jne    @C0178
  0000269E  83 FA 10		        cmp edx, 16
- 000026A1  0F 82 00000082	        jb parseFailed
+ 000026A1  0F 82 00000097	        jb parseFailed
  000026A7  8B 07		        mov eax, [edi]
  000026A9  A3 00000000 R	        mov DWORD PTR hitFormat[0], eax
  000026AE  8B 47 04		        mov eax, [edi + 4]
@@ -3748,40 +3748,47 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000026EC		   *@C017A:
  000026EC  8B C2		    mov eax, edx
  000026EE  40			    inc eax
- 000026EF  72 38		    jc parseFailed
+ 000026EF  72 4D		    jc parseFailed
  000026F1  83 E0 FE		    and eax, 0FFFFFFFEh
  000026F4  83 C6 08		    add esi, 8
  000026F7  03 F0		    add esi, eax
  000026F9  E9 FFFFFF6B		    jmp nextWavChunk
  000026FE			    chunksFinished:
  000026FE  83 7D FC 01		    cmp formatFound, 1
- 00002702  75 25		    jne parseFailed
+ 00002702  75 3A		    jne parseFailed
  00002704  83 3D 00000016 R	    cmp hitAudioBytes, 0
 	   00
- 0000270B  74 1C		    je parseFailed
+ 0000270B  74 31		    je parseFailed
  0000270D  66| 83 3D		    cmp hitFormat.formatTag, 1
 	   00000000 R 01
- 00002715  75 12		    jne parseFailed
+ 00002715  75 27		    jne parseFailed
  00002717  66| 83 3D		    cmp hitFormat.bitsPerSample, 16
 	   0000000E R 10
- 0000271F  B8 00000001		    mov eax, 1
+ 0000271F  75 1D		    jne parseFailed
+ 00002721  66| 83 3D		    cmp hitFormat.channels, 0
+	   00000002 R 00
+ 00002729  74 13		    je parseFailed
+ 0000272B  83 3D 00000004 R	    cmp hitFormat.samplesPerSec, 0
+	   00
+ 00002732  74 0A		    je parseFailed
+ 00002734  B8 00000001		    mov eax, 1
 				    ret
- 00002724  5F		   *	    pop    edi
- 00002725  5E		   *	    pop    esi
- 00002726  5B		   *	    pop    ebx
- 00002727  C9		   *	    leave  
- 00002728  C3		   *	    ret    00000h
- 00002729			parseFailed:
- 00002729  33 C0		    xor eax, eax
+ 00002739  5F		   *	    pop    edi
+ 0000273A  5E		   *	    pop    esi
+ 0000273B  5B		   *	    pop    ebx
+ 0000273C  C9		   *	    leave  
+ 0000273D  C3		   *	    ret    00000h
+ 0000273E			parseFailed:
+ 0000273E  33 C0		    xor eax, eax
 				    ret
- 0000272B  5F		   *	    pop    edi
- 0000272C  5E		   *	    pop    esi
- 0000272D  5B		   *	    pop    ebx
- 0000272E  C9		   *	    leave  
- 0000272F  C3		   *	    ret    00000h
- 00002730			ParseHitSound ENDP
+ 00002740  5F		   *	    pop    edi
+ 00002741  5E		   *	    pop    esi
+ 00002742  5B		   *	    pop    ebx
+ 00002743  C9		   *	    leave  
+ 00002744  C3		   *	    ret    00000h
+ 00002745			ParseHitSound ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 00:59:11
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:00:23
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -3924,7 +3931,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 00020463 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 00002730 DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00002745 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -4005,11 +4012,11 @@ MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ParseDecimal32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-ParseHitSound  . . . . . . . . .	P Near	 000025F8 _TEXT	Length= 00000138 Public STDCALL
+ParseHitSound  . . . . . . . . .	P Near	 000025F8 _TEXT	Length= 0000014D Public STDCALL
   formatFound  . . . . . . . . .	DWord	 bp - 00000004
   nextWavChunk . . . . . . . . .	L Near	 00002669 _TEXT	
   chunksFinished . . . . . . . .	L Near	 000026FE _TEXT	
-  parseFailed  . . . . . . . . .	L Near	 00002729 _TEXT	
+  parseFailed  . . . . . . . . .	L Near	 0000273E _TEXT	
 ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 PostQuitMessage  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
