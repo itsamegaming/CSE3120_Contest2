@@ -37,8 +37,9 @@ SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
 DestroyWindow PROTO :DWORD
 CoInitializeEx PROTO :DWORD, :DWORD
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
-ParseHitSound PROTO
 LoadWavFile PROTO,pFilename:DWORD,pBuffer:DWORD,bufferCapacity:DWORD
+CreateSoundVoices PROTO,pFormat:DWORD, pVoices:DWORD,voiceCount:DWORD, pCreated:DWORD
+PlaySoundEffect PROTO,pVoices:DWORD, voiceCount:DWORD,pSamples:DWORD, audioBytes:DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -284,40 +285,24 @@ mov audioInitResult, eax
 .ENDIF
 .IF audioInitResult == 0 && pXAudio2 != 0
     mov ecx, pXAudio2
-    mov eax, [ecx]          
-    push 6                  
-    push 0                  
-    push 0                  
-    push 0                  
-    push 0               
-    push 0                  
+    mov eax, [ecx]
+    push 6                      
+    push 0                     
+    push 0                     
+    push 0                      
+    push 0                     
+    push 0                      
     push OFFSET pMasterVoice
-    push ecx               
-    call DWORD PTR [eax + 28]
+    push ecx
+    call DWORD PTR [eax + 28]   
     mov masterVoiceResult, eax
 .ENDIF
-mov hitSoundBytes, 0
-mov edx, OFFSET hitSoundEffect
-    call OpenInputFile
-    cmp eax, -1
-    je loadSoundFinished
-    mov hitSoundFile, eax
-    mov edx, OFFSET hitSoundBuffer
-    mov ecx, SIZEOF hitSoundBuffer
-    call ReadFromFile
-    jc closeSoundFile
-    test eax, eax
-    jz closeSoundFile
-    cmp eax, SIZEOF hitSoundBuffer
-    jae closeSoundFile
-    mov hitSoundBytes, eax
-closeSoundFile:
-    mov eax, hitSoundFile
-    call CloseFile
-loadSoundFinished:
-    mov eax, hitSoundBytes
-INVOKE ParseWavSound,ADDR hitSoundBuffer,hitSoundBytes,ADDR hitFormat,ADDR pHitSamples,ADDR hitAudioBytes
-mov hitParseOK, eax
+INVOKE LoadWavFile,ADDR hitSoundEffect,ADDR hitSoundBuffer,SIZEOF hitSoundBuffer
+mov hitSoundBytes, eax
+.IF hitSoundBytes != 0
+    INVOKE ParseWavSound,ADDR hitSoundBuffer,hitSoundBytes,ADDR hitFormat, ADDR pHitSamples,ADDR hitAudioBytes
+    mov hitParseOK, eax
+.ENDIf
 .IF hitParseOK != 0 && pMasterVoice != 0
     call CreateHitVoices
     mov hitVoiceResult, eax
@@ -1429,5 +1414,14 @@ LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD
     call ReadFromFile
     jc wavCloseInput
     test eax, eax
+    cmp eax, bufferCapacity
+    jae wavCloseInput
+    mov bytesLoaded, eax
+    wavCloseInput:
+    mov eax, inputHandle
+    call CloseFile
+    wavLoadFinished:
+    mov eax, bytesLoaded
+    ret
 LoadWavFile ENDP
 end main
