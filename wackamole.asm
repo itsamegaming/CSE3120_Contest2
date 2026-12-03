@@ -304,6 +304,7 @@ mov hitSoundBytes, eax
     mov hitParseOK, eax
 .ENDIf
 .IF hitParseOK != 0 && pMasterVoice != 0
+    INVOKE CreateSoundVoices,ADDR hitFormat,ADDR hitVoices,LENGTHOF hitVoices,ADDR hitVoicesCreated
     mov hitVoiceResult, eax
 .ENDIF
 call Randomize
@@ -367,8 +368,8 @@ Message_Loop:
 	  jmp Exit_Program
 	.ENDIF
     .IF DWORD PTR msg[4] == WM_LBUTTONDOWN
-        call PlayHitSound
-        mov hitPlayResult, eax
+        INVOKE PlaySoundEffect, ADDR hitVoices,hitVoicesCreated,pHitSamples,hitAudioBytes
+mov hitPlayResult, eax
     .ENDIF
 	INVOKE DispatchMessage, ADDR msg
     jmp Message_Loop
@@ -1356,6 +1357,13 @@ createNextSoundVoice:
     call DWORD PTR [eax + 20]
     test eax, eax
     js soundVoiceCreationFailed
+    mov ecx, pCreated
+    inc DWORD PTR [ecx]
+    add edi, 4
+    dec esi
+    jnz createNextSoundVoice
+    xor eax, eax
+    ret
 soundVoiceCreationFailed:
     ret
 CreateSoundVoices ENDP
@@ -1406,6 +1414,14 @@ submitSoundEffect:
     mov eax, [ebx]
     lea edx, soundBuffer
     push 0
+    mov eax, [ebx]
+    push 0
+    push 0
+    push ebx
+    call DWORD PTR [eax + 76]
+soundEffectFinished:
+    ret
+PlaySoundEffect ENDP
 LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
     LOCAL inputHandle:DWORD 
     LOCAL bytesLoaded:DWORD
