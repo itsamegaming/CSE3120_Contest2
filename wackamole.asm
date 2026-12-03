@@ -49,8 +49,8 @@ ScaleValue MACRO destination, original
     mov destination, eax
 ENDM
 .data
-centerX DWORD ?
-centerY DWORD ?
+molecenterX DWORD ?
+molecenterY DWORD ?
 GWL_STYLE       EQU -16
 WS_THICKFRAME   EQU 00040000h
 WS_MAXIMIZEBOX  EQU 00010000h
@@ -418,11 +418,23 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .IF memoryDC != 0
                 INVOKE SelectObject, memoryDC, hmoleHillImage
                 mov oldBitmap, eax
-                ScaleValue moleHilltitleImageY, 650
-                ScaleValue moleHilltitleImageX, 300
-                ScaleValue moleHillImageWidth, 280
-                ScaleValue moleHillImageHeight, 190
-                INVOKE TransparentBlt, ps.paintDC, moleHilltitleImageX, moleHilltitleImageY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                ScaleValue moleHillImageWidth, 190
+                ScaleValue moleHillImageHeight, 100
+                INVOKE GetClientRect, hMainWnd, ADDR rc
+                mov eax, rc.right
+                sub eax, holeSize
+                shr eax, 1
+                mov molecenterX, eax
+                mov eax, rc.bottom
+                sub eax, holeSize
+                shr eax, 1
+                add eax, 20
+                mov molecenterY, eax
+                INVOKE TransparentBlt, ps.paintDC, moleCenterX, moleCenterY, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
+                mov eax, moleCenterX
+                mov ebx, moleCenterY
+                sub ebx, holeGapY
+                INVOKE TransparentBlt, ps.paintDC, eax, ebx, moleHillImageWidth, moleHillImageHeight,memoryDC, 0, 0, 280, 190, 00000000h
             .ENDIF
             INVOKE SelectObject, memoryDC, oldBitmap
             INVOKE DeleteDC, memoryDC
@@ -863,6 +875,7 @@ StartGame PROC
     INVOKE SetWindowPos, hMainWnd, NULL, 0, 0, 0, 0, 0037h
     mov showScore, 1
     mov showTimer, 1
+    mov showGameMoleHillImage, 1
     mov showPlayButton, 0
     mov showHighScore, 0
     mov showTitle, 0
