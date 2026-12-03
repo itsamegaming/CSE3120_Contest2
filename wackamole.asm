@@ -37,6 +37,7 @@ SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
 DestroyWindow PROTO :DWORD
 CoInitializeEx PROTO :DWORD, :DWORD
 XAudio2Create  PROTO :DWORD, :DWORD, :DWORD
+ParseHitSound PROTO
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -53,7 +54,20 @@ ScaleValue MACRO destination, original
     div scaleDen
     mov destination, eax
 ENDM
+HitWaveFormat STRUCT 1
+    formatTag       WORD 0
+    channels        WORD 0
+    samplesPerSec   DWORD 0
+    avgBytesPerSec  DWORD 0
+    blockAlign      WORD 0
+    bitsPerSample   WORD 0
+    extraSize       WORD 0
+HitWaveFormat ENDS
 .data
+hitFormat     HitWaveFormat <>
+pHitSamples   DWORD 0
+hitAudioBytes DWORD 0
+hitParseOK    DWORD 0
 hitSoundBuffer BYTE 131072 DUP(?)
 hitSoundFile   DWORD ?
 hitSoundBytes  DWORD 0
@@ -262,11 +276,14 @@ mov hitSoundBytes, 0
 mov edx, OFFSET hitSoundEffect
     call OpenInputFile
     cmp eax, -1
+    je loadSoundFinished
     mov hitSoundFile, eax
     mov edx, OFFSET hitSoundBuffer
     mov ecx, SIZEOF hitSoundBuffer
     call ReadFromFile
+    jc closeSoundFile
     test eax, eax
+    jz closeSoundFile
     cmp eax, SIZEOF hitSoundBuffer
     jae closeSoundFile
     mov hitSoundBytes, eax
