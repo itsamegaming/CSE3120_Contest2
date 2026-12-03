@@ -81,6 +81,7 @@ HitVoiceState STRUCT 4
     samplesPlayed QWORD 0
 HitVoiceState ENDS
 .data
+ParseWavSound PROTO,pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
 hitBuffer HitAudioBuffer <>
 hitPlayResult DWORD 0
 hitFormat     HitWaveFormat <>
@@ -383,6 +384,10 @@ Message_Loop:
 	.IF eax == 0
 	  jmp Exit_Program
 	.ENDIF
+    .IF DWORD PTR msg[4] == WM_LBUTTONDOWN
+        call PlayHitSound
+        mov hitPlayResult, eax
+    .ENDIF
 	INVOKE DispatchMessage, ADDR msg
     jmp Message_Loop
 Exit_Program:
@@ -1246,18 +1251,18 @@ INVOKE ShowWindow, hMainWnd, SW_SHOW
 INVOKE UpdateWindow, hMainWnd
 ret
 CreateStartMenu ENDP
-ParseHitSound PROC USES ebx esi edi
+ParseWavSound PROC USES ebx esi edi, pWav:DWORD, wavBytes:DWORD, pFormat:DWORD, ppSamples:DWORD, pAudioBytes:DWORD
     LOCAL formatFound:DWORD
     mov formatFound, 0
-    mov pHitSamples, 0
-    mov hitAudioBytes, 0
-    cmp hitSoundBytes, 12
-    jb parseFailed
-    mov esi, OFFSET hitSoundBuffer
+    mov eax, ppSamples
+    mov DWORD PTR [eax], 0
+    mov eax, pAudioBytes
+    mov DWORD PTR [eax], 0
+    cmp wavBytes, 12
+    jb wavParseFailed
+    mov esi, pWav
     cmp DWORD PTR [esi], 46464952h
-    jne parseFailed
     cmp DWORD PTR [esi + 8], 45564157h
-    jne parseFailed
     mov eax, [esi + 4]
     add eax, 8
     jc parseFailed
@@ -1389,6 +1394,12 @@ checkNextHitVoice:
     call DWORD PTR [eax + 84]  
     test eax, eax
     js playHitFinished
-
+    mov eax, [ebx]
+    push 0                     
+    push 0                     
+    push ebx
+    call DWORD PTR [eax + 76]  
+playHitFinished:
+    ret
 PlayHitSound ENDP
 end main
