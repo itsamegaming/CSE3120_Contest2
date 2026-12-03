@@ -29,6 +29,7 @@ InvalidateRect     PROTO :DWORD, :DWORD, :DWORD
 AddFontResourceExA PROTO :DWORD, :DWORD, :DWORD
 TransparentBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 StretchBlt PROTO :DWORD, :DWORD, :DWORD, :DWORD, :DWORD,:DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
+DeleteObject PROTO :DWORD
 IMAGE_CURSOR EQU 2
 RandomPicture PROTO, holeNumber:DWORD
 GamePaint STRUCT
@@ -287,7 +288,19 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
                     mov scaleNum, eax
                     mov scaleDen, 1080
                 .ENDIF
-             INVOKE InvalidateRect, hWnd, NULL, TRUE
+                INVOKE InvalidateRect, hWnd, NULL, TRUE
+                .IF hFont != 0
+                    INVOKE DeleteObject, hFont
+                    mov hFont, 0
+                .ENDIF
+                ScaleValue scaledFontSize, 80
+                .IF scaledFontSize == 0
+                    mov scaledFontSize, 1
+                .ENDIF
+                mov eax, scaledFontSize
+                neg eax
+                INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
+                mov hFont, eax
             .ENDIF
         .ENDIF
     xor eax, eax
@@ -307,6 +320,8 @@ WinProc PROC hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .ENDIF
         .ENDIF
     .ENDIF
+    xor eax, eax
+    ret
     .ELSEIF uMsg == WM_PAINT
         INVOKE BeginPaint, hWnd, ADDR ps
         .IF hbackgroundImage != 0
