@@ -304,7 +304,6 @@ mov hitSoundBytes, eax
     mov hitParseOK, eax
 .ENDIf
 .IF hitParseOK != 0 && pMasterVoice != 0
-    call CreateHitVoices
     mov hitVoiceResult, eax
 .ENDIF
 call Randomize
@@ -1357,51 +1356,36 @@ createNextSoundVoice:
     call DWORD PTR [eax + 20]
     test eax, eax
     js soundVoiceCreationFailed
-hitVoiceCreationFailed:
+soundVoiceCreationFailed:
     ret
 CreateSoundVoices ENDP
-PlayHitSound PROC USES ebx esi
+PlaySoundEffect PROC USES ebx esi edi,
+    pVoices:DWORD, voiceCount:DWORD,
+    pSamples:DWORD, audioBytes:DWORD
     LOCAL voiceState:HitVoiceState
-    .IF hitVoicesCreated != HIT_VOICE_COUNT || hitParseOK == 0
-        mov eax, 80004005h
+    LOCAL soundBuffer:HitAudioBuffer
+    .IF pVoices == 0 || voiceCount == 0
+        mov eax, 80070057h
         ret
     .ENDIF
+    .IF pSamples == 0 || audioBytes == 0
+        mov eax, 80070057h
+        ret
+    .ENDIF
+    mov edi, pVoices
     xor esi, esi
-checkNextHitVoice:
-    mov ebx, hitVoices[esi*4]
+    checkNextSoundVoice:
+    mov ebx, [edi + esi*4]
+    test ebx, ebx
+    jz advanceSoundVoice
     mov eax, [ebx]
     lea edx, voiceState
-    push 100h                
+    push 100h
     push edx
     push ebx
-    call DWORD PTR [eax + 100] 
+    call DWORD PTR [eax + 100]
     cmp voiceState.buffersQueued, 0
-    je submitHitSound
-    inc esi
-    cmp esi, HIT_VOICE_COUNT
-    jb checkNextHitVoice
-    mov eax, 1                 
-    ret
-    submitHitSound:
-    mov eax, hitAudioBytes
-    mov hitBuffer.audioBytes, eax
-    mov eax, pHitSamples
-    mov hitBuffer.pAudioData, eax
-    mov eax, [ebx]
-    push 0                     
-    push OFFSET hitBuffer
-    push ebx
-    call DWORD PTR [eax + 84]  
-    test eax, eax
-    js playHitFinished
-    mov eax, [ebx]
-    push 0                     
-    push 0                     
-    push ebx
-    call DWORD PTR [eax + 76]  
-playHitFinished:
-    ret
-PlayHitSound ENDP
+    je submitSoundEffect
 LoadWavFile PROC pFilename:DWORD, pBuffer:DWORD, bufferCapacity:DWORD 
     LOCAL inputHandle:DWORD 
     LOCAL bytesLoaded:DWORD
