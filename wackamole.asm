@@ -1315,22 +1315,26 @@ nextGenericWavChunk:
     jmp nextWavChunk
     chunksFinished:
     cmp formatFound, 1
-    jne parseFailed
-    cmp hitAudioBytes, 0
-    je parseFailed
-    cmp hitFormat.formatTag, 1
-    jne parseFailed
-    cmp hitFormat.bitsPerSample, 16
-    jne parseFailed
-    cmp hitFormat.channels, 0
-    je parseFailed
-    cmp hitFormat.samplesPerSec, 0
-    je parseFailed
-    mov eax, 1
-    ret
-parseFailed:
-    xor eax, eax
-    ret
+    .ELSEIF DWORD PTR [esi] == 61746164h
+        mov ecx, ppSamples
+        mov [ecx], edi
+        mov ecx, pAudioBytes
+        mov [ecx], edx
+    .ENDIF
+    mov eax, edx
+    inc eax
+    jc wavParseFailed
+    and eax, 0FFFFFFFEh
+    add esi, 8
+    add esi, eax
+    jmp nextGenericWavChunk
+
+genericChunksFinished:
+    cmp formatFound, 1
+    jne wavParseFailed
+    mov ecx, pAudioBytes
+    cmp DWORD PTR [ecx], 0
+    je wavParseFailed
 ParseHitSound ENDP
 CreateHitVoices PROC USES ebx esi edi
     .IF pXAudio2 == 0 || pMasterVoice == 0 || hitParseOK == 0
