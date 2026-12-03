@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 21:38:41
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 21:40:35
 wackamole.asm						     Page 1 - 1
 
 
@@ -58,6 +58,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				DeleteObject PROTO :DWORD
 				GetWindowLongA PROTO :DWORD, :DWORD
 				SetWindowLongA PROTO :DWORD, :DWORD, :DWORD
+				DestroyWindow PROTO :DWORD
  = 00000002			IMAGE_CURSOR EQU 2
 				RandomPicture PROTO, holeNumber:DWORD
  00000040			GamePaint STRUCT
@@ -215,7 +216,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  0000021B 50 69 78 65 6C	fontName BYTE "Pixelfont", 0
 	   66 6F 6E 74 00
  00000225 00000000		hbackgroundImage DWORD ?
- 00000229 61 73 73 65 74	hammer BYTE "assets/hammer_left_face.cur", 0
+ 00000229 61 73 73 65 74hammer BYTE "assets/hammer_left_face.cur", 0
 	   73 2F 68 61 6D
 	   6D 65 72 5F 6C
 	   65 66 74 5F 66
@@ -514,7 +515,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  000001CF  50		   *	    push   eax
  000001D0  E8 00000000 E   *	    call   CreateFontA
  000001D5  A3 0000037E R	mov hFont, eax
- 000001DA  E8 0000220A		Call CreateStartMenu
+ 000001DA  E8 00002223		Call CreateStartMenu
  000001DF			Message_Loop:
 					INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
  000001DF  6A 00	   *	    push   +000000000h
@@ -2332,7 +2333,7 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 	   00		   *	    cmp    TIMER_GAME_COUNT, 000h
  000015CB  77 0A	   *	    ja	@C00FC
  000015CD  E8 00000C2F		                Call EndGame
- 000015D2  E8 00000E12		                Call CreateStartMenu
+ 000015D2  E8 00000E2B		                Call CreateStartMenu
 				            .ENDIF
 				        .ENDIF
  000015D7		   *@C00FC:
@@ -3302,173 +3303,167 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
 				.IF hHole1 != 0
  0000225F  83 3D 000002C7 R
 	   00		   *	    cmp    hHole1, 000h
- 00002266  74 0A	   *	    je	@C0158
+ 00002266  74 15	   *	    je	@C0158
 				    INVOKE DestroyWindow, hHole1
-wackamole.asm(1056) : error A2006:undefined symbol : DestroyWindow
- 00002268  C7 05 000002C7 R	    mov hHole1, 0
+ 00002268  FF 35 000002C7 R *	    push   hHole1
+ 0000226E  E8 00000000 E   *	    call   DestroyWindow
+ 00002273  C7 05 000002C7 R	    mov hHole1, 0
 	   00000000
 				.ENDIF
- 00002272		   *@C0158:
+ 0000227D		   *@C0158:
 				.IF hHole2 != 0
- 00002272  83 3D 000002CB R
+ 0000227D  83 3D 000002CB R
 	   00		   *	    cmp    hHole2, 000h
- 00002279  74 0A	   *	    je	@C015A
+ 00002284  74 15	   *	    je	@C015A
 				    INVOKE DestroyWindow, hHole2
-wackamole.asm(1060) : error A2006:undefined symbol : DestroyWindow
- 0000227B  C7 05 000002CB R	    mov hHole2, 0
+ 00002286  FF 35 000002CB R *	    push   hHole2
+ 0000228C  E8 00000000 E   *	    call   DestroyWindow
+ 00002291  C7 05 000002CB R	    mov hHole2, 0
 	   00000000
 				.ENDIF
- 00002285		   *@C015A:
+ 0000229B		   *@C015A:
 				.IF hHole3 != 0
- 00002285  83 3D 000002CF R
+ 0000229B  83 3D 000002CF R
 	   00		   *	    cmp    hHole3, 000h
- 0000228C  74 0A	   *	    je	@C015C
+ 000022A2  74 15	   *	    je	@C015C
 				    INVOKE DestroyWindow, hHole3
-wackamole.asm(1064) : error A2006:undefined symbol : DestroyWindow
- 0000228E  C7 05 000002CF R	    mov hHole3, 0
+ 000022A4  FF 35 000002CF R *	    push   hHole3
+ 000022AA  E8 00000000 E   *	    call   DestroyWindow
+ 000022AF  C7 05 000002CF R	    mov hHole3, 0
 	   00000000
 				.ENDIF
- 00002298		   *@C015C:
+ 000022B9		   *@C015C:
 				.IF hHole4 != 0
- 00002298  83 3D 000002D3 R
+ 000022B9  83 3D 000002D3 R
 	   00		   *	    cmp    hHole4, 000h
- 0000229F  74 0A	   *	    je	@C015E
+ 000022C0  74 15	   *	    je	@C015E
 				    INVOKE DestroyWindow, hHole1
-wackamole.asm(1068) : error A2006:undefined symbol : DestroyWindow
- 000022A1  C7 05 000002D3 R	    mov hHole4, 0
+ 000022C2  FF 35 000002C7 R *	    push   hHole1
+ 000022C8  E8 00000000 E   *	    call   DestroyWindow
+ 000022CD  C7 05 000002D3 R	    mov hHole4, 0
 	   00000000
 				.ENDIF
- 000022AB		   *@C015E:
-				.IF hHole5 != 0
- 000022AB  83 3D 000002D7 R
-	   00		   *	    cmp    hHole5, 000h
- 000022B2  74 0A	   *	    je	@C0160
-				    INVOKE DestroyWindow, hHole5
-wackamole.asm(1072) : error A2006:undefined symbol : DestroyWindow
- 000022B4  C7 05 000002D7 R	    mov hHole5, 0
-	   00000000
-				.ENDIF
- 000022BE		   *@C0160:
+ 000022D7		   *@C015E:
 				INVOKE KillTimer, hMainWnd, TIMER_GAME
- 000022BE  6A 0A	   *	    push   +00000000Ah
- 000022C0  FF 35 000002BF R *	    push   hMainWnd
- 000022C6  E8 00000000 E   *	    call   KillTimer
+ 000022D7  6A 0A	   *	    push   +00000000Ah
+ 000022D9  FF 35 000002BF R *	    push   hMainWnd
+ 000022DF  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 000022CB  6A 01	   *	    push   +000000001h
- 000022CD  FF 35 000002BF R *	    push   hMainWnd
- 000022D3  E8 00000000 E   *	    call   KillTimer
+ 000022E4  6A 01	   *	    push   +000000001h
+ 000022E6  FF 35 000002BF R *	    push   hMainWnd
+ 000022EC  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1RETURN
- 000022D8  6A 01	   *	    push   +000000001h
- 000022DA  FF 35 000002BF R *	    push   hMainWnd
- 000022E0  E8 00000000 E   *	    call   KillTimer
+ 000022F1  6A 01	   *	    push   +000000001h
+ 000022F3  FF 35 000002BF R *	    push   hMainWnd
+ 000022F9  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2RETURN
- 000022E5  6A 02	   *	    push   +000000002h
- 000022E7  FF 35 000002BF R *	    push   hMainWnd
- 000022ED  E8 00000000 E   *	    call   KillTimer
+ 000022FE  6A 02	   *	    push   +000000002h
+ 00002300  FF 35 000002BF R *	    push   hMainWnd
+ 00002306  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3RETURN
- 000022F2  6A 03	   *	    push   +000000003h
- 000022F4  FF 35 000002BF R *	    push   hMainWnd
- 000022FA  E8 00000000 E   *	    call   KillTimer
+ 0000230B  6A 03	   *	    push   +000000003h
+ 0000230D  FF 35 000002BF R *	    push   hMainWnd
+ 00002313  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4RETURN
- 000022FF  6A 04	   *	    push   +000000004h
- 00002301  FF 35 000002BF R *	    push   hMainWnd
- 00002307  E8 00000000 E   *	    call   KillTimer
+ 00002318  6A 04	   *	    push   +000000004h
+ 0000231A  FF 35 000002BF R *	    push   hMainWnd
+ 00002320  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5RETURN
- 0000230C  6A 05	   *	    push   +000000005h
- 0000230E  FF 35 000002BF R *	    push   hMainWnd
- 00002314  E8 00000000 E   *	    call   KillTimer
+ 00002325  6A 05	   *	    push   +000000005h
+ 00002327  FF 35 000002BF R *	    push   hMainWnd
+ 0000232D  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6RETURN
- 00002319  6A 06	   *	    push   +000000006h
- 0000231B  FF 35 000002BF R *	    push   hMainWnd
- 00002321  E8 00000000 E   *	    call   KillTimer
+ 00002332  6A 06	   *	    push   +000000006h
+ 00002334  FF 35 000002BF R *	    push   hMainWnd
+ 0000233A  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7RETURN
- 00002326  6A 07	   *	    push   +000000007h
- 00002328  FF 35 000002BF R *	    push   hMainWnd
- 0000232E  E8 00000000 E   *	    call   KillTimer
+ 0000233F  6A 07	   *	    push   +000000007h
+ 00002341  FF 35 000002BF R *	    push   hMainWnd
+ 00002347  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8RETURN
- 00002333  6A 08	   *	    push   +000000008h
- 00002335  FF 35 000002BF R *	    push   hMainWnd
- 0000233B  E8 00000000 E   *	    call   KillTimer
+ 0000234C  6A 08	   *	    push   +000000008h
+ 0000234E  FF 35 000002BF R *	    push   hMainWnd
+ 00002354  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9RETURN
- 00002340  6A 09	   *	    push   +000000009h
- 00002342  FF 35 000002BF R *	    push   hMainWnd
- 00002348  E8 00000000 E   *	    call   KillTimer
+ 00002359  6A 09	   *	    push   +000000009h
+ 0000235B  FF 35 000002BF R *	    push   hMainWnd
+ 00002361  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE1LEAVE
- 0000234D  6A 0B	   *	    push   +00000000Bh
- 0000234F  FF 35 000002BF R *	    push   hMainWnd
- 00002355  E8 00000000 E   *	    call   KillTimer
+ 00002366  6A 0B	   *	    push   +00000000Bh
+ 00002368  FF 35 000002BF R *	    push   hMainWnd
+ 0000236E  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE2LEAVE
- 0000235A  6A 0C	   *	    push   +00000000Ch
- 0000235C  FF 35 000002BF R *	    push   hMainWnd
- 00002362  E8 00000000 E   *	    call   KillTimer
+ 00002373  6A 0C	   *	    push   +00000000Ch
+ 00002375  FF 35 000002BF R *	    push   hMainWnd
+ 0000237B  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE3LEAVE
- 00002367  6A 0D	   *	    push   +00000000Dh
- 00002369  FF 35 000002BF R *	    push   hMainWnd
- 0000236F  E8 00000000 E   *	    call   KillTimer
+ 00002380  6A 0D	   *	    push   +00000000Dh
+ 00002382  FF 35 000002BF R *	    push   hMainWnd
+ 00002388  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE4LEAVE
- 00002374  6A 0E	   *	    push   +00000000Eh
- 00002376  FF 35 000002BF R *	    push   hMainWnd
- 0000237C  E8 00000000 E   *	    call   KillTimer
+ 0000238D  6A 0E	   *	    push   +00000000Eh
+ 0000238F  FF 35 000002BF R *	    push   hMainWnd
+ 00002395  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE5LEAVE
- 00002381  6A 0F	   *	    push   +00000000Fh
- 00002383  FF 35 000002BF R *	    push   hMainWnd
- 00002389  E8 00000000 E   *	    call   KillTimer
+ 0000239A  6A 0F	   *	    push   +00000000Fh
+ 0000239C  FF 35 000002BF R *	    push   hMainWnd
+ 000023A2  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE6LEAVE
- 0000238E  6A 10	   *	    push   +000000010h
- 00002390  FF 35 000002BF R *	    push   hMainWnd
- 00002396  E8 00000000 E   *	    call   KillTimer
+ 000023A7  6A 10	   *	    push   +000000010h
+ 000023A9  FF 35 000002BF R *	    push   hMainWnd
+ 000023AF  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE7LEAVE
- 0000239B  6A 11	   *	    push   +000000011h
- 0000239D  FF 35 000002BF R *	    push   hMainWnd
- 000023A3  E8 00000000 E   *	    call   KillTimer
+ 000023B4  6A 11	   *	    push   +000000011h
+ 000023B6  FF 35 000002BF R *	    push   hMainWnd
+ 000023BC  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE8LEAVE
- 000023A8  6A 12	   *	    push   +000000012h
- 000023AA  FF 35 000002BF R *	    push   hMainWnd
- 000023B0  E8 00000000 E   *	    call   KillTimer
+ 000023C1  6A 12	   *	    push   +000000012h
+ 000023C3  FF 35 000002BF R *	    push   hMainWnd
+ 000023C9  E8 00000000 E   *	    call   KillTimer
 				INVOKE KillTimer, hMainWnd, TIMER_HOLE9LEAVE
- 000023B5  6A 13	   *	    push   +000000013h
- 000023B7  FF 35 000002BF R *	    push   hMainWnd
- 000023BD  E8 00000000 E   *	    call   KillTimer
- 000023C2  A1 0000034F R	mov eax, score
+ 000023CE  6A 13	   *	    push   +000000013h
+ 000023D0  FF 35 000002BF R *	    push   hMainWnd
+ 000023D6  E8 00000000 E   *	    call   KillTimer
+ 000023DB  A1 0000034F R	mov eax, score
 				.IF eax > highScore
- 000023C7  3B 05 000003A3 R *	    cmp    eax, highScore
- 000023CD  76 05	   *	    jbe    @C0162
- 000023CF  A3 000003A3 R	    mov highScore, eax
+ 000023E0  3B 05 000003A3 R *	    cmp    eax, highScore
+ 000023E6  76 05	   *	    jbe    @C0160
+ 000023E8  A3 000003A3 R	    mov highScore, eax
 				.ENDIF
- 000023D4		   *@C0162:
- 000023D4  C7 05 0000034F R	mov score, 0
+ 000023ED		   *@C0160:
+ 000023ED  C7 05 0000034F R	mov score, 0
 	   00000000
- 000023DE  C7 05 000002EB R	mov TIMER_GAME_COUNT, 5
+ 000023F7  C7 05 000002EB R	mov TIMER_GAME_COUNT, 5
 	   00000005
- 000023E8  C3			ret
- 000023E9			EndGame ENDP
- 000023E9			CreateStartMenu PROC
- 000023E9  C6 05 00000205 R	mov showPlayButton, 1
+ 00002401  C3			ret
+ 00002402			EndGame ENDP
+ 00002402			CreateStartMenu PROC
+ 00002402  C6 05 00000205 R	mov showPlayButton, 1
 	   01
- 000023F0  C7 05 000000C7 R	mov showHighScore, 1
+ 00002409  C7 05 000000C7 R	mov showHighScore, 1
 	   00000001
- 000023FA  C7 05 000000CB R	mov showTitle, 1
+ 00002413  C7 05 000000CB R	mov showTitle, 1
 	   00000001
- 00002404  C6 05 0000021A R	mov showhowtoPlayButton, 1
+ 0000241D  C6 05 0000021A R	mov showhowtoPlayButton, 1
 	   01
- 0000240B  C6 05 000001EF R	mov showTitleMoleHillImage, 1
+ 00002424  C6 05 000001EF R	mov showTitleMoleHillImage, 1
 	   01
 				INVOKE InvalidateRect, hMainWnd, NULL, FALSE
- 00002412  6A 00	   *	    push   +000000000h
- 00002414  6A 00	   *	    push   +000000000h
- 00002416  FF 35 000002BF R *	    push   hMainWnd
- 0000241C  E8 00000000 E   *	    call   InvalidateRect
+ 0000242B  6A 00	   *	    push   +000000000h
+ 0000242D  6A 00	   *	    push   +000000000h
+ 0000242F  FF 35 000002BF R *	    push   hMainWnd
+ 00002435  E8 00000000 E   *	    call   InvalidateRect
 				INVOKE ShowWindow, hMainWnd, SW_SHOW
- 00002421  6A 05	   *	    push   +000000005h
- 00002423  FF 35 000002BF R *	    push   hMainWnd
- 00002429  E8 00000000 E   *	    call   ShowWindow
+ 0000243A  6A 05	   *	    push   +000000005h
+ 0000243C  FF 35 000002BF R *	    push   hMainWnd
+ 00002442  E8 00000000 E   *	    call   ShowWindow
 				INVOKE UpdateWindow, hMainWnd
- 0000242E  FF 35 000002BF R *	    push   hMainWnd
- 00002434  E8 00000000 E   *	    call   UpdateWindow
- 00002439  C3			ret
- 0000243A			CreateStartMenu ENDP
+ 00002447  FF 35 000002BF R *	    push   hMainWnd
+ 0000244D  E8 00000000 E   *	    call   UpdateWindow
+ 00002452  C3			ret
+ 00002453			CreateStartMenu ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 21:38:41
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/02/26 21:40:35
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -3603,7 +3598,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 000003E7 DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 0000243A DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00002453 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -3621,18 +3616,19 @@ CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateGame . . . . . . . . . . .	P Near	 00001D2A _TEXT	Length= 000004D7 Public STDCALL
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-CreateStartMenu  . . . . . . . .	P Near	 000023E9 _TEXT	Length= 00000051 Public STDCALL
+CreateStartMenu  . . . . . . . .	P Near	 00002402 _TEXT	Length= 00000051 Public STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DefWindowProcA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 Delay  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DeleteDC . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DeleteObject . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DestroyWindow  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DispatchMessageA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DrawTextA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
-EndGame  . . . . . . . . . . . .	P Near	 00002201 _TEXT	Length= 000001E8 Public STDCALL
+EndGame  . . . . . . . . . . . .	P Near	 00002201 _TEXT	Length= 00000201 Public STDCALL
 EndPaint . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
@@ -4196,4 +4192,4 @@ wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
 yellow . . . . . . . . . . . . .	Number	 0000000Eh   
 
 	   1 Warnings
-	   5 Errors
+	   0 Errors
