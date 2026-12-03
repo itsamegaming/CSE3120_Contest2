@@ -293,6 +293,7 @@ musicOpen BYTE 'open "assets/backgroundmusic.wav" type mpegvideo alias bgm', 0
 musicPlay BYTE "play bgm repeat", 0
 musicStop BYTE "stop bgm", 0
 musicClose BYTE "close bgm", 0
+musicVolume BYTE "setaudio bgm volume to 250", 0
 musicOpenResult DWORD ?
 musicPlayResult DWORD ?
 .code 
@@ -392,6 +393,13 @@ mov eax, scaledFontSize
 neg eax
 INVOKE CreateFontA, eax, 0, 0, 0, 400,0, 0, 0, 1, 0, 0, 0, 0, ADDR fontName
 mov hFont, eax
+INVOKE mciSendStringA, ADDR musicOpen, NULL, 0, NULL
+mov musicOpenResult, eax
+.IF eax == 0
+    INVOKE mciSendStringA, ADDR musicVolume, NULL, 0, NULL
+    INVOKE mciSendStringA, ADDR musicPlay, NULL, 0, NULL
+    mov musicPlayResult, eax
+.ENDIF
 Call CreateStartMenu
 Message_Loop:
 	INVOKE GetMessage, ADDR msg, NULL,NULL,NULL
