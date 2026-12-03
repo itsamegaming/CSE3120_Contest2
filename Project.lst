@@ -1,4 +1,4 @@
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:04:17
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:06:02
 wackamole.asm						     Page 1 - 1
 
 
@@ -3826,10 +3826,34 @@ C:\Irvine\SmallWin.inc(11) : warning A4011:multiple .MODEL directives found : .M
  00002786  8B 03		    mov eax, [ebx]
  00002788  6A 00		    push 0                     
  0000278A  6A 00		    push 0                     
- 0000278C  6A 00		    push 0          
- 0000278E			CreateHitVoices ENDP
+ 0000278C  6A 00		    push 0      
+ 0000278E  68 40000000		    push 40000000h             
+ 00002793  6A 00		    push 0                     
+ 00002795  68 00000000 R	    push OFFSET hitFormat      
+ 0000279A  57			    push edi                  
+ 0000279B  53			    push ebx                  
+ 0000279C  FF 50 14		    call DWORD PTR [eax + 20] 
+ 0000279F  85 C0		    test eax, eax
+ 000027A1  78 12		    js hitVoiceCreationFailed
+ 000027A3  FF 05 00020483 R	    inc hitVoicesCreated
+ 000027A9  83 C7 04		    add edi, 4
+ 000027AC  4E			    dec esi
+ 000027AD  75 D7		    jnz createNextHitVoice
+ 000027AF  33 C0		    xor eax, eax
+				    ret
+ 000027B1  5F		   *	    pop    edi
+ 000027B2  5E		   *	    pop    esi
+ 000027B3  5B		   *	    pop    ebx
+ 000027B4  C3		   *	    ret    00000h
+ 000027B5			hitVoiceCreationFailed:
+				    ret
+ 000027B5  5F		   *	    pop    edi
+ 000027B6  5E		   *	    pop    esi
+ 000027B7  5B		   *	    pop    ebx
+ 000027B8  C3		   *	    ret    00000h
+ 000027B9			CreateHitVoices ENDP
 				end main
-Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:04:17
+Microsoft (R) Macro Assembler Version 14.51.36260.0	    12/03/26 01:06:02
 wackamole.asm						     Symbols 2 - 1
 
 
@@ -3972,7 +3996,7 @@ Segments and Groups:
 FLAT . . . . . . . . . . . . . .	GROUP
 STACK  . . . . . . . . . . . . .	32 Bit	 00001000 DWord	  Stack	  'STACK'	 
 _DATA  . . . . . . . . . . . . .	32 Bit	 0002048B DWord	  Public  'DATA'	
-_TEXT  . . . . . . . . . . . . .	32 Bit	 0000278E DWord	  Public  'CODE'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 000027B9 DWord	  Public  'CODE'	
 
 
 Procedures, parameters, and locals:
@@ -3990,8 +4014,9 @@ CreateCompatibleDC . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External
 CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateFontA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateGame . . . . . . . . . . .	P Near	 00001E39 _TEXT	Length= 000004D7 Public STDCALL
-CreateHitVoices  . . . . . . . .	P Near	 00002745 _TEXT	Length= 00000049 Public STDCALL
+CreateHitVoices  . . . . . . . .	P Near	 00002745 _TEXT	Length= 00000074 Public STDCALL
   createNextHitVoice . . . . . .	L Near	 00002786 _TEXT	
+  hitVoiceCreationFailed . . . .	L Near	 000027B5 _TEXT	
 CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
 CreateStartMenu  . . . . . . . .	P Near	 000025A7 _TEXT	Length= 00000051 Public STDCALL
 CreateWindowExA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL

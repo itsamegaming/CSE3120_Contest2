@@ -1311,6 +1311,22 @@ createNextHitVoice:
     mov eax, [ebx]
     push 0                     
     push 0                     
-    push 0          
+    push 0      
+    push 40000000h             
+    push 0                     
+    push OFFSET hitFormat      
+    push edi                  
+    push ebx                  
+    call DWORD PTR [eax + 20] 
+    test eax, eax
+    js hitVoiceCreationFailed
+    inc hitVoicesCreated
+    add edi, 4
+    dec esi
+    jnz createNextHitVoice
+    xor eax, eax
+    ret
+hitVoiceCreationFailed:
+    ret
 CreateHitVoices ENDP
 end main
