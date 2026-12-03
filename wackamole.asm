@@ -763,12 +763,31 @@ WinProc PROC USES ebx hWnd:DWORD, uMsg:DWORD, wParam:DWORD, lParam:DWORD
             .IF hHelpBad != 0
                 INVOKE SelectObject, memoryDC, hHelpBad
                 mov oldBitmap, eax
-                INVOKE StretchBlt, ps.paintDC, helpBadX, helpImageY, helpImageSize, helpImageSize,
+                INVOKE StretchBlt, ps.paintDC, helpBadX, helpImageY, helpImageSize, helpImageSize, memoryDC, 0, 0, 200, 200, 00CC0020h
+                INVOKE SelectObject, memoryDC, oldBitmap
             .ENDIF
             .IF hHelpGood != 0
+                INVOKE SelectObject, memoryDC, hHelpGood
+                mov oldBitmap, eax
+                INVOKE StretchBlt, ps.paintDC,helpGoodX, helpImageY,helpImageSize, helpImageSize, memoryDC, 0, 0, 200, 200, 00CC0020h
+                INVOKE SelectObject, memoryDC, oldBitmap
            .ENDIF
            INVOKE DeleteDC, memoryDC
     .ENDIF
+    .IF hFont != 0
+        INVOKE SelectObject, ps.paintDC, hFont
+        mov oldFont, eax
+    .ENDIF
+    INVOKE SetBkMode, ps.paintDC, 1
+    ScaleValue helpRect.top, 580
+    ScaleValue helpRect.bottom, 690
+    mov eax, helpNormalX
+    mov helpRect.left, eax
+    add eax, helpImageSize
+    mov helpRect.right, eax
+    INVOKE DrawTextA, ps.paintDC, ADDR helpNormalPoints,-1, ADDR helpRect, 0021h
+    mov eax, helpBadX
+    mov helpRect.left, eax
             .ENDIF
         INVOKE EndPaint, hWnd, ADDR ps
         xor eax, eax
